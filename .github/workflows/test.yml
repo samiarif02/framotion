@@ -27,3 +27,11 @@ jobs:
       - run: |
           framotion setup --approver ci --postyframes "$(find pf -name postyframes -type f)"
           for e in video carousel launch; do framotion render examples/$e && framotion qc examples/$e; done
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t framotion .
+      - run: |
+          call='{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check","arguments":{"file":"/work/site/launch.mp4"}}}'
+          echo "$call" | docker run -i --rm -v "$PWD:/work" framotion | tee /dev/stderr | jq -e '.result.isError == false'

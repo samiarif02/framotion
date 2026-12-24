@@ -1,0 +1,7 @@
+target
+projects
+pack
+site
+.git
+node_modules
+**/artifacts

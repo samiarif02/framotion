@@ -31,6 +31,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |
 | `skills/`, `.claude-plugin/` | how agents find and learn `check` |
 | `mcpb/`, `server.json`, `.github/workflows/registry.yml` | the MCP bundle. Publishing a release also lists it in the MCP registry |
+| `Dockerfile`, `glama.json` | the MCP server in a container, for directories that test servers |
 | `install.sh`, `.github/workflows/release.yml` | ready programs. The version stands in `Cargo.toml`, `plugin.json`, `manifest.json` and `server.json`. A tag makes a draft release; try it before you publish it |
 
 ## Rules
