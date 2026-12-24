@@ -84,6 +84,11 @@ The ball was too small to notice. It is larger now, and the film passes with 9.2
 - Remotion makes videos only here, no images or carousels.
 - Windows is untested.
 
+## Read more
+
+- [ffmpeg found no silence in our video. It starts with 1.16 seconds of it.](https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness)
+- [Your agent says the video is done. It never watched it.](https://framotion.vercel.app/blog/agents-cannot-watch-video)
+
 ## Licences
 
 Framotion is [Apache-2.0](LICENSE). The renderers are separate programs with their own terms. PostyFrames is Apache-2.0. **Remotion is free for individuals and companies of up to 3 people; larger companies need a [paid licence](https://www.remotion.dev/license).** The Archivo typeface is under the SIL Open Font License.

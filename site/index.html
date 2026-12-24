@@ -60,6 +60,8 @@ td:first-child { font-weight: 700; width: 42% }
 .note { margin-top: 20px; max-width: 44em }
 #limits ul { padding-left: 1.1em; font-size: clamp(18px, 1.5vw, 21px) }
 #limits li + li { margin-top: 14px }
+.posts a { display: block; font-size: clamp(21px, 2vw, 28px); font-weight: 700; line-height: 1.25 }
+.posts a + a { margin-top: 28px }
 footer { background: var(--green); padding-block: 48px; display: flex; flex-wrap: wrap; gap: 12px 32px; font-weight: 600 }
 footer span { margin-right: auto }
 
@@ -176,6 +178,16 @@ framotion qc my-video</code></pre>
       <li>Promise Windows. Nobody has tested it yet.</li>
       <li>Pay for Remotion. It is free for individuals and companies of up to 3 people; larger ones need <a href="https://www.remotion.dev/license">a licence</a>.</li>
     </ul>
+  </div>
+</section>
+
+<section id="blog" style="padding-top:0">
+  <div class="two">
+    <h2>From the blog</h2>
+    <div class="posts">
+      <a href="/blog/ffmpeg-silence-freeze-loudness">ffmpeg found no silence in our video. It starts with 1.16 seconds of it.</a>
+      <a href="/blog/agents-cannot-watch-video">Your agent says the video is done. It never watched it.</a>
+    </div>
   </div>
 </section>
 
