@@ -44,7 +44,7 @@ jobs:
       - run: choco install ffmpeg -y --no-progress
       - run: |
           url=https://github.com/xhusnain/postyframes/releases/download/v$PF/postyframes-v$PF-windows-x64.zip
-          curl -sfLO "$url" && curl -sfLO "$url.sha256" && sha256sum -c "$(basename "$url").sha256" && mkdir pf t && unzip -q "$(basename "$url")" -d pf
+          curl -sfLO "$url" && curl -sfLO "$url.sha256" && sha256sum -c "$(basename "$url").sha256" && mkdir pf t && /c/Windows/System32/tar.exe -xf "$(basename "$url")" -C pf
           sh tools/templates.sh t/t.tar.gz && tar -xzf t/t.tar.gz -C t
       - run: cargo build --release --locked
       - run: |

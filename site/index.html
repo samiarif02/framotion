@@ -55,7 +55,15 @@ td:first-child { font-weight: 700; width: 42% }
 .no { color: #ff7a61; font-weight: 700 }
 .fail { color: #c22a10; font-weight: 700 }
 
-#made { background: var(--ink); color: #fff }
+#templates { background: var(--ink); color: #fff; padding-top: clamp(24px, 3vw, 40px) }
+#templates pre { background: #242424; margin: 32px 0 20px; max-width: 34em }
+.light { background: #fff; color: var(--ink) }
+.row { display: flex; gap: 14px; margin-top: 28px }
+.row figure { flex: var(--r) 1 0; min-width: 0 }
+.row video { display: block; width: 100%; height: auto; background: #242424 }
+.row figcaption { font-weight: 700; margin-top: 10px; line-height: 1.3 }
+.row figcaption code { display: block; font-weight: 400; font-size: 14px; color: #bdbdbd; overflow-wrap: anywhere }
+#play { margin-bottom: 12px }
 .strip { display: grid; grid-template-columns: repeat(3, 4fr) repeat(2, 2.81fr); gap: 14px; margin-top: 48px }
 .strip img { width: 100%; height: auto; display: block }
 .note { margin-top: 20px; max-width: 44em }
@@ -75,6 +83,13 @@ footer span { margin-right: auto }
   .strip img:nth-child(-n+3) { grid-column: span 2 }
   .strip img:nth-child(n+4) { grid-column: span 3 }
   .hash { grid-template-columns: 1fr }
+  #templates { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 12px; align-items: end }
+  #templates > :not(.row) { grid-column: 1 / -1; order: -1; margin: 0 }
+  #templates > .note { order: 99 }
+  #play { justify-self: start }
+  .row { display: contents }
+  .row figure { order: var(--m) }
+  .row .wide { grid-column: 1 / -1 }
 }
 @media (prefers-reduced-motion: reduce) { #gate { transition: none } }
 </style>
@@ -82,16 +97,58 @@ footer span { margin-right: auto }
 <body>
 
 <header>
-  <nav><b>Framotion</b><a href="/blog">Blog</a><a href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+  <nav><b>Framotion</b><a href="#templates">Templates</a><a href="/blog">Blog</a><a href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
   <div class="two">
     <div>
       <h1>Agents make the&nbsp;video.<br>This proves it's&nbsp;ready.</h1>
       <p class="lead">Framotion is an open-source command-line engine for AI agents. It renders the film, measures the finished file, and holds it until a person says yes to that exact version.</p>
-      <div class="go"><a class="btn" href="#check">Check a video</a><a href="guide.md">I'm an agent, give me the guide</a></div>
+      <div class="go"><a class="btn" href="#templates">See the templates</a><a href="#check">Check a video</a><a href="guide.md">I'm an agent, give me the guide</a></div>
     </div>
     <video src="launch.mp4" poster="launch.jpg" width="1080" height="1350" controls muted playsinline loop preload="metadata" aria-label="A 13 second film made by an agent: a film is checked, one frame is swapped, it is blocked, and a person says yes"></video>
   </div>
 </header>
+
+<section id="templates">
+  <h2>Start from a finished&nbsp;film.</h2>
+  <p class="lead">19 templates: launches, product demos, 3D, reels, charts and titles. Your agent changes the words, colours and pictures. Every one passes the checks as it is.</p>
+  <pre tabindex="0"><code>framotion new my-launch app-launch
+framotion render my-launch</code></pre>
+  <button id="play" class="light">Stop the films</button>
+  <!-- films -->
+  <div class="row">
+    <figure class="wide" style="--r:1.7778;--m:1"><video src="films/product-demo-3d.mp4" poster="films/product-demo-3d.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A thing comes apart in the air with every part named, gets a new part and works again"></video><figcaption>3D product, taken apart<code>product-demo-3d</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:2"><video src="films/app-launch.mp4" poster="films/app-launch.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A new app on a phone that is really used: three taps, three screens, then the name"></video><figcaption>App launch<code>app-launch</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:4"><video src="films/film-title.mp4" poster="films/film-title.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D title in fog: cold steel first, then the light turns it to gold"></video><figcaption>3D title<code>film-title</code></figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="tall" style="--r:0.5625;--m:3"><video src="films/kinetic-type.mp4" poster="films/kinetic-type.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A sentence that does what it says: heavy falls, small shrinks, tall grows"></video><figcaption>Kinetic type<code>kinetic-type</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:7"><video src="films/logo-sting.mp4" poster="films/logo-sting.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A flat logo becomes a solid body that swings round and catches the light"></video><figcaption>3D logo<code>logo-sting</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:5"><video src="films/event-invite.mp4" poster="films/event-invite.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Rings of colour run out of the big letters to the beat and end as a poster"></video><figcaption>Event invitation<code>event-invite</code></figcaption></figure>
+    <figure class="square" style="--r:1.0000;--m:9"><video src="films/product-turntable.mp4" poster="films/product-turntable.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A product turning in studio light on a mirror floor, with three facts"></video><figcaption>Product turntable<code>product-turntable</code></figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="wide" style="--r:1.7778;--m:11"><video src="films/data-chart.mp4" poster="films/data-chart.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A table as bars, line and ring: the bars turn to water and a ferry sails on it"></video><figcaption>Data chart<code>data-chart</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:6"><video src="films/travel-product.mp4" poster="films/travel-product.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A suitcase rolls in, the handle comes up, it slides into a cabin frame"></video><figcaption>Travel product<code>travel-product</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:8"><video src="films/map-route.mp4" poster="films/map-route.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A line travels over a 3D island from stop to stop, then the whole trip from above"></video><figcaption>Map route<code>map-route</code></figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="wide" style="--r:1.7778;--m:14"><video src="films/release-notes.mp4" poster="films/release-notes.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="The version number turns over, then three changes are shown by what they do"></video><figcaption>Release notes<code>release-notes</code></figcaption></figure>
+    <figure class="square" style="--r:1.0000;--m:10"><video src="films/number-of-the-week.mp4" poster="films/number-of-the-week.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="Seven days from a CSV file pile up as dots and become one number"></video><figcaption>Number of the week<code>number-of-the-week</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:0"><video src="films/product-demo.mp4" poster="films/product-demo.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="One task in a web app from problem to solved: the cursor clicks, drags and the colour turns"></video><figcaption>Web app demo<code>product-demo</code></figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="wide" style="--r:1.7778;--m:17"><video src="films/planet-reveal.mp4" poster="films/planet-reveal.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A planet comes out of the dark, gets its name and one fact"></video><figcaption>Planet reveal<code>planet-reveal</code></figcaption></figure>
+    <figure class="square" style="--r:1.0000;--m:12"><video src="films/price-of-the-day.mp4" poster="films/price-of-the-day.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A cup fills, the price from a small file gets a hand-drawn ring"></video><figcaption>Price of the day<code>price-of-the-day</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:18"><video src="films/article-highlight.mp4" poster="films/article-highlight.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A newspaper page: a marker draws over the sentence that counts and it ends large"></video><figcaption>Article highlight<code>article-highlight</code></figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="square" style="--r:1.0000;--m:13"><video src="films/customer-quote.mp4" poster="films/customer-quote.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A testimonial while sunlight and leaf shadows pass over the wall"></video><figcaption>Customer quote<code>customer-quote</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:19"><video src="films/night-event.mp4" poster="films/night-event.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A telescope turns up to a ringed planet while date and name come in"></video><figcaption>Night event<code>night-event</code></figcaption></figure>
+    <figure class="square" style="--r:1.0000;--m:15"><video src="films/outdoor-opening.mp4" poster="films/outdoor-opening.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A tent goes up, the fire catches, then the date and the name"></video><figcaption>Outdoor opening<code>outdoor-opening</code></figcaption></figure>
+  </div>
+  <!-- /films -->
+  <p class="note">The films are made by the open-source <a href="https://github.com/xhusnain/postyframes">PostyFrames</a> project and drawn by its Rust engine, on your computer. The companies in them are invented.</p>
+</section>
 
 <section id="gate">
   <div class="two">
@@ -142,8 +199,8 @@ checks failed</code></pre>
 </section>
 
 <section id="made">
-  <h2>Bring a video from any tool. Or make one here.</h2>
-  <p class="lead">Made it with HyperFrames, an editor or an AI model? <code>framotion new my-post film.mp4</code>. Or let Framotion start PostyFrames for a film in one HTML file, or Remotion for a React project. The checks and the gate stay the same. These are the starters that come with it.</p>
+  <h2>Or bring your own tool.</h2>
+  <p class="lead">Work in React? <code>framotion setup --remotion ./my-project</code> renders your Remotion compositions. Made it with HyperFrames, an editor or an AI model? <code>framotion new my-post film.mp4</code>. The checks and the gate stay the same.</p>
   <div class="strip">
     <img src="knot-01.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: One knot, no app">
     <img src="knot-02.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Loop, over, under">
@@ -159,9 +216,9 @@ checks failed</code></pre>
     <div>
       <h2>Works with any model.</h2>
       <p class="lead">There is no model inside and no key to connect. Your agent is the model: Claude, GPT, Gemini or a local one. If your agent can use a terminal, it can use Framotion. If it speaks MCP, run <code>framotion mcp</code>.</p>
-      <p class="lead">You need ffmpeg. The installer can bring PostyFrames if you want to make videos too. <code>framotion doctor</code> says what is missing.</p>
+      <p class="lead">You need ffmpeg. <code>--postyframes</code> also brings the renderer and the templates. On Windows, <a href="https://github.com/samiarif02/framotion#get-it">use PowerShell</a>. <code>framotion doctor</code> says what is missing.</p>
     </div>
-    <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh
+    <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes
 
 framotion check any-video.mp4
 
@@ -179,7 +236,6 @@ framotion qc my-post</code></pre>
       <li>Judge taste, or tell whether a claim in your film is true.</li>
       <li>Publish. Put your publishing keys behind the gate.</li>
       <li>Stop an agent with full access to your computer from faking an approval. Keep the keys where the agent is not.</li>
-      <li>Promise Windows. Nobody has tested it yet.</li>
       <li>Pay for Remotion. It is free for individuals and companies of up to 3 people; larger ones need <a href="https://www.remotion.dev/license">a licence</a>.</li>
     </ul>
   </div>
@@ -227,6 +283,17 @@ $('yes').addEventListener('click', async () => { await update(); approved = curr
 update()
 const film = document.querySelector('video')
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {})
+
+// Films play only while they can be seen, and not for people who asked for less movement.
+const films = [...document.querySelectorAll(".row video")], stop = document.getElementById("play");
+let moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seen = new Set();
+const run = v => moving && seen.has(v) ? v.play().catch(() => {}) : v.pause();
+const say = () => { stop.textContent = moving ? "Stop the films" : "Play the films"; films.forEach(run); };
+const eye = new IntersectionObserver(list => list.forEach(e => { e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); run(e.target); }), { threshold: .25 });
+films.forEach(v => eye.observe(v));
+stop.addEventListener("click", () => { moving = !moving; say(); });
+say();
 </script>
 </body>
 </html>

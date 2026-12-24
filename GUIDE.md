@@ -19,7 +19,7 @@ Framotion has no model inside and asks for no key. **You** are the model: Claude
 | A finished film from any tool: HyperFrames, Remotion, an editor, an AI video model | `framotion check film.mp4` |
 | The same, and a person has to approve it before it goes out | `framotion new my-post film.mp4`, fill in the words, then `render`, `qc`, `approve`, `gate` |
 | A Remotion project, and Framotion should start the render | `framotion setup --remotion <folder>`, then `framotion new my-clip remotion` |
-| Nothing yet | install with `--postyframes`, then `framotion new my-video` |
+| Nothing yet | install with `--postyframes`, look at `framotion templates`, then `framotion new my-launch app-launch` |
 
 ## Once on each computer
 
@@ -30,7 +30,8 @@ framotion doctor
 ```
 
 - Ask your person whose name goes behind `--approver`. It is never you.
-- `--postyframes` also installs that renderer. Leave it out when your films come from another tool. `setup` finds it by itself.
+- On Windows, in PowerShell: `$env:FRAMOTION_WITH = "postyframes"; irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex`
+- `--postyframes` also installs that renderer and the templates. Leave it out when your films come from another tool. `setup` finds it by itself.
 - You need `ffmpeg`. A renderer is only needed to make films here. `doctor` names what is missing and where to get it.
 - This makes the folder `pack` with `pack.json` (approvers, limits, renderers) and `lessons.json`. Run later commands from the same place, or set `FRAMOTION_PACK` to that folder.
 
@@ -50,6 +51,7 @@ For Remotion: `framotion setup --remotion <project folder>`. The folder needs it
 ## Make one
 
 1. `framotion new my-video` (or `framotion new my-post carousel`, `framotion new my-clip remotion`). It renders and passes as it is.
+   Or start from one of 19 finished films: `framotion templates` lists them, `framotion new my-launch app-launch` takes one. Its words, colours and pictures stand at the top of `film.html`. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
 2. `framotion lessons` prints rules this brand has already learned. Follow them.
 3. Change `spec.json` and the film. `framotion validate my-video` lists every problem at once.
 4. `framotion render my-video`. The result lies in `my-video/artifacts/` under its own hash and is read-only.

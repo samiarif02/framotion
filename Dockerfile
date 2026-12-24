@@ -5,6 +5,7 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock GUIDE.md ./
 COPY src src
 COPY examples examples
+COPY templates templates
 RUN cargo build --release --locked
 
 FROM debian:stable-slim

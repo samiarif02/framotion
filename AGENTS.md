@@ -29,6 +29,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `examples/` | what `framotion new` writes, and our own film |
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |
+| `templates/index.json`, `tools/templates.sh`, `tools/films.py` | the list of templates, how they are packed for a release, and the film wall on the website |
 | `skills/`, `.claude-plugin/` | how agents find and learn `check` |
 | `mcpb/`, `server.json`, `.github/workflows/registry.yml` | the MCP bundle. Publishing a release also lists it in the MCP registry |
 | `Dockerfile`, `glama.json` | the MCP server in a container, for directories that test servers |
@@ -50,7 +51,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 
 - **A new check.** Something that spoiled a real video and that a program can measure. Bring the video that shows it, or the `ffmpeg` line that makes one.
 - **Another renderer.** Add it to `Renderer` in `src/spec.rs` and to `src/render.rs`. It has to make the same file from the same project, run without a screen, and say clearly when it fails.
-- **Windows.** Nobody has tried it yet.
+- **Remotion on Windows.** The rest is tested there, this is not.
 
 ## Issues
 
