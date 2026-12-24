@@ -124,14 +124,14 @@ def phone():
     # The phone hums while it is loud.
     t = T(146 / 30); f.put(0, np.tanh(3 * np.sin(2 * np.pi * 92 * t)) * (np.sin(2 * np.pi * 2.1 * t) > -.2) * np.minimum(1, t * 3), .05)
     for b in range(19): f.put(b * 7.5, kick(), .5) if b % 2 == 0 else f.put(b * 7.5, hat(60), .12, .2)
-    f.put(145, tick(), .9); f.put(145, boom(70, 10), .8)
+    f.put(145, tick(), .35); f.put(145, boom(70, 10), .7)
     f.put(148, whoosh(1.3, 300, 5200, .9), .62)
     for i in range(40): f.put(158 + 27 * (i / 40) ** .8, pop(300 + 14 * i), .16, .5 - i * .025)
     f.put(188, thock(.7), .9); f.put(188, boom(48, 4), .7)
     f.put(190, pad([98, 146.8, 185, 220], 3.6, .055))
     for i, h in enumerate((587, 740, 880, 1175)): f.put(206 + i * 4, bell(h, 2.2, 2.4), .22, -.3 + i * .2)
     for i, h in enumerate((880, 740, 587, 740)): f.put(236 + i * 15, bell(h, 3, 1.6), .13, .3 - i * .2)
-    f.save("phone.m4a", -13.5, 0.5)
+    f.save("phone.m4a", -14.5, 0.42)
 
 def dominoes():
     f = Film(330); f.put(0, room(330), 1.6)
