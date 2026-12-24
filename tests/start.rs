@@ -1,0 +1,88 @@
+//! The first steps of someone who has never seen this, through the real program.
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+fn folder(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("framotion-start-{}-{name}", std::process::id()));
+    std::fs::remove_dir_all(&d).ok();
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+fn run(at: &Path, args: &[&str]) -> (bool, String) {
+    let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(at).env_remove("FRAMOTION_PACK").args(args).output().unwrap();
+    (o.status.success(), String::from_utf8(o.stdout).unwrap() + &String::from_utf8(o.stderr).unwrap())
+}
+
+#[test]
+fn setup_names_a_person_and_keeps_what_is_there() {
+    let d = folder("setup");
+    assert!(run(&d, &["validate", "x"]).1.contains("framotion setup --approver"));
+    let (ok, text) = run(&d, &["setup"]);
+    assert!(!ok && text.contains("--approver ada"), "{text}");
+    assert!(!d.join("pack").exists());
+    std::fs::write(d.join("pf"), "one").unwrap();
+    assert!(run(&d, &["setup", "--approver", "ada", "--postyframes", "pf"]).0);
+    let pack = || std::fs::read_to_string(d.join("pack/pack.json")).unwrap();
+    let first = pack();
+    std::fs::write(d.join("pf"), "two").unwrap();
+    assert!(run(&d, &["doctor"]).1.contains("changed since it was pinned"));
+    assert!(run(&d, &["setup", "--approver", "grace"]).0);
+    assert!(pack().contains("ada") && pack().contains("grace") && pack() != first, "{}", pack());
+    assert!(!run(&d, &["setup", "--aprover", "x"]).0);
+    assert!(run(&d, &["setup", "--remotion", "pack"]).1.contains("no package.json"));
+}
+
+#[test]
+fn every_start_is_a_valid_project_with_its_own_id() {
+    let d = folder("new");
+    run(&d, &["setup", "--approver", "ada"]);
+    for kind in ["video", "carousel", "remotion"] {
+        let name = format!("my-{kind}");
+        let (ok, text) = run(&d, &["new", &name, kind]);
+        assert!(ok, "{text}");
+        assert_eq!(run(&d, &["validate", &name]), (true, "spec ok\n".into()));
+        assert!(std::fs::read_to_string(d.join(&name).join("spec.json")).unwrap().contains(&format!("\"id\": \"{name}\"")));
+        assert!(run(&d, &["new", &name, kind]).1.contains("already has a spec.json"));
+    }
+    assert!(!run(&d, &["new", "My Video"]).0);
+    assert!(run(&d, &["new", "x", "film"]).1.contains("video, carousel, remotion"));
+    assert!(run(&d, &["render", "my-remotion"]).1.contains("framotion setup --remotion"));
+}
+
+#[test]
+fn the_guide_shows_a_spec_that_loads() {
+    let guide = run(&folder("guide"), &["guide"]).1;
+    let text = guide.split("## spec.json").nth(1).unwrap().split("```json").nth(1).unwrap().split("```").next().unwrap();
+    serde_json::from_str::<framotion::spec::Spec>(text).unwrap();
+    let lesson = guide.split("## Lessons").nth(1).unwrap().split("```json").nth(1).unwrap().split("```").next().unwrap();
+    serde_json::from_str::<framotion::pack::Lesson>(lesson).unwrap();
+}
+
+#[test]
+fn mcp_answers_each_request_and_cannot_approve() {
+    use std::io::Write;
+    let d = folder("mcp");
+    run(&d, &["setup", "--approver", "ada"]);
+    let mut c = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env_remove("FRAMOTION_PACK").arg("mcp")
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let say = concat!(
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}"#, "\n",
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#, "\n",
+        r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#, "\n",
+        r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"new","arguments":{"dir":"clip"}}}"#, "\n",
+        r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"gate","arguments":{"dir":"clip"}}}"#, "\n",
+        r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"approve","arguments":{"dir":"clip"}}}"#, "\n",
+        r#"{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"qc","arguments":{}}}"#, "\n",
+        "nonsense\n");
+    c.stdin.take().unwrap().write_all(say.as_bytes()).unwrap();
+    let out = String::from_utf8(c.wait_with_output().unwrap().stdout).unwrap();
+    let v: Vec<serde_json::Value> = out.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    assert_eq!(v.len(), 7, "{out}");
+    assert_eq!(v[0]["result"]["protocolVersion"], "2025-03-26");
+    let names: Vec<&str> = v[1]["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+    assert!(names.contains(&"gate") && !names.contains(&"approve") && !names.contains(&"setup"), "{names:?}");
+    assert!(v[2]["result"]["isError"] == false && d.join("clip/spec.json").is_file());
+    assert!(v[3]["result"]["isError"] == true, "{}", v[3]);
+    assert_eq!((&v[4]["error"]["code"], &v[5]["error"]["code"], &v[6]["error"]["code"]), (&(-32602).into(), &(-32602).into(), &(-32700).into()));
+}

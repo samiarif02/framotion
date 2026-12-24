@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "remotion",
+  "hook": "Tea in four minutes",
+  "content_type": "tip",
+  "template": "custom",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scenes": [{ "id": "main", "duration_ms": 4000 }],
+  "silent": true,
+  "renderer": { "kind": "remotion", "composition": "Tea" },
+  "post": {
+    "caption": "Four minutes. Not five.",
+    "channels": ["instagram"]
+  }
+}

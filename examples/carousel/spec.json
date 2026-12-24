@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "carousel",
+  "id": "carousel",
+  "hook": "One knot, no app",
+  "content_type": "tip",
+  "template": "custom",
+  "width": 1080,
+  "height": 1350,
+  "slides": [
+    { "text": "One knot, no app", "alt": "A yellow rope lying in one loose loop on dark blue", "at_ms": 500 },
+    { "text": "Loop, over, under", "alt": "A dark blue rope crossing over itself on yellow", "at_ms": 1500 },
+    { "text": "Pull. It holds.", "alt": "A white rope pulled tight around a knot on red", "at_ms": 2500 }
+  ],
+  "renderer": { "kind": "postyframes", "film": "film.html" },
+  "post": {
+    "caption": "Loop it. Cross it. Pull.",
+    "channels": ["instagram"]
+  }
+}

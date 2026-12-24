@@ -1,0 +1,172 @@
+//! Automatic checks on the finished file itself, not on what the renderer claims.
+use crate::{pack::Limits, spec::{Kind, Spec}, store::*, Res};
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Check {
+    pub name: String,
+    pub pass: bool,
+    pub detail: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Report {
+    pub artifact_sha256: String,
+    pub pass: bool,
+    pub checks: Vec<Check>,
+}
+
+fn ff(args: &[&str], file: &Path, tail: &[&str]) -> Res<(Vec<u8>, String)> {
+    let o = Command::new("ffmpeg").args(["-hide_banner", "-nostdin"]).args(args).arg("-i").arg(file).args(tail)
+        .output().map_err(|e| format!("ffmpeg: {e}"))?;
+    let err = String::from_utf8_lossy(&o.stderr).to_string();
+    if !o.status.success() {
+        return Err(format!("ffmpeg could not read the file: {}", err.lines().last().unwrap_or("")));
+    }
+    Ok((o.stdout, err))
+}
+
+fn after(line: &str, key: &str) -> Option<f64> {
+    line.split(key).nth(1)?.split_whitespace().next()?.parse().ok()
+}
+
+/// Longest stretch reported by silencedetect / freezedetect. A stretch that
+/// starts and never ends runs to the end of the file.
+fn longest(log: &str, start: &str, end: &str, total: f64) -> f64 {
+    let (mut open, mut max) = (None, 0f64);
+    for l in log.lines() {
+        if let Some(v) = after(l, start) {
+            open = Some(v.max(0.0));
+        } else if let Some(v) = after(l, end) {
+            if let Some(s) = open.take() {
+                max = max.max(v - s);
+            }
+        }
+    }
+    open.map_or(max, |s| max.max(total - s))
+}
+
+fn probe(file: &Path, show: &[&str]) -> Res<serde_json::Value> {
+    let o = Command::new("ffprobe").args(["-v", "error", "-show_streams", "-of", "json"]).args(show).arg(file)
+        .output().map_err(|e| format!("ffprobe: {e}"))?;
+    serde_json::from_slice(&o.stdout).map_err(|_| "ffprobe could not read the file".to_string())
+}
+
+pub fn inspect(file: &Path, spec: &Spec, l: &Limits) -> Res<Vec<Check>> {
+    let mut c = vec![];
+    let mut add = |name: &str, pass: bool, detail: String| c.push(Check { name: name.into(), pass, detail });
+    let j = probe(file, &["-show_format"])?;
+    let find = |k: &str| j["streams"].as_array().and_then(|s| s.iter().find(|s| s["codec_type"] == k)).cloned();
+    let Some(v) = find("video") else {
+        add("video", false, "no video stream".into());
+        return Ok(c);
+    };
+    let (w, h) = (v["width"].as_u64().unwrap_or(0), v["height"].as_u64().unwrap_or(0));
+    add("size", (w, h) == (spec.width as u64, spec.height as u64), format!("{w}x{h}"));
+    let rate = v["avg_frame_rate"].as_str().unwrap_or("0/1").split_once('/')
+        .and_then(|(a, b)| Some(a.parse::<f64>().ok()? / b.parse::<f64>().ok()?)).unwrap_or(0.0);
+    add("fps", (rate - spec.fps as f64).abs() < 0.1, format!("{rate:.2}"));
+    let dur = j["format"]["duration"].as_str().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
+    let want = spec.duration_ms() as f64 / 1000.0;
+    add("duration", (dur - want).abs() <= l.duration_tolerance_s, format!("{dur:.2}s, spec {want:.2}s"));
+
+    let (_, log) = ff(&[], file, &["-an", "-vf", "scale=270:-2,freezedetect=n=-60dB:d=0.2", "-f", "null", "-"])?;
+    let f = longest(&log, "freeze_start:", "freeze_end:", dur);
+    add("freeze", f <= l.max_freeze_s, format!("longest still {f:.2}s (max {:.1})", l.max_freeze_s));
+
+    let (raw, _) = ff(&["-v", "error", "-t", "1.6"], file, &["-an", "-vf", "fps=10,scale=240:426,format=gray", "-f", "rawvideo", "-"])?;
+    let fr: Vec<&[u8]> = raw.chunks_exact(240 * 426).collect();
+    let peak = fr.iter().skip(1).map(|x| x.iter().zip(fr[0]).map(|(a, b)| a.abs_diff(*b) as f64).sum::<f64>() / (240.0 * 426.0))
+        .fold(0.0, f64::max);
+    add("opening-motion", peak >= l.min_opening_motion, format!("{peak:.1} in first 1.6s (min {:.1})", l.min_opening_motion));
+
+    if find("audio").is_none() || spec.silent {
+        // Sound in a film that says it has none is a mistake too.
+        let none = find("audio").is_none();
+        add("audio", none == spec.silent, format!("{}, spec {}", if none { "no sound" } else { "has sound" }, if spec.silent { "silent" } else { "with sound" }));
+        return Ok(c);
+    }
+    let (_, log) = ff(&[], file, &["-vn", "-af", "ebur128=peak=true,silencedetect=n=-55dB:d=0.1", "-f", "null", "-"])?;
+    let sum = log.rsplit("Summary:").next().unwrap_or("");
+    let val = |k: &str| sum.lines().filter_map(|x| x.trim().strip_prefix(k)).filter_map(|x| x.split_whitespace().next()?.parse::<f64>().ok()).next();
+    // Missing or infinite readings (a silent track) must fail, never pass.
+    let i = val("I:").unwrap_or(f64::NEG_INFINITY);
+    let p = val("Peak:").unwrap_or(f64::INFINITY);
+    add("loudness", i >= l.lufs_min && i <= l.lufs_max, format!("{i:.1} LUFS ({} to {})", l.lufs_min, l.lufs_max));
+    add("true-peak", p.is_finite() && p <= l.true_peak_max, format!("{p:.1} dBTP (max {})", l.true_peak_max));
+    let s = longest(&log, "silence_start:", "silence_end:", dur);
+    add("silence", s <= l.max_silence_s, format!("longest gap {s:.2}s (max {:.1})", l.max_silence_s));
+    Ok(c)
+}
+
+/// Share of pixels that stand out from the slide's median colour, and whether
+/// every pixel is solid. `px` is RGBA.
+fn ink(px: &[u8]) -> (f64, bool) {
+    let n = px.len() / 4;
+    let median = |ch: usize| {
+        let mut count = [0usize; 256];
+        px.iter().skip(ch).step_by(4).for_each(|v| count[*v as usize] += 1);
+        let mut seen = 0;
+        count.iter().position(|c| { seen += c; seen * 2 >= n }).unwrap_or(0) as u8
+    };
+    let mid = [median(0), median(1), median(2)];
+    let out = px.chunks_exact(4).filter(|p| (0..3).any(|i| p[i].abs_diff(mid[i]) > 16)).count();
+    (out as f64 / n.max(1) as f64, px.chunks_exact(4).all(|p| p[3] == 255))
+}
+
+pub fn inspect_slides(files: &[PathBuf], spec: &Spec, l: &Limits) -> Res<Vec<Check>> {
+    let mut c = vec![];
+    let mut add = |name: &str, pass: bool, detail: String| c.push(Check { name: name.into(), pass, detail });
+    add("slide-count", files.len() == spec.slides.len() && !files.is_empty(), format!("{}, spec {}", files.len(), spec.slides.len()));
+    let mut sizes = vec![];
+    for f in files {
+        let n = f.file_name().unwrap_or_default().to_string_lossy();
+        let bytes = std::fs::metadata(f).map_err(|e| e.to_string())?.len();
+        add("file-size", bytes <= l.max_slide_bytes, format!("{n} {bytes} bytes (max {})", l.max_slide_bytes));
+
+        let j = probe(f, &["-show_frames"])?;
+        let (v, fr) = (&j["streams"][0], &j["frames"][0]);
+        let (w, h) = (v["width"].as_u64().unwrap_or(0), v["height"].as_u64().unwrap_or(0));
+        let codec = v["codec_name"].as_str().unwrap_or("nothing");
+        // Decode every pixel; a cut-off or damaged file must not pass on its header.
+        let px = ff(&["-v", "error", "-xerror", "-err_detect", "explode"], f, &["-f", "rawvideo", "-pix_fmt", "rgba", "-"]).map(|x| x.0).unwrap_or_default();
+        let whole = !px.is_empty() && px.len() as u64 == w * h * 4;
+        let named = codec == if n.ends_with(".png") { "png" } else { "mjpeg" };
+        add("readable", whole && named, format!("{n} {codec}{}", if whole { "" } else { ", damaged" }));
+        add("size", (w, h) == (spec.width as u64, spec.height as u64), format!("{n} {w}x{h}"));
+        sizes.push((w, h));
+
+        // No colour tag means sRGB. ffprobe turns an sRGB profile into tags, so a
+        // profile that is still attached is some other colour space.
+        let tag = |k: &str| fr[k].as_str().unwrap_or("unknown").to_string();
+        let (pix, prim, trc) = (tag("pix_fmt"), tag("color_primaries"), tag("color_transfer"));
+        let icc = fr["side_data_list"].as_array().is_some_and(|s| s.iter().any(|d| d["side_data_type"] == "ICC profile"));
+        let ok = ["rgb24", "rgba", "pal8", "gray", "yuvj420p", "yuvj422p", "yuvj444p"].contains(&pix.as_str())
+            && ["unknown", "bt709"].contains(&prim.as_str()) && ["unknown", "iec61966-2-1"].contains(&trc.as_str()) && !icc;
+        add("srgb", ok, format!("{n} {pix}, primaries {prim}, transfer {trc}{}", if icc { ", other colour profile" } else { "" }));
+
+        let (share, solid) = ink(&px);
+        add("not-blank", share >= l.min_slide_ink, format!("{n} {:.1}% stands out (min {:.1}%)", share * 100.0, l.min_slide_ink * 100.0));
+        add("opaque", whole && solid, format!("{n} {}", if whole && solid { "solid" } else { "see-through or unreadable" }));
+    }
+    add("same-size", !sizes.is_empty() && sizes.iter().all(|s| *s == sizes[0]), format!("{} slides", sizes.len()));
+    Ok(c)
+}
+
+pub fn qc(dir: &Path, l: &Limits) -> Res<Report> {
+    let mut m = Manifest::load(dir)?;
+    let spec = Spec::load(dir)?;
+    if sha_file(&dir.join("spec.json"))? != m.spec_sha256 {
+        return Err("spec.json changed since the render; render again".into());
+    }
+    let files = verified(dir, spec.kind, &m.artifact_sha256).map_err(|e| format!("{e}; render again"))?;
+    let checks = if spec.kind == Kind::Video { inspect(&files[0], &spec, l)? } else { inspect_slides(&files, &spec, l)? };
+    let r = Report { artifact_sha256: m.artifact_sha256.clone(), pass: checks.iter().all(|c| c.pass), checks };
+    write_json(&dir.join("qc.json"), &r)?;
+    m.qc_sha256 = Some(sha_file(&dir.join("qc.json"))?);
+    m.approval = None;
+    m.save(dir)?;
+    Ok(r)
+}

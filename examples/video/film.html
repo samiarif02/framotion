@@ -1,0 +1,29 @@
+<film width="1080" height="1920" fps="30">
+  <style>
+    film { background: #ffd23f; color: #14213d; --accent: #ee4266 }
+    scene { padding: 0px }
+    h1, p { position: absolute; left: 80px; width: 920px }
+    h1 { top: 130px; font-weight: 800 }
+  </style>
+  <scene id="pour" duration="3s">
+    <h1 fit="2">Tea in four minutes</h1>
+    <svg viewBox="0 0 1080 1200" style="position: absolute; left: 0px; top: 620px; width: 1080px">
+      <let fill="ramp(t, 0, 2.8)" y="1000 - 480*fill"/>
+      <rect x="{690 - 24*fill}" y="0" width="{26 + 4*sin(t*20)}" height="{y}" fill="#ee4266"/>
+      <path d="M250 420H830V900C830 1010 760 1060 660 1060H420C320 1060 250 1010 250 900Z" fill="#ffffff"/>
+      <path d="M830 520H900C1010 520 1010 800 880 800H830" fill="none" stroke="#ffffff" stroke-width="56"/>
+      <clipPath id="inside"><path d="M286 440H794V890C794 980 740 1024 650 1024H430C340 1024 286 980 286 890Z"/></clipPath>
+      <g clip-path="url(#inside)"><rect id="tea" x="250" y="{y}" width="600" height="600" fill="#ee4266"/></g>
+    </svg>
+  </scene>
+  <scene id="wait" duration="3s" enter="push up 0.4s" style="background: #ee4266; color: #ffffff">
+    <h1 fit="1">Now wait.</h1>
+    <h1 style="top: 350px; font-size: 460px; line-height: 1; letter-spacing: -0.06em" count-from="0" count-duration="2.6s">240</h1>
+    <p style="top: 810px; font-size: 110px; font-weight: 700">seconds.</p>
+    <svg viewBox="0 0 1080 860" style="position: absolute; left: 0px; top: 1060px; width: 1080px">
+      <repeat n="3" as="i"><curve u="0 1" x="{400 + i*140} + 26*sin(u*6 + t*4 + i)" y="230 - 200*u" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity="0.7"/></repeat>
+      <path d="M250 280H830V640C830 750 760 800 660 800H420C320 800 250 750 250 640Z" fill="#ffffff"/>
+      <path d="M830 360H900C1010 360 1010 620 880 620H830" fill="none" stroke="#ffffff" stroke-width="56"/>
+    </svg>
+  </scene>
+</film>

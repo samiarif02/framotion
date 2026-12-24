@@ -1,0 +1,154 @@
+//! One contract for every renderer: spec in, hashed read-only mp4 or slides out.
+use crate::{pack::Pack, spec::{Kind, Renderer, Spec}, store::*, Res};
+use std::path::Path;
+use std::process::Command;
+
+pub fn run(c: &mut Command) -> Res<()> {
+    let name = c.get_program().to_string_lossy().to_string();
+    let o = c.output().map_err(|e| format!("{name}: {e}"))?;
+    if o.status.success() {
+        return Ok(());
+    }
+    let err = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+    let tail: Vec<&str> = err.lines().rev().take(8).collect();
+    Err(format!("{name} failed:\n{}", tail.into_iter().rev().collect::<Vec<_>>().join("\n")))
+}
+
+pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
+    let spec = Spec::load(dir)?;
+    let bad = spec.problems(dir, &pack.limits);
+    if !bad.is_empty() {
+        return Err(format!("spec is not valid:\n- {}", bad.join("\n- ")));
+    }
+    let spec_sha256 = sha_file(&dir.join("spec.json"))?;
+    std::fs::create_dir_all(dir.join("artifacts")).map_err(|e| e.to_string())?;
+    let dir = &dir.canonicalize().map_err(|e| e.to_string())?;
+    let is_video = spec.kind == Kind::Video;
+    // A video is one file, slides are a folder.
+    let ext = if is_video { ".mp4" } else { "" };
+    let (raw, out) = (dir.join(format!("artifacts/.raw{ext}")), dir.join(format!("artifacts/.out{ext}")));
+    if !is_video {
+        std::fs::remove_dir_all(&raw).ok();
+        std::fs::remove_dir_all(&out).ok();
+        std::fs::create_dir(&raw).map_err(|e| e.to_string())?;
+    }
+    let t = std::time::Instant::now();
+    let version = match &spec.renderer {
+        Renderer::Postyframes { film } => {
+            let bin = pack.postyframes_bin.as_ref().ok_or("this pack has no PostyFrames. Run `framotion setup --postyframes <file>`")?;
+            let sha = sha_file(bin)?;
+            if pack.postyframes_sha256.as_ref() != Some(&sha) {
+                return Err("the postyframes program is not the pinned one. Check that the change is wanted, then run `framotion setup` to pin it".into());
+            }
+            if is_video {
+                run(Command::new(bin).current_dir(dir).args(["render", film, "-o"]).arg(&raw))?;
+            }
+            // Fails by itself when at_ms is past the end of the film.
+            for (i, s) in spec.slides.iter().enumerate() {
+                run(Command::new(bin).current_dir(dir)
+                    .args(["still", film, "--big", "--at", &(s.at_ms as f64 / 1000.0).to_string(), "-o"])
+                    .arg(raw.join(format!("{:02}.png", i + 1))))?;
+            }
+            sha[..12].to_string()
+        }
+        Renderer::Remotion { composition } => {
+            let bundle = dir.join(format!("artifacts/.bundle-{}", std::process::id()));
+            std::fs::remove_dir_all(&bundle).ok();
+            let done = remotion(pack, composition, &bundle, &raw);
+            std::fs::remove_dir_all(&bundle).ok();
+            done?;
+            "project".to_string()
+        }
+    };
+    let render_ms = t.elapsed().as_millis();
+    if let Some(a) = &spec.audio {
+        run(Command::new("ffmpeg").args(["-v", "error", "-y", "-i"]).arg(&raw).arg("-i").arg(dir.join(a))
+            .args(["-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t",
+                &format!("{:.3}", spec.duration_ms() as f64 / 1000.0), "-movflags", "+faststart"]).arg(&out))?;
+        std::fs::remove_file(&raw).ok();
+    } else {
+        std::fs::rename(&raw, &out).map_err(|e| e.to_string())?;
+    }
+    if sha_file(&dir.join("spec.json"))? != spec_sha256 {
+        return Err("spec.json changed during the render; render again".into());
+    }
+    let sha = if is_video { sha_file(&out)? } else { sha_slides(&out)?.0 };
+    let dst = if is_video { artifact(dir, &sha) } else { slides_dir(dir, &sha) };
+    if dst.is_dir() {
+        std::fs::remove_dir_all(&dst).map_err(|e| e.to_string())?;
+    }
+    std::fs::rename(&out, &dst).map_err(|e| e.to_string())?;
+    for f in verified(dir, spec.kind, &sha)? {
+        let mut p = std::fs::metadata(&f).map_err(|e| e.to_string())?.permissions();
+        p.set_readonly(true);
+        std::fs::set_permissions(&f, p).map_err(|e| e.to_string())?;
+    }
+    // Token use belongs to the reel, so it survives a re-render. QC and approval never do.
+    let model_usage = Manifest::load(dir).map(|m| m.model_usage).unwrap_or_default();
+    let m = Manifest {
+        id: spec.id.clone(), spec_version: spec.version, hook: spec.hook.clone(), content_type: spec.content_type.clone(),
+        template: spec.template.clone(), link: spec.post.link.clone(), duration_ms: spec.duration_ms(),
+        renderer: spec.renderer.name().into(), renderer_version: version, spec_sha256, artifact_sha256: sha,
+        render_ms, rendered_at: now(), qc_sha256: None, approval: None, model_usage,
+    };
+    m.save(dir)?;
+    Ok(m)
+}
+
+/// Bundled as its own process, so webpack's memory is not held while frames are drawn.
+fn remotion(pack: &Pack, composition: &str, bundle: &Path, to: &Path) -> Res<()> {
+    let project = pack.remotion_dir.as_ref().ok_or("this pack has no Remotion project. Run `framotion setup --remotion <project folder>`")?;
+    let npx = || {
+        let mut c = Command::new("npx");
+        c.current_dir(project).args(["--no-install", "remotion"]);
+        c
+    };
+    run(npx().args(["bundle", &pack.remotion_entry]).arg(format!("--out-dir={}", bundle.display()))
+        .arg(format!("--public-dir={}", pack.remotion_public_dir)))?;
+    run(npx().arg("render").arg(bundle).arg(composition).arg(to)
+        .args(if cfg!(target_os = "macos") { &["--gl=angle"][..] } else { &[] })
+        .args(["--color-space=bt709", "--codec=h264", "--video-bitrate=12M", "--audio-bitrate=256k"])
+        .args(memory_settings(free_mb())))
+}
+
+/// Peaks measured on a whole 30 s 1080p60 film with large screenshots and blurred 3D layers: two tabs 3.0 GB,
+/// one tab 2.1 GB, one tab with encoding after the frames 1.4 GB (about twice as slow as two tabs).
+fn memory_settings(free_mb: Option<u64>) -> &'static [&'static str] {
+    match free_mb {
+        Some(mb) if mb < 2500 => &["--concurrency=1", "--disallow-parallel-encoding"],
+        Some(mb) if mb < 3500 => &["--concurrency=1"],
+        _ => &["--concurrency=2"],
+    }
+}
+
+fn free_mb() -> Option<u64> {
+    if let Ok(m) = std::fs::read_to_string("/proc/meminfo") {
+        let kb = m.lines().find_map(|l| l.strip_prefix("MemAvailable:"))?;
+        return kb.trim().trim_end_matches(" kB").parse::<u64>().ok().map(|kb| kb / 1024);
+    }
+    vm_stat_mb(&String::from_utf8_lossy(&Command::new("vm_stat").output().ok()?.stdout))
+}
+
+fn vm_stat_mb(report: &str) -> Option<u64> {
+    let page: u64 = report.split("page size of ").nth(1)?.split(' ').next()?.parse().ok()?;
+    let pages: u64 = report.lines()
+        .filter(|l| ["Pages free:", "Pages inactive:", "Pages speculative:"].iter().any(|k| l.starts_with(k)))
+        .filter_map(|l| l.rsplit(' ').next()?.trim_end_matches('.').parse::<u64>().ok())
+        .sum();
+    Some(pages * page / (1 << 20))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn less_free_memory_means_fewer_tabs() {
+        assert_eq!(memory_settings(Some(8000)), ["--concurrency=2"]);
+        assert_eq!(memory_settings(None), ["--concurrency=2"]);
+        assert_eq!(memory_settings(Some(3000)), ["--concurrency=1"]);
+        assert_eq!(memory_settings(Some(900)), ["--concurrency=1", "--disallow-parallel-encoding"]);
+        let report = "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:   64000.\nPages active: 9.\nPages inactive: 64000.\nPages speculative: 0.\n";
+        assert_eq!(vm_stat_mb(report), Some(2000));
+    }
+}

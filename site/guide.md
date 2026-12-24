@@ -1,0 +1,124 @@
+# Framotion, for the agent that uses it
+
+You make the video. Framotion renders it, checks the finished file and holds it until a person says yes. It works the same for every model: plain commands, plain text, exit code 0 or 1. An error says what to change.
+
+```
+spec.json -> render -> qc -> a person's yes -> gate -> publish
+```
+
+## Once on each computer
+
+```
+framotion setup --approver ada --postyframes ./postyframes
+framotion doctor
+```
+
+- Ask your person whose name goes behind `--approver`. It is never you.
+- You need `ffmpeg` and one renderer. `doctor` names what is missing and where to get it.
+- This makes the folder `pack` with `pack.json` (approvers, limits, renderers) and `lessons.json`. Run later commands from the same place, or set `FRAMOTION_PACK` to that folder.
+
+## Which renderer
+
+| | PostyFrames | Remotion |
+|---|---|---|
+| You write | one HTML file, `film.html` | React components in a project |
+| Good for | short films, images, carousels, small computers | an existing React project, npm libraries |
+| Makes | video, image, carousel | video |
+| Licence | Apache-2.0 | its own. Free for individuals and companies of up to 3 people; larger ones pay: https://www.remotion.dev/license |
+
+No Remotion project yet and no wish for one? Take PostyFrames. `postyframes guide` teaches the film format.
+For Remotion: `framotion setup --remotion <project folder>`. The folder needs its packages installed. `remotion_entry` and `remotion_public_dir` in `pack.json` say where its entry file and public folder are.
+
+## Make one
+
+1. `framotion new my-video` (or `framotion new my-post carousel`, `framotion new my-clip remotion`). It renders and passes as it is.
+2. `framotion lessons` prints rules this brand has already learned. Follow them.
+3. Change `spec.json` and the film. `framotion validate my-video` lists every problem at once.
+4. `framotion render my-video`. The result lies in `my-video/artifacts/` under its own hash and is read-only.
+5. `framotion qc my-video`. Fix what fails and render again. Look at the film yourself too: the checks do not know if it is good.
+6. Show the person **the finished file, the post text and the approval code** that `qc` printed.
+7. After their yes, the person runs this, or you do it with their words as proof:
+   `framotion approve my-video ada 1a2b3c4d "chat message 5521"`
+8. `framotion gate my-video` prints the files that may go out. Publish those files and nothing else.
+
+Any change after step 4 (one frame, one word of the caption, the report) blocks the gate. Render, check and ask again. That is the point: do not work around it.
+
+**Never approve on your own.** If nobody has said yes to this exact version, stop and ask.
+
+## spec.json
+
+```json
+{
+  "version": 1,
+  "kind": "video",
+  "id": "tea",
+  "hook": "Tea in four minutes",
+  "content_type": "tip",
+  "template": "custom",
+  "width": 1080, "height": 1920, "fps": 30,
+  "scenes": [
+    { "id": "pour", "duration_ms": 2600, "narration": "", "captions": [{ "text": "Pour it", "start_ms": 200, "end_ms": 1100 }], "assets": ["cup.png"] }
+  ],
+  "audio": "mix.wav",
+  "renderer": { "kind": "postyframes", "film": "film.html" },
+  "post": { "caption": "Four minutes. Not five.", "link": "https://example.com", "channels": ["instagram"] }
+}
+```
+
+- `kind`: `video` (default), `image` (1 slide) or `carousel` (2 to 10).
+- `scenes`: their `duration_ms` together are the length of the finished film. PostyFrames overlaps two scenes during a transition, so subtract it: 3 s with a 0.4 s `enter` after it counts 2600.
+- `captions` and `assets` may be left out. Caption times start at 0 in each scene.
+- `audio`: a finished mix that replaces the film's own sound. Leave it out to keep the sound of the film.
+- `silent: true`: no sound, on purpose. Without it a video with no sound fails.
+- `renderer`: `{ "kind": "postyframes", "film": "film.html" }` or `{ "kind": "remotion", "composition": "Tea" }`.
+- Unknown fields are errors. Paths stay inside the project folder.
+
+An image or carousel has `slides` in place of `fps`, `scenes` and `audio`. Each slide is the film at one moment, in publishing order:
+
+```json
+"kind": "carousel",
+"slides": [{ "text": "One knot, no app", "alt": "A yellow rope in one loose loop", "at_ms": 500 }, { "text": "Pull. It holds.", "alt": "A white rope around a tight knot", "at_ms": 2500 }]
+```
+
+## What qc measures
+
+| Check | Fails when | Usual cure |
+|---|---|---|
+| size, fps | the file differs from the spec | make film and spec the same |
+| duration | more than 0.1 s off | subtract overlapping transitions |
+| freeze | the picture stands still too long | shorten the hold, or keep something moving |
+| opening-motion | almost nothing moves in the first 1.6 s | start with movement, not with a title card |
+| audio | sound is missing, or there although `silent` | add sound or say `silent` |
+| loudness, true-peak | outside -16 to -12 LUFS, or over -1 dBTP | change the level of the mix |
+| silence | a gap longer than 0.6 s | let a room tone or the voice go on |
+| slide-count, readable, same-size, file-size | slides are missing, damaged, uneven or too big | render again, simplify the picture |
+| srgb, opaque, not-blank | wrong colours, see-through, or nearly empty | give the slide a solid ground |
+
+The limits stand in `pack.json` under `limits`. They belong to the person: ask before you change one.
+
+## Lessons
+
+When your person corrects something that will matter again, propose a lesson for `pack/lessons.json`:
+
+```json
+{ "id": "short-hooks", "problem": "Nobody read the long title", "scope": "all", "rule": "Hooks have 6 words or fewer", "check": null, "approved": false, "source": "chat, 12 May" }
+```
+
+Only the person sets `approved` to true. `framotion lessons tip` prints the approved ones for everything and for `tip`.
+
+## MCP
+
+Agents that speak MCP can start `framotion mcp` and get the same steps as tools:
+
+```json
+{ "mcpServers": { "framotion": { "command": "framotion", "args": ["mcp"], "env": { "FRAMOTION_PACK": "/path/to/pack" } } } }
+```
+
+There is no approve tool. A render can take minutes; if your host gives up earlier, run `framotion render` in a shell.
+
+## What it does not do
+
+- It does not judge taste or facts. It cannot tell whether a claim in the film is true.
+- It does not compare the words in the picture with the spec.
+- It does not publish. Put your publishing keys behind `gate`, or the gate is only a promise.
+- An agent with full access to a computer can fake an approval there. Keep the keys where the agent is not.

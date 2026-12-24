@@ -1,0 +1,10 @@
+target/
+/projects/
+/pack/
+node_modules/
+.postyframes/
+examples/*/artifacts/
+examples/*/manifest.json
+examples/*/qc.json
+.vercel
+.DS_Store

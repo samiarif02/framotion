@@ -1,0 +1,29 @@
+name: test
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -yq ffmpeg; else brew install ffmpeg; fi
+      - run: cargo test --locked
+      - run: cmp GUIDE.md site/guide.md
+  examples:
+    runs-on: ubuntu-latest
+    env: { PF: 0.9.29 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg libfontconfig1
+      - run: |
+          url=https://github.com/xhusnain/postyframes/releases/download/v$PF/postyframes-v$PF-linux-x64.tar.gz
+          mkdir pf && curl -sfLO "$url" && curl -sfLO "$url.sha256" && sha256sum -c "$(basename "$url").sha256" && tar -xzf "$(basename "$url")" -C pf
+      - run: cargo build --release --locked && echo "$PWD/target/release" >> "$GITHUB_PATH"
+      - run: |
+          framotion setup --approver ci --postyframes "$(find pf -name postyframes -type f)"
+          for e in video carousel launch; do framotion render examples/$e && framotion qc examples/$e; done

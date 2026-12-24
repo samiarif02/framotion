@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framotion: agents make the video, this proves it's ready</title>
+<meta name="description" content="An open-source command-line engine for AI agents that make videos, images and carousels. It renders, checks the finished file, and holds it until a person says yes.">
+<meta property="og:title" content="Framotion">
+<meta property="og:description" content="Agents make the video. Framotion proves it's ready.">
+<link rel="alternate" type="text/markdown" href="guide.md" title="Guide for agents">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0c0c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff4d2e'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
+:root { --red: #ff4d2e; --ink: #0c0c0c; --green: #1fce7a; --pad: clamp(20px, 5vw, 72px) }
+* { box-sizing: border-box; margin: 0 }
+body { font: 500 18px/1.5 Archivo, sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased }
+a { color: inherit; text-underline-offset: .18em }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+h1, h2 { font-stretch: 125%; font-weight: 800; letter-spacing: -.045em; line-height: .95; text-wrap: balance }
+h1 { font-size: clamp(42px, 5.9vw, 100px) }
+h2 { font-size: clamp(36px, 5vw, 76px) }
+section, header, footer { padding: clamp(56px, 8vw, 112px) var(--pad) }
+code, pre, textarea, output { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace }
+pre { background: var(--ink); color: #fff; font-size: 15px; line-height: 1.7; padding: 24px; border-radius: 14px; overflow-x: auto }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: start }
+.two > * { min-width: 0 }
+.lead { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.42; max-width: 34em; margin-top: 28px }
+
+header { background: var(--ink); color: #fff; padding-top: 24px }
+header .btn { background: #fff; color: var(--ink) }
+nav { display: flex; gap: 28px; align-items: baseline; margin-bottom: clamp(36px, 5vw, 64px); font-weight: 600 }
+nav b { font-stretch: 125%; font-weight: 800; font-size: 22px; letter-spacing: -.03em; margin-right: auto }
+header .two { grid-template-columns: 1.45fr 1fr; align-items: center }
+header video { display: block; width: 100%; height: auto; max-height: 78vh; aspect-ratio: 4/5; object-fit: contain; object-position: right }
+.go { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 36px; font-weight: 700 }
+.btn { background: var(--ink); color: #fff; text-decoration: none; padding: 16px 26px; border-radius: 99px }
+
+#gate { transition: background .35s; background: var(--green) }
+#gate.shut { background: var(--red) }
+#gate label { display: block; font-weight: 700; margin-bottom: 10px }
+textarea { width: 100%; height: 132px; resize: vertical; border: 3px solid var(--ink); border-radius: 14px; padding: 18px; font-size: 18px; line-height: 1.5; background: #fff; color: var(--ink) }
+.hash { display: grid; grid-template-columns: 7.5em 1fr; gap: 4px 12px; margin: 20px 0 28px }
+.hash output, .hash code { overflow-wrap: anywhere; font-size: 15px; line-height: 1.7 }
+button { font: 700 18px Archivo, sans-serif; border: 0; cursor: pointer; background: var(--ink); color: #fff; padding: 16px 26px; border-radius: 99px }
+button:disabled { opacity: .35; cursor: default }
+
+table { width: 100%; border-collapse: collapse; margin-top: 48px }
+td { border-top: 3px solid var(--ink); padding: 18px 16px 18px 0; font-size: clamp(17px, 1.7vw, 24px); line-height: 1.3; vertical-align: top }
+td:first-child { font-weight: 700; width: 42% }
+.fail { color: #c22a10; font-weight: 700 }
+
+#made { background: var(--ink); color: #fff }
+.strip { display: grid; grid-template-columns: repeat(3, 4fr) repeat(2, 2.81fr); gap: 14px; margin-top: 48px }
+.strip img { width: 100%; height: auto; display: block }
+.note { margin-top: 20px; max-width: 44em }
+#limits ul { padding-left: 1.1em; font-size: clamp(18px, 1.5vw, 21px) }
+#limits li + li { margin-top: 14px }
+footer { background: var(--green); padding-block: 48px; display: flex; flex-wrap: wrap; gap: 12px 32px; font-weight: 600 }
+footer span { margin-right: auto }
+
+@media (max-width: 820px) {
+  .two, header .two { grid-template-columns: 1fr }
+  header video { max-height: none }
+  nav { gap: 18px }
+  .strip { grid-template-columns: repeat(6, 1fr) }
+  .strip img:nth-child(-n+3) { grid-column: span 2 }
+  .strip img:nth-child(n+4) { grid-column: span 3 }
+  .hash { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) { #gate { transition: none } }
+</style>
+</head>
+<body>
+
+<header>
+  <nav><b>Framotion</b><a href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+  <div class="two">
+    <div>
+      <h1>Agents make the&nbsp;video.<br>This proves it's&nbsp;ready.</h1>
+      <p class="lead">Framotion is an open-source command-line engine for AI agents. It renders the film, measures the finished file, and holds it until a person says yes to that exact version.</p>
+      <div class="go"><a class="btn" href="#start">Set it up</a><a href="guide.md">I'm an agent, give me the guide</a></div>
+    </div>
+    <video src="launch.mp4" poster="launch.jpg" width="1080" height="1350" controls muted playsinline loop preload="metadata" aria-label="A 13 second film made by an agent: a film is checked, one frame is swapped, it is blocked, and a person says yes"></video>
+  </div>
+</header>
+
+<section id="gate">
+  <div class="two">
+    <div>
+      <h2 id="state" aria-live="polite">The gate is open.</h2>
+      <p class="lead" id="why">A person said yes to this post. Now change one letter of it.</p>
+    </div>
+    <div>
+      <label for="post">Post text</label>
+      <textarea id="post" spellcheck="false">Tea in four minutes. Not five.</textarea>
+      <div class="hash">
+        <span>Approved</span><code id="was">…</code>
+        <span>Now</span><output id="now" for="post">…</output>
+      </div>
+      <button id="yes" disabled>Say yes to this version</button>
+      <p class="note">This demo hashes only the text, here in your browser. The real gate also covers the video file and the check report.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>It measures the finished file.</h2>
+  <table>
+    <tr><td>Frozen picture</td><td>Nothing may stand still for more than 1.5 seconds</td></tr>
+    <tr><td>Weak opening</td><td>Something has to move in the first 1.6 seconds</td></tr>
+    <tr><td>Sound level</td><td>Between −16 and −12 LUFS, with peaks under −1 dBTP</td></tr>
+    <tr><td>Dead air</td><td>No gap longer than 0.6 seconds</td></tr>
+    <tr><td>Size, speed and length</td><td>Exactly what the spec asked for</td></tr>
+    <tr><td>Slides</td><td>Not damaged, see-through, blank or in the wrong colours</td></tr>
+  </table>
+  <p class="lead">It caught us first. The first cut of the film above got <span class="fail">FAIL opening-motion 4.9 (min 5.0)</span>. The ball was too small to notice, so we made it larger. The limits are yours to change.</p>
+</section>
+
+<section id="made">
+  <h2>Two renderers. Videos, images, carousels.</h2>
+  <p class="lead">Your agent picks: PostyFrames for a film in one HTML file, or Remotion for a React project. The checks and the gate stay the same. These are the starters that come with it.</p>
+  <div class="strip">
+    <img src="knot-01.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: One knot, no app">
+    <img src="knot-02.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Loop, over, under">
+    <img src="knot-03.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Pull. It holds.">
+    <img src="tea.jpg" width="540" height="960" loading="lazy" alt="PostyFrames video: Tea in four minutes">
+    <img src="remotion.jpg" width="540" height="960" loading="lazy" alt="Remotion video: Tea in four minutes">
+  </div>
+  <p class="note">Carousel and first tea film: PostyFrames. Last one: Remotion, which makes videos only here.</p>
+</section>
+
+<section id="start">
+  <div class="two">
+    <div>
+      <h2>Works with any model.</h2>
+      <p class="lead">Plain commands, plain text, exit codes. If your agent can use a terminal, it can use Framotion. If it speaks MCP, run <code>framotion mcp</code>.</p>
+      <p class="lead">You need Rust, ffmpeg and one renderer. <code>framotion doctor</code> says what is missing.</p>
+    </div>
+    <pre tabindex="0"><code>cargo install --git https://github.com/samiarif02/framotion
+framotion setup --approver ada --postyframes ./postyframes
+framotion new my-video
+framotion render my-video
+framotion qc my-video</code></pre>
+  </div>
+</section>
+
+<section id="limits" style="padding-top:0">
+  <div class="two">
+    <h2>What it won't do</h2>
+    <ul>
+      <li>Judge taste, or tell whether a claim in your film is true.</li>
+      <li>Publish. Put your publishing keys behind the gate.</li>
+      <li>Stop an agent with full access to your computer from faking an approval. Keep the keys where the agent is not.</li>
+      <li>Promise Windows. Nobody has tested it yet.</li>
+      <li>Pay for Remotion. It is free for individuals and companies of up to 3 people; larger ones need <a href="https://www.remotion.dev/license">a licence</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<footer><span>Framotion is Apache-2.0.</span><a href="guide.md">Guide for agents</a><a href="https://github.com/samiarif02/framotion">GitHub</a><a href="https://github.com/samiarif02/framotion/issues">Report a problem</a></footer>
+
+<script>
+const $ = id => document.getElementById(id)
+let approved, current, turn = 0
+async function sha(text) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
+}
+function show() {
+  const open = current === approved
+  $('gate').classList.toggle('shut', !open)
+  $('state').textContent = open ? 'The gate is open.' : 'The gate is shut.'
+  $('why').textContent = open ? 'A person said yes to this post. Now change one letter of it.' : 'Nobody has said yes to this version. Say yes, or put the old text back.'
+  $('was').textContent = approved
+  $('now').textContent = current
+  $('yes').disabled = open
+}
+async function update() {
+  const mine = ++turn, h = await sha($('post').value)
+  if (mine !== turn) return
+  current = h
+  approved ??= h
+  show()
+}
+$('post').value = $('post').defaultValue
+$('post').addEventListener('input', update)
+$('yes').addEventListener('click', async () => { await update(); approved = current; show(); $('post').focus() })
+update()
+const film = document.querySelector('video')
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {})
+</script>
+</body>
+</html>

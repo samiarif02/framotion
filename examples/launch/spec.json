@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "launch",
+  "hook": "An agent made this film",
+  "content_type": "launch",
+  "template": "custom",
+  "width": 1080,
+  "height": 1350,
+  "fps": 30,
+  "scenes": [
+    { "id": "made", "duration_ms": 2100 },
+    { "id": "checks", "duration_ms": 3250 },
+    { "id": "blocked", "duration_ms": 2500 },
+    { "id": "yes", "duration_ms": 1700 },
+    { "id": "end", "duration_ms": 3200 }
+  ],
+  "renderer": { "kind": "postyframes", "film": "film.html" },
+  "post": {
+    "caption": "An agent made this film. Framotion checked it. A person said yes.",
+    "channels": ["website"]
+  }
+}

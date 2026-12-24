@@ -1,0 +1,91 @@
+//! Every command as words in, text out. The terminal and the MCP server both use this.
+use crate::{gate, mcp, pack, qc, render, setup, spec::Spec, store::*, Res};
+use std::path::PathBuf;
+
+pub const GUIDE: &str = include_str!("../GUIDE.md");
+pub const HELP: &str = "framotion: agents make the video, framotion proves it is ready.
+
+Start
+  guide                                     how to use this, written for agents. Read it first
+  setup    --approver <name> [--postyframes <file>] [--remotion <folder>] [--pack <folder>] [--name <brand>]
+  doctor                                    what is installed, what is missing, how to get it
+  new      <dir> [video|carousel|remotion]  a small project that renders and passes
+
+Make
+  validate <dir>                            check spec.json and list every problem
+  render   <dir>                            make the video or slides; stored read-only under their hash
+  qc       <dir>                            run the automatic checks on the finished files
+
+Release
+  approve  <dir> <who> <code> <reference>   record a person's yes for this exact version
+  gate     <dir>                            print the files that may be published, in order, or why not
+
+More
+  status   <dir>                            the manifest
+  tokens   <dir> <model> <step> <in> <out>  log model use for this post
+  lessons  [scope ...]                      approved lessons that apply
+  mcp                                       the same for agents that speak MCP (stdio). It has no approve
+
+The pack (brand settings, approvers, limits) is ./pack or the folder in FRAMOTION_PACK.";
+
+fn list(files: &[PathBuf]) -> String {
+    files.iter().map(|f| f.display().to_string()).collect::<Vec<_>>().join("\n")
+}
+
+pub fn run(a: &[&str]) -> Res<String> {
+    let pk = || pack::Pack::load(&pack::dir()?);
+    match a {
+        [] | ["help" | "--help" | "-h"] => Ok(HELP.into()),
+        ["version" | "--version" | "-V"] => Ok(concat!("framotion ", env!("CARGO_PKG_VERSION")).into()),
+        ["guide"] => Ok(GUIDE.trim_end().into()),
+        ["setup", rest @ ..] => setup::setup(rest),
+        ["doctor"] => match setup::doctor(pack::dir()) {
+            (text, true) => Ok(text),
+            (text, false) => Err(text),
+        },
+        ["new", d] => setup::new(d, "video"),
+        ["new", d, kind] => setup::new(d, kind),
+        ["validate", d] => {
+            let (d, l) = (PathBuf::from(d), pk()?.limits);
+            let bad = Spec::load(&d)?.problems(&d, &l);
+            if bad.is_empty() { Ok("spec ok".into()) } else { Err(format!("- {}", bad.join("\n- "))) }
+        }
+        ["render", d] => {
+            let d = PathBuf::from(d);
+            let m = render::render(&d, &pk()?)?;
+            let files = verified(&d, Spec::load(&d)?.kind, &m.artifact_sha256)?;
+            Ok(format!("rendered {} in {:.1}s\n{}", &m.artifact_sha256[..8], m.render_ms as f64 / 1000.0, list(&files)))
+        }
+        ["qc", d] => {
+            let r = qc::qc(&PathBuf::from(d), &pk()?.limits)?;
+            let lines: Vec<String> = r.checks.iter().map(|c| format!("{} {:15} {}", if c.pass { "PASS" } else { "FAIL" }, c.name, c.detail)).collect();
+            if r.pass {
+                Ok(format!("{}\nall passed. approval code {}", lines.join("\n"), &r.artifact_sha256[..8]))
+            } else {
+                Err(format!("{}\nchecks failed", lines.join("\n")))
+            }
+        }
+        ["approve", d, who, code, reference] => {
+            gate::approve(&PathBuf::from(d), &pk()?, who, code, reference)?;
+            Ok(format!("approved by {who}"))
+        }
+        ["gate", d] => Ok(list(&gate::authorize(&PathBuf::from(d), &pk()?)?)),
+        ["status", d] => serde_json::to_string_pretty(&Manifest::load(&PathBuf::from(d))?).map_err(|e| e.to_string()),
+        ["tokens", d, model, step, i, o] => {
+            let d = PathBuf::from(d);
+            let mut m = Manifest::load(&d)?;
+            let n = |s: &str| s.parse::<u64>().map_err(|_| format!("'{s}' is not a number"));
+            m.model_usage.push(Usage { model: model.to_string(), step: step.to_string(), input_tokens: n(i)?, output_tokens: n(o)? });
+            m.save(&d)?;
+            Ok(format!("total {} tokens", m.model_usage.iter().map(|u| u.input_tokens + u.output_tokens).sum::<u64>()))
+        }
+        ["lessons", scopes @ ..] => Ok(pack::lessons(&pack::dir()?, scopes)?.iter()
+            .map(|l| format!("- [{}] {}{}", l.id, l.rule, l.check.as_ref().map(|c| format!(" (auto: {c})")).unwrap_or_default()))
+            .collect::<Vec<_>>().join("\n")),
+        ["mcp"] => mcp::serve(std::io::stdin().lock(), std::io::stdout()).map(|_| String::new()),
+        [c, ..] => {
+            let use_line = HELP.lines().find(|l| l.trim_start().split(' ').next() == Some(c));
+            Err(use_line.map_or(format!("there is no command '{c}'. `framotion help` lists them"), |l| format!("use it like this:\n{l}")))
+        }
+    }
+}

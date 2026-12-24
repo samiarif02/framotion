@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "video",
+  "hook": "Tea in four minutes",
+  "content_type": "tip",
+  "template": "custom",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scenes": [
+    { "id": "pour", "duration_ms": 2600 },
+    { "id": "wait", "duration_ms": 3000 }
+  ],
+  "silent": true,
+  "renderer": { "kind": "postyframes", "film": "film.html" },
+  "post": {
+    "caption": "Four minutes. Not five.",
+    "channels": ["instagram"]
+  }
+}

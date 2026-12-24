@@ -1,0 +1,13 @@
+{
+  "name": "framotion-remotion-example",
+  "private": true,
+  "description": "A small Remotion project for Framotion. Remotion has its own licence: https://www.remotion.dev/license",
+  "scripts": { "dev": "remotion studio src/index.ts" },
+  "dependencies": {
+    "@remotion/cli": "4.0.539",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": { "@types/react": "19.2.0", "typescript": "5.9.3" }
+}
