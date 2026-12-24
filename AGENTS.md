@@ -34,7 +34,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `examples/` | what `framotion new` writes, and our own film |
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |
-| `templates/index.json`, `tools/templates.sh`, `tools/films.py` | the list of templates, how they are packed for a release, and the film wall on the website |
+| `templates/index.json`, `tools/templates.sh` | the list of our films and how they are packed for a release |
 | `skills/`, `.claude-plugin/` | how agents find and learn `check` |
 | `mcpb/`, `server.json`, `.github/workflows/registry.yml` | the MCP bundle. Publishing a release also lists it in the MCP registry |
 | `Dockerfile`, `glama.json` | the MCP server in a container, for directories that test servers |
@@ -49,7 +49,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 5. Nothing may make the gate easier to open. Changes to `gate.rs` or `store.rs` need a test for the way around that they close.
 6. Old `spec.json` and `pack.json` files keep loading. A new field gets a default.
 7. An error says what to do next.
-8. No new dependency without a good reason. No telemetry and no calls to the internet. The approval page is only served to the network the computer is in.
+8. No new dependency without a good reason. No telemetry and no calls to the internet, except `framotion films`, which starts npm because the person asked for it. The approval page is only served to the network the computer is in.
 9. Say honestly what you tested and what you did not.
 
 ## Good first work

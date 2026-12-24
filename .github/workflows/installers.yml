@@ -12,13 +12,15 @@ jobs:
       - run: choco install ffmpeg -y --no-progress
       - shell: powershell
         run: |
-          $env:FRAMOTION_WITH = "postyframes"
+          $env:FRAMOTION_WITH = "films postyframes"
           Get-Content -Raw install.ps1 | Invoke-Expression
           $fm = "$HOME\.framotion\bin\framotion.exe"
           & $fm check site\launch.mp4; if ($LASTEXITCODE) { exit 1 }
           & $fm setup --approver ci; if ($LASTEXITCODE) { exit 1 }
-          & $fm new my-title logo-sting; if ($LASTEXITCODE) { exit 1 }
-          & $fm validate my-title; if ($LASTEXITCODE) { exit 1 }
+          & $fm films; if ($LASTEXITCODE) { exit 1 }
+          & $fm new my-film eel; if ($LASTEXITCODE) { exit 1 }
+          & $fm render my-film; if ($LASTEXITCODE) { exit 1 }
+          & $fm qc my-film; if ($LASTEXITCODE) { exit 1 }
   linux:
     strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, ubuntu-24.04-arm] } }
     runs-on: ${{ matrix.os }}
@@ -26,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - run: |
-          if [ "$(uname -m)" = x86_64 ]; then sh install.sh --postyframes; else sh install.sh; fi
+          if [ "$(uname -m)" = x86_64 ]; then sh install.sh --films --postyframes; else sh install.sh --films; fi
           ~/.framotion/bin/framotion check site/launch.mp4
       - if: matrix.os == 'ubuntu-latest'
-        run: ~/.framotion/bin/framotion setup --approver ci && ~/.framotion/bin/framotion new my-title logo-sting && ~/.framotion/bin/framotion validate my-title
+        run: cd "$(mktemp -d)" && fm=~/.framotion/bin/framotion && $fm setup --approver ci && $fm films && $fm new my-film eel && $fm render my-film && $fm qc my-film

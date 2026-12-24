@@ -20,8 +20,9 @@ Start
                                             tell your own agent that Framotion is here. Alone: what it finds
   doctor                                    what is installed, what is missing, how to get it
   new      <dir> [video|carousel|remotion]  a small project that renders and passes
-  templates                                 25 finished films to start from: launch, product, 3D, reels, numbers
-  new      <dir> <template>                 a project from one of them
+  films    [folder]                         get our films ready to change: needs Node.js, once
+  templates                                 6 films by Framotion: web app, phone app, launch, 3D logo, 3D product, reel
+  new      <dir> <film>                     a project from one of them
   new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
   new      <dir> <1.png> [2.png ...]        the same for a picture, or a carousel of up to 10
 
@@ -66,6 +67,8 @@ pub fn run(a: &[&str]) -> Res<String> {
             (text, true) => Ok(text),
             (text, false) => Err(text),
         },
+        ["films"] => setup::films("films"),
+        ["films", d] => setup::films(d),
         ["templates"] => Ok(setup::list_templates()),
         ["new", d] => setup::new(d, "video"),
         ["new", d, first, more @ ..] if check::is_picture(first) => setup::bring_pictures(d, first, more),

@@ -52,12 +52,13 @@ def page(title, about, url, main, extra=""):
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{a}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/launch.jpg">
+<meta property="og:image" content="{SITE}/showreel.jpg">
 {extra}<link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
-<nav><a class="name" href="/">Framotion</a><a href="/blog">Blog</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Blog</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
 {main}
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
 </body>
 </html>
 """

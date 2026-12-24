@@ -3,162 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Framotion: agents make the video, this proves it's ready</title>
-<meta name="description" content="An open-source command-line engine for AI agents that make videos, images and carousels. Checks any finished video for frozen pictures, weak openings, loudness and silence, and holds it until a person says yes.">
+<title>Framotion: films your agent can make</title>
+<meta name="description" content="Six films by Framotion, 3D and sound included. Your agent puts in your words, Framotion checks the result, and nothing goes out until you say yes. Free and open source.">
 <meta property="og:title" content="Framotion">
-<meta property="og:description" content="Agents make the video. Framotion proves it's ready.">
+<meta property="og:description" content="Your agent makes the film. You say yes.">
 <link rel="canonical" href="https://framotion.vercel.app/">
 <meta name="google-site-verification" content="-LotYeZRuSiFxZIIR3IES774OnTuSc5HQt9MjGvP-ew">
 <link rel="alternate" type="text/markdown" href="guide.md" title="Guide for agents">
 <link rel="alternate" type="text/plain" href="llms.txt" title="Short form for agents">
 <meta property="og:image" content="https://framotion.vercel.app/showreel.jpg">
 <meta property="og:url" content="https://framotion.vercel.app/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0c0c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff4d2e'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd21f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23111111'/%3E%3C/svg%3E">
 <style>
 @font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
-:root { --red: #ff4d2e; --ink: #0c0c0c; --green: #1fce7a; --pad: clamp(20px, 5vw, 72px) }
+:root { --ink: #111; --yellow: #ffd21f; --blue: #3db4ee; --green: #35d071; --pink: #ffa6cf; --red: #ff5a36; --pad: clamp(20px, 4.4vw, 72px) }
 * { box-sizing: border-box; margin: 0 }
+html { scroll-behavior: smooth }
 body { font: 500 18px/1.5 Archivo, sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased }
 a { color: inherit; text-underline-offset: .18em }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
-h1, h2 { font-stretch: 125%; font-weight: 800; letter-spacing: -.045em; line-height: .95; text-wrap: balance }
-h1 { font-size: clamp(42px, 5.9vw, 100px) }
-h2 { font-size: clamp(36px, 5vw, 76px) }
-section, header, footer { padding: clamp(56px, 8vw, 112px) var(--pad) }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+h1, h2, .name { font-stretch: 118%; font-weight: 800; letter-spacing: -.05em; line-height: .92; text-wrap: balance }
+h1 { font-size: clamp(46px, 8.1vw, 152px) }
+h2 { font-size: clamp(38px, 5.4vw, 92px) }
+video, img { display: block; width: 100%; height: auto }
 code, pre, textarea, output { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace }
-pre { background: var(--ink); color: #fff; font-size: 15px; line-height: 1.7; padding: 24px; border-radius: 14px; overflow-x: auto }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: start }
+pre { background: #fff; border: 3px solid var(--ink); font-size: 15px; line-height: 1.7; padding: 22px; border-radius: 14px; overflow-x: auto }
+section { padding: clamp(56px, 7.4vw, 120px) var(--pad) }
+.lead { font-size: clamp(19px, 1.55vw, 24px); line-height: 1.42; max-width: 33em; margin-top: 24px }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 88px); align-items: start }
 .two > * { min-width: 0 }
-.lead { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.42; max-width: 34em; margin-top: 28px }
+.btn, button { font: 700 18px/1.2 Archivo, sans-serif; display: inline-block; border: 0; cursor: pointer; background: var(--ink); color: #fff; text-decoration: none; padding: 17px 26px; border-radius: 99px }
+button:disabled { opacity: .35; cursor: default }
 
-header { background: var(--ink); color: #fff; padding-top: 24px }
-header .btn { background: #fff; color: var(--ink) }
-nav { display: flex; gap: 28px; align-items: baseline; margin-bottom: clamp(36px, 5vw, 64px); font-weight: 600 }
-nav b { font-stretch: 125%; font-weight: 800; font-size: 22px; letter-spacing: -.03em; margin-right: auto }
-.top { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: end }
-.top .lead { margin-top: 0 }
-header video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; margin-top: clamp(32px, 4vw, 56px) }
-.go { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 36px; font-weight: 700 }
-.btn { background: var(--ink); color: #fff; text-decoration: none; padding: 16px 26px; border-radius: 99px }
+header { background: var(--yellow) }
+nav { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; padding: 22px var(--pad); font-weight: 650 }
+nav a { text-decoration: none }
+nav a:hover { text-decoration: underline }
+nav .name { font-size: 26px; line-height: 1; margin-right: auto }
+.top { padding: clamp(20px, 3vw, 48px) var(--pad) clamp(32px, 4vw, 64px); display: grid; grid-template-columns: 1fr; gap: 28px }
+.top > div { display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: end }
+.top .lead { margin: 0 }
+.go { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; font-weight: 700 }
+#reel { aspect-ratio: 16/9 }
 
-#gate { padding-top: 0; transition: background .35s; background: var(--green) }
-#gate.shut { padding-top: clamp(56px, 8vw, 112px) }
+/* Each film stands on its own colour. */
+.film { background: var(--g); color: var(--i, var(--ink)); display: flex; flex-direction: column }
+.film .about { padding: clamp(22px, 2.6vw, 44px) var(--pad) clamp(34px, 3.6vw, 60px); display: grid; grid-template-columns: 1fr 1fr; gap: 14px 48px; align-items: end }
+.film .name { font-size: clamp(54px, 8.6vw, 158px) }
+.film p { max-width: 30em; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.4 }
+.film .by { font-size: 16px; font-weight: 700; margin-top: 14px }
+.film code { font-size: 14px; overflow-wrap: anywhere }
+.stage { position: relative; cursor: pointer }
+.stage .hear { position: absolute; right: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); background: #fff; color: var(--ink) }
+.stage.on .hear { display: none }
+.pair { display: grid; grid-template-columns: 1fr 1fr }
+.pair .film .about { grid-template-columns: 1fr; padding-inline: clamp(20px, 3vw, 48px) }
+.pair .film .name { font-size: clamp(46px, 5.6vw, 104px) }
+.tall .stage { width: min(100%, 520px); margin: clamp(28px, 4vw, 64px) auto 0 }
+.film .stage video { background: var(--g) }
+
+table { width: 100%; border-collapse: collapse; margin-top: 44px }
+td { border-top: 3px solid var(--ink); padding: 16px 16px 16px 0; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.3; vertical-align: top }
+td:first-child { font-weight: 700; width: 40% }
+.no { color: #d42a08; font-weight: 700 }
+#ask { background: var(--pink) }
+#ask img { border-radius: 18px }
+#gate { transition: background .35s; background: var(--green) }
 #gate.shut { background: var(--red) }
 #gate label { display: block; font-weight: 700; margin-bottom: 10px }
 textarea { width: 100%; height: 132px; resize: vertical; border: 3px solid var(--ink); border-radius: 14px; padding: 18px; font-size: 18px; line-height: 1.5; background: #fff; color: var(--ink) }
-.hash { display: grid; grid-template-columns: 7.5em 1fr; gap: 4px 12px; margin: 20px 0 28px }
+.hash { display: grid; grid-template-columns: 7em 1fr; gap: 4px 12px; margin: 20px 0 24px }
 .hash output, .hash code { overflow-wrap: anywhere; font-size: 15px; line-height: 1.7 }
-button { font: 700 18px Archivo, sans-serif; border: 0; cursor: pointer; background: var(--ink); color: #fff; padding: 16px 26px; border-radius: 99px }
-button:disabled { opacity: .35; cursor: default }
+.note { margin-top: 18px; max-width: 40em; font-size: 16px }
+#start { background: var(--blue) }
+.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 40px }
+#limits ul { padding-left: 1.1em; font-size: clamp(18px, 1.45vw, 21px) }
+#limits li + li { margin-top: 12px }
+.posts a { display: block; font-size: clamp(21px, 1.9vw, 28px); font-weight: 700; line-height: 1.25 }
+.posts a + a { margin-top: 26px }
 
-table { width: 100%; border-collapse: collapse; margin-top: 48px }
-td { border-top: 3px solid var(--ink); padding: 18px 16px 18px 0; font-size: clamp(17px, 1.7vw, 24px); line-height: 1.3; vertical-align: top }
-td:first-child { font-weight: 700; width: 42% }
-.no { color: #ff7a61; font-weight: 700 }
-.fail { color: #c22a10; font-weight: 700 }
-
-#ask { background: var(--green) }
-#ask img { width: 100%; height: auto; display: block }
-#templates { background: var(--ink); color: #fff; padding-top: clamp(24px, 3vw, 40px) }
-#templates pre { background: #242424; margin: 32px 0 20px; max-width: 34em }
-.light { background: #fff; color: var(--ink) }
-.row { display: flex; gap: 14px; margin-top: 28px }
-.row figure { flex: var(--r) 1 0; min-width: 0 }
-.row video { display: block; width: 100%; height: auto; background: #242424 }
-.row figcaption { font-weight: 700; margin-top: 10px; line-height: 1.3 }
-.row figcaption code { display: block; font-weight: 400; font-size: 14px; color: #bdbdbd; overflow-wrap: anywhere }
-#play { margin: 28px 0 4px }
-.row button { all: unset; display: block; width: 100%; cursor: pointer; position: relative }
-.row button::after { content: ""; position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%230c0c0c'/%3E%3C/svg%3E") center/32px no-repeat; transition: transform .2s }
-.row button:hover::after { transform: scale(1.14) }
-.row button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
-dialog { margin: auto; padding: 0; border: 0; background: none; max-width: 96vw; max-height: 96vh; text-align: center }
-dialog::backdrop { background: #000000d9 }
-dialog video { display: block; max-width: 96vw; max-height: 82vh; margin: 0 auto 16px; background: #000 }
-.strip { display: grid; grid-template-columns: repeat(3, 4fr) repeat(2, 2.81fr); gap: 14px; margin-top: 48px }
-.strip img { width: 100%; height: auto; display: block }
-.note { margin-top: 20px; max-width: 44em }
-#limits ul { padding-left: 1.1em; font-size: clamp(18px, 1.5vw, 21px) }
-#limits li + li { margin-top: 14px }
-.posts a { display: block; font-size: clamp(21px, 2vw, 28px); font-weight: 700; line-height: 1.25 }
-.posts a + a { margin-top: 28px }
-footer { background: var(--green); padding-block: 48px; display: flex; flex-wrap: wrap; gap: 12px 32px; font-weight: 600 }
-footer span { margin-right: auto }
+footer { background: var(--yellow); padding: clamp(44px, 5vw, 80px) var(--pad) 0; overflow: hidden }
+footer .two { align-items: end }
+footer .links { display: flex; flex-wrap: wrap; gap: 10px 26px; font-weight: 700 }
+footer .name { font-size: 16.4vw; line-height: .8; letter-spacing: -.065em; margin: clamp(36px, 5vw, 80px) 0 -.03em -.03em; white-space: nowrap }
 
 @media (max-width: 820px) {
-  .two, .top { grid-template-columns: 1fr }
-  pre { font-size: 12px; padding: 18px }
-  nav { gap: 6px 18px; flex-wrap: wrap }
-  nav b { flex-basis: 100% }
-  .strip { grid-template-columns: repeat(6, 1fr) }
-  .strip img:nth-child(-n+3) { grid-column: span 2 }
-  .strip img:nth-child(n+4) { grid-column: span 3 }
+  .two, .top > div, .pair, .film .about { grid-template-columns: 1fr }
+  .tall .stage { width: 78% }
+  .stage .hear { font-size: 15px; padding: 11px 16px }
+  pre { font-size: 12.5px; padding: 16px }
+  nav { gap: 4px 18px }
+  nav .name { flex-basis: 100% }
   .hash { grid-template-columns: 1fr }
-  #templates { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 12px; align-items: end }
-  #templates > :not(.row) { grid-column: 1 / -1; order: -1; margin: 0 }
-  #templates > pre:not(.row) { order: 98 }
-  #templates > .note { order: 99 }
-  .row button::after { width: 40px; height: 40px; right: 8px; bottom: 8px; background-size: 24px }
-  #play { justify-self: start }
-  .row { display: contents }
-  .row figure { order: var(--m) }
-  .row .wide { grid-column: 1 / -1 }
 }
-@media (prefers-reduced-motion: reduce) { #gate { transition: none } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } #gate { transition: none } }
 </style>
 </head>
 <body>
-
 <header>
-  <nav><b>Framotion</b><a href="#templates">Templates</a><a href="/blog">Blog</a><a href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+  <nav><a class="name" href="/">Framotion</a><a href="#films">Films</a><a href="#check">Check</a><a href="/blog">Blog</a><a href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
   <div class="top">
-    <h1>Agents make the&nbsp;video.<br>This proves it's&nbsp;ready.</h1>
+    <h1>Your agent makes the&nbsp;film. You&nbsp;say&nbsp;yes.</h1>
     <div>
-      <p class="lead">Free and open source. Your agent starts from a finished film or brings its own, Framotion measures the result, and nothing goes out until you say yes to that exact version.</p>
-      <div class="go"><a class="btn" href="#templates">See the templates</a><a href="#check">Check a video</a></div>
+      <p class="lead">Start from one of our films. Your agent puts in your words, names and colours, Framotion measures the result, and nothing goes out before you have seen it. Free and open source.</p>
+      <div class="go"><a class="btn" href="#films">See the films</a><a href="#check">I have a video already</a></div>
     </div>
   </div>
-  <video id="reel" src="showreel.mp4" poster="showreel.jpg" width="1280" height="720" controls muted playsinline loop preload="metadata" aria-label="Six films in twenty seconds: a 3D keyboard, invoices that fall like dominoes, a balloon that writes a name, a phone full of balls, a parcel and a reel. At the end each gets a green tick"></video>
+  <video id="reel" src="showreel.mp4" poster="showreel.jpg" width="1600" height="900" controls muted playsinline loop preload="metadata" aria-label="Six films in twenty seconds: a 3D keyboard, invoices that fall like dominoes, a balloon that writes a name, a phone full of balls, a parcel and a reel. At the end each gets a green tick"></video>
 </header>
 
-<section id="templates">
-  <h2>Start from a finished&nbsp;film.</h2>
-  <p class="lead">Six films we made ourselves, 3D and sound included. Your agent puts in your words, names and colours. Press one to hear it.</p>
-  <button id="play" class="light">Stop the films</button>
-  <!-- films -->
-  <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:0"><button data-film="remotion-dominoes" aria-label="Play Web app demo with sound"><video src="films/remotion-dominoes.mp4" poster="films/remotion-dominoes.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A web app shown as a thing: unpaid invoices stand like dominoes, one click, and they fall into Paid and form a tick"></video></button><figcaption>Web app demo<code>remotion-dominoes</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:1"><button data-film="remotion-phone" aria-label="Play Phone app with sound"><video src="films/remotion-phone.mp4" poster="films/remotion-phone.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Messages burst out of a 3D phone as balls, one tap, they all go back in and it is night"></video></button><figcaption>Phone app<code>remotion-phone</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:3"><button data-film="remotion-balloon" aria-label="Play 3D logo with sound"><video src="films/remotion-balloon.mp4" poster="films/remotion-balloon.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D logo: one long balloon fills with air and writes the name in a single line"></video></button><figcaption>3D logo<code>remotion-balloon</code></figcaption></figure>
+<main>
+<div id="films">
+<article class="film" style="--g:#44abd8">
+  <div class="stage"><video src="films/topple.mp4" poster="films/topple.jpg" width="1440" height="810" muted loop playsinline preload="none" aria-label="Invoices stand like dominoes, fall one after another, turn yellow and form a giant tick"></video><button class="hear">Play with sound</button></div>
+  <div class="about">
+    <div><h2 class="name">Topple</h2><p class="by">A web app demo, 11 seconds. A film by Framotion</p></div>
+    <div><p>Unpaid invoices stand like dominoes. One click on <i>Remind them all</i>, and they fall into <i>Paid</i>. Look at what they form at the end.</p><p style="margin-top:12px"><code>framotion new my-film topple</code></p></div>
   </div>
-  <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:4"><button data-film="remotion-launch" aria-label="Play Launch film with sound"><video src="films/remotion-launch.mp4" poster="films/remotion-launch.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A box drops on a doorstep, the camera dives into its label, the label is the app, and the box brings the name"></video></button><figcaption>Launch film<code>remotion-launch</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:2"><button data-film="remotion-reel" aria-label="Play Tips reel with sound"><video src="films/remotion-reel.mp4" poster="films/remotion-reel.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Three tips, three pictures, and transitions to reuse: an iris, a pull and slats"></video></button><figcaption>Tips reel<code>remotion-reel</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:5"><button data-film="remotion-keyboard" aria-label="Play 3D product with sound"><video src="films/remotion-keyboard.mp4" poster="films/remotion-keyboard.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video></button><figcaption>3D product<code>remotion-keyboard</code></figcaption></figure>
+</article>
+<div class="pair">
+<article class="film tall" style="--g:#2ec36a">
+  <div class="stage"><video src="films/hush.mp4" poster="films/hush.jpg" width="720" height="1280" muted loop playsinline preload="none" aria-label="Coloured balls burst out of a phone, then fly back in, and the phone shows a moon"></video><button class="hear">Play with sound</button></div>
+  <div class="about">
+    <div><h2 class="name">Hush</h2><p class="by">A phone app for Reels, 10 seconds. A film by Framotion</p></div>
+    <div><p>Messages burst out of a phone as balls. One tap, they all go back in, and it is night.</p><p style="margin-top:12px"><code>framotion new my-film hush</code></p></div>
   </div>
-  <!-- /films -->
-  <pre tabindex="0"><code>framotion new my-launch remotion-launch
-framotion render my-launch</code></pre>
-  <p class="note">Made by us with Remotion, sound included. They render on your computer. The companies in them are invented.</p>
-</section>
-
-<dialog id="big" aria-label="Film with sound"><video controls playsinline></video><button class="light">Close</button></dialog>
+</article>
+<article class="film tall" style="--g:#1f3dff;--i:#fff">
+  <div class="stage"><video src="films/three-tips.mp4" poster="films/three-tips.jpg" width="720" height="1280" muted loop playsinline preload="none" aria-label="Large words fill the picture: Before you post. Then three tips, each with its own picture"></video><button class="hear">Play with sound</button></div>
+  <div class="about">
+    <div><h2 class="name">Three tips</h2><p class="by">A reel, 12 seconds. A film by Framotion</p></div>
+    <div><p>A promise, three tips, an ending. Letters that change their width, and transitions to take with you.</p><p style="margin-top:12px"><code>framotion new my-film three-tips</code></p></div>
+  </div>
+</article>
+</div>
+<article class="film" style="--g:#fea6ce">
+  <div class="stage"><video src="films/eel.mp4" poster="films/eel.jpg" width="1440" height="810" muted loop playsinline preload="none" aria-label="A long red balloon fills with air and writes the word eel"></video><button class="hear">Play with sound</button></div>
+  <div class="about">
+    <div><h2 class="name">eel</h2><p class="by">A 3D logo, 5.5 seconds. A film by Framotion</p></div>
+    <div><p>One long balloon fills with air and writes the name in a single line.</p><p style="margin-top:12px"><code>framotion new my-film eel</code></p></div>
+  </div>
+</article>
+<div class="pair">
+<article class="film" style="--g:#ffc533">
+  <div class="stage"><video src="films/porchlight.mp4" poster="films/porchlight.jpg" width="1440" height="810" muted loop playsinline preload="none" aria-label="A parcel lands at night, its label becomes an app, and the box opens with a light in it"></video><button class="hear">Play with sound</button></div>
+  <div class="about">
+    <div><h2 class="name">Porchlight</h2><p class="by">A launch film, 11 seconds. A film by Framotion</p></div>
+    <div><p>A box lands on a doorstep. The camera dives into its label, and the label is the app.</p><p style="margin-top:12px"><code>framotion new my-film porchlight</code></p></div>
+  </div>
+</article>
+<article class="film" style="--g:#d8442a;--i:#fff">
+  <div class="stage"><video src="films/thock.mp4" poster="films/thock.jpg" width="1440" height="810" muted loop playsinline preload="none" aria-label="A 3D keyboard types its name, one key comes apart, then the keys move in a wave"></video><button class="hear">Play with sound</button></div>
+  <div class="about">
+    <div><h2 class="name">Thock</h2><p class="by">A product in 3D, 9 seconds. A film by Framotion</p></div>
+    <div><p>A keyboard types its own name, one key comes apart, then all of them move like water.</p><p style="margin-top:12px"><code>framotion new my-film thock</code></p></div>
+  </div>
+</article>
+</div>
+</div>
 
 <section id="check">
-  <h2>Already have a video?</h2>
-  <p class="lead">One command checks any finished file, made with Remotion, HyperFrames, ffmpeg, an AI model or by hand. This is a real film of ours. We had not noticed the silent start.</p>
-  <pre tabindex="0" style="margin-top:40px"><code>$ framotion check film.mp4
-PASS freeze          longest still 0.92s at 44.3s
+  <div class="two">
+    <div>
+      <h2>Already have a&nbsp;video?</h2>
+      <p class="lead">One command checks any finished file, whoever made it. This is a real film of ours. We had not noticed the silent start.</p>
+      <p class="lead">Teach it to your agent: <code>npx skills add samiarif02/framotion</code></p>
+    </div>
+    <pre tabindex="0"><code>$ framotion check film.mp4
+PASS freeze          longest still 0.92s
 PASS opening-motion  11.6 in first 1.6s
-<b class="no">FAIL loudness        -17.2 LUFS (-16 to -12)</b>
+<b class="no">FAIL loudness        -17.2 LUFS</b>
 PASS true-peak       -3.8 dBTP
-<b class="no">FAIL silence         longest gap 1.16s at 0.0s</b>
+<b class="no">FAIL silence         1.16s at 0.0s</b>
 checks failed</code></pre>
-  <p class="lead">Teach it to your agent: <code>npx skills add samiarif02/framotion</code></p>
-</section>
-
-<section style="padding-top:0">
-  <h2>It measures the finished file.</h2>
+  </div>
   <table>
     <tr><td>Frozen picture</td><td>Nothing may stand still for more than 1.5 seconds</td></tr>
     <tr><td>Black picture</td><td>Never for more than half a second</td></tr>
@@ -173,15 +191,13 @@ checks failed</code></pre>
     <tr><td>Size, speed and length</td><td>Exactly what the spec asked for</td></tr>
     <tr><td>Slides</td><td>Not damaged, see-through, blank or in the wrong colours</td></tr>
   </table>
-  <p class="lead">It caught us first. The first cut of our first film got <span class="fail">FAIL opening-motion 4.9 (min 5.0)</span>. The ball was too small to notice, so we made it larger. The limits are yours to change.</p>
 </section>
 
 <section id="ask">
   <div class="two">
     <div>
       <h2>Say yes on your&nbsp;phone.</h2>
-      <p class="lead"><code>framotion ask my-video</code> gives your agent a link for you. You watch the finished film, read the post, and tap yes or say what to change. The page runs on your computer, for your own Wi-Fi, and closes after the answer.</p>
-      <p class="lead">Your yes belongs to that exact file and text. Try it below.</p>
+      <p class="lead"><code>framotion ask my-film</code> gives your agent a link for you. You watch the finished film, read the post, and tap yes or say what to change. The page runs on your computer, for your own Wi-Fi, and closes after the answer.</p>
     </div>
     <img src="ask.jpg" width="1080" height="1170" loading="lazy" alt="The approval page on a phone: a film, the post text, and two buttons, Yes, this version can go out, and Ask for a change">
   </div>
@@ -201,50 +217,50 @@ checks failed</code></pre>
         <span>Now</span><output id="now" for="post">…</output>
       </div>
       <button id="yes" disabled>Say yes to this version</button>
-      <p class="note">This demo hashes only the text, here in your browser. The real gate also covers the video file and the check report.</p>
+      <p class="note">This demo hashes only the text, here in your browser. The real gate also covers the film and the check report.</p>
     </div>
   </div>
 </section>
 
-<section id="made">
-  <h2>Or bring your own tool.</h2>
-  <p class="lead">Work in React? <code>framotion setup --remotion ./my-project</code> renders your Remotion compositions. Made it with HyperFrames, an editor or an AI model? <code>framotion new my-post film.mp4</code>, or <code>1.png 2.png</code> for a carousel. The checks and the gate stay the same.</p>
-  <div class="strip">
-    <img src="knot-01.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: One knot, no app">
-    <img src="knot-02.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Loop, over, under">
-    <img src="knot-03.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Pull. It holds.">
-    <img src="tea.jpg" width="540" height="960" loading="lazy" alt="Video: Tea in four minutes">
-    <img src="remotion.jpg" width="540" height="960" loading="lazy" alt="Remotion video: Tea in four minutes">
+<section id="own">
+  <div class="two">
+    <h2>Films, pictures, carousels. Yours&nbsp;too.</h2>
+    <div>
+      <p class="lead" style="margin-top:0">Made it somewhere else? <code>framotion new my-post film.mp4</code>, or <code>1.png 2.png</code> for a carousel. Work in React? <code>framotion setup --remotion ./my-project</code>. The checks and your yes stay the same.</p>
+    </div>
   </div>
-  <p class="note">Also made by us: a carousel, and the same tea film from two different engines.</p>
+  <div class="strip">
+    <img src="knot-01.jpg" width="540" height="676" loading="lazy" alt="Carousel by Framotion: One knot, no app">
+    <img src="knot-02.jpg" width="540" height="676" loading="lazy" alt="Carousel by Framotion: Loop, over, under">
+    <img src="knot-03.jpg" width="540" height="676" loading="lazy" alt="Carousel by Framotion: Pull. It holds.">
+  </div>
 </section>
 
 <section id="start">
   <div class="two">
     <div>
-      <h2>Works with any model.</h2>
-      <p class="lead">There is no model inside and no key to connect. Your agent is the model: Claude, GPT, Gemini or a local one. If your agent can use a terminal, it can use Framotion. If not, <code>framotion connect</code> finds Claude, Codex, Cursor, Gemini or Copilot on your computer and connects them.</p>
-      <p class="lead">You need ffmpeg. <code>--postyframes</code> also brings the renderer and the templates. On Windows, <a href="https://github.com/samiarif02/framotion#get-it">use PowerShell</a>. <code>framotion doctor</code> says what is missing.</p>
+      <h2>Works with any&nbsp;model.</h2>
+      <p class="lead">There is no model inside and no key to connect. Your agent is the model: Claude, GPT, Gemini or a local one. <code>framotion connect</code> finds the agents on your computer and connects them.</p>
+      <p class="lead">You need ffmpeg. <code>framotion doctor</code> says what is missing. On Windows, <a href="https://github.com/samiarif02/framotion#get-it">use PowerShell</a>.</p>
     </div>
-    <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes
-
-framotion check any-video.mp4
+    <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --films
 
 framotion setup --approver ada
-framotion new my-post any-video.mp4
-framotion render my-post
-framotion qc my-post</code></pre>
+framotion films
+framotion new my-film topple
+framotion render my-film
+framotion ask my-film</code></pre>
   </div>
 </section>
 
-<section id="limits" style="padding-top:0">
+<section id="limits">
   <div class="two">
     <h2>What it won't do</h2>
     <ul>
       <li>Judge taste, or tell whether a claim in your film is true.</li>
       <li>Publish. Put your publishing keys behind the gate.</li>
       <li>Stop an agent with full access to your computer from faking an approval. Keep the keys where the agent is not.</li>
-      <li>Pay for Remotion. It is free for individuals and companies of up to 3 people; larger ones need <a href="https://www.remotion.dev/license">a licence</a>.</li>
+      <li>Pay for Remotion, the engine under these six films. It is free for individuals and companies of up to 3 people; larger ones need <a href="https://www.remotion.dev/license">a licence</a>.</li>
     </ul>
   </div>
 </section>
@@ -259,8 +275,15 @@ framotion qc my-post</code></pre>
     </div>
   </div>
 </section>
+</main>
 
-<footer><span>Framotion is Apache-2.0.</span><a href="/blog">Blog</a><a href="guide.md">Guide for agents</a><a href="https://github.com/samiarif02/framotion">GitHub</a><a href="https://github.com/samiarif02/framotion/issues">Report a problem</a></footer>
+<footer>
+  <div class="two">
+    <p class="lead" style="margin:0">All films, their sound and the tool are made by Framotion. Use them for anything. If you like, write <b>Made with Framotion</b> next to yours.</p>
+    <div class="links"><a href="#films">Films</a><a href="/blog">Blog</a><a href="guide.md">Guide for agents</a><a href="https://github.com/samiarif02/framotion">GitHub</a><a href="https://github.com/samiarif02/framotion/issues">Report a problem</a></div>
+  </div>
+  <div class="name" aria-hidden="true">Framotion</div>
+</footer>
 
 <script>
 const $ = id => document.getElementById(id)
@@ -289,29 +312,28 @@ $('post').value = $('post').defaultValue
 $('post').addEventListener('input', update)
 $('yes').addEventListener('click', async () => { await update(); approved = current; show(); $('post').focus() })
 update()
-const film = document.querySelector('video')
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {})
 
 // Films play only while they can be seen, and not for people who asked for less movement.
-const films = [...document.querySelectorAll(".row video, #reel")], stop = document.getElementById("play");
-let moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-const seen = new Set();
-const run = v => moving && seen.has(v) ? v.play().catch(() => {}) : v.pause();
-const say = () => { stop.textContent = moving ? "Stop the films" : "Play the films"; films.forEach(run); };
-const eye = new IntersectionObserver(list => list.forEach(e => { e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); run(e.target); }), { threshold: .25 });
-films.forEach(v => eye.observe(v));
-stop.addEventListener("click", () => { moving = !moving; say(); });
-say();
+const films = [...document.querySelectorAll("video")], calm = matchMedia("(prefers-reduced-motion: reduce)").matches
+const seen = new Set()
+const run = v => seen.has(v) && !calm ? v.play().catch(() => {}) : v.pause()
+const eye = new IntersectionObserver(list => list.forEach(e => { e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); run(e.target) }), { threshold: .2 })
+films.forEach(v => eye.observe(v))
 
-const big = document.getElementById("big"), one = big.querySelector("video");
-document.querySelectorAll(".row button").forEach(b => b.addEventListener("click", () => {
-  one.src = "films/full/" + b.dataset.film + ".mp4";
-  films.forEach(v => v.pause());
-  big.showModal();
-  one.play().catch(() => {});
-}));
-big.addEventListener("close", () => { one.pause(); one.removeAttribute("src"); one.load(); films.forEach(run); });
-big.addEventListener("click", e => { if (e.target === big || e.target.closest("button")) big.close(); });
+// One film at a time has sound. It starts from the beginning.
+document.querySelectorAll(".stage").forEach(s => {
+  const v = s.querySelector("video")
+  s.addEventListener("click", () => {
+    if (s.classList.contains("on")) return
+    document.querySelectorAll(".stage.on").forEach(o => { o.classList.remove("on"); const w = o.querySelector("video"); w.muted = true; w.controls = false })
+    document.getElementById("reel").muted = true
+    s.classList.add("on")
+    v.muted = false
+    v.controls = true
+    v.currentTime = 0
+    v.play().catch(() => {})
+  })
+})
 </script>
 </body>
 </html>
