@@ -54,7 +54,7 @@ For Remotion: `framotion setup --remotion <project folder>`. The folder needs it
 ## Make one
 
 1. `framotion new my-video` (or `framotion new my-post carousel`, `framotion new my-clip remotion`). It renders and passes as it is.
-   Or start from one of 24 finished films: `framotion templates` lists them, `framotion new my-launch app-launch` takes one. Its words, colours and pictures stand at the top of `film.html`. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
+   Or start from one of 25 finished films: `framotion templates` lists them, `framotion new my-launch app-launch` takes one. Its words, colours and pictures stand at the top of `film.html`. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
 2. `framotion lessons` prints rules this brand has already learned. Follow them.
 3. Change `spec.json` and the film. `framotion validate my-video` lists every problem at once.
 4. `framotion render my-video`. The result lies in `my-video/artifacts/` under its own hash and is read-only.

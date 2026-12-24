@@ -70,7 +70,7 @@ jobs:
           $fm setup --approver ci
           $fm new films remotion-project && (cd films && npm ci --no-audit --no-fund && npx remotion browser ensure >/dev/null)
           $fm setup --remotion films
-          for n in reel launch keyboard dominoes balloon; do $fm new "my-$n" "remotion-$n" && $fm render "my-$n" && $fm qc "my-$n"; done
+          for n in reel launch keyboard dominoes balloon phone; do $fm new "my-$n" "remotion-$n" && $fm render "my-$n" && $fm qc "my-$n"; done
   action:
     runs-on: ubuntu-latest
     steps:

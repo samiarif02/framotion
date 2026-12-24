@@ -86,7 +86,7 @@ framotion qc my-video
 
 ### Start from a finished film
 
-24 templates: app launch, web app demo, 3D products, 3D logo, kinetic type, reels, charts, maps, titles. [See our own move](https://framotion.vercel.app/#templates).
+25 templates: app launch, web app demo, 3D products, 3D logo, kinetic type, reels, charts, maps, titles. [See our own move](https://framotion.vercel.app/#templates).
 
 ```
 framotion templates

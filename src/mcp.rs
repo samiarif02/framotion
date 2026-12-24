@@ -18,7 +18,7 @@ const TOOLS: [Tool; 13] = [
         ("script", "The path of a text file with what should be said"), ("captions", "The path of an .srt or .vtt file"), ("language", "Like en. Without it, it is guessed")], 1, true),
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
-    ("templates", "24 finished films to start from: app launch, product demo, 3D product, logo, reels, charts, maps, titles. Pass a name to new.", &[], 0, true),
+    ("templates", "25 finished films to start from: app launch, product demo, 3D product, logo, reels, charts, maps, titles. Pass a name to new.", &[], 0, true),
     ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion, a name from templates, or the path of a finished .mp4 made with any other tool. Without it: video")], 1, false),
     ("validate", "Check spec.json and list every problem at once.", &[DIR], 1, true),
     ("render", "Make the video or the slides. Clears an earlier approval. Can take minutes.", &[DIR], 1, false),

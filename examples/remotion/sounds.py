@@ -17,11 +17,11 @@ class Film:
     def put(s, frame, x, vol=1.0, pan=0.0):
         i = max(0, int(frame / FPS * R)); x = x[: len(s.a) - i]
         s.a[i:i + len(x), 0] += x * vol * min(1, 1 - pan); s.a[i:i + len(x), 1] += x * vol * min(1, 1 + pan)
-    def save(s, name, lufs=-14):
+    def save(s, name, lufs=-14, limit=0.66):
         a = s.a[: s.n].copy(); f = int(.25 * R); a[-f:] *= np.linspace(1, .12, f)[:, None]
         a = np.tanh(a / np.abs(a).max() * 3.4)
         p = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(R), "-ac", "2", "-i", "-", "-af",
-            f"loudnorm=I={lufs}:TP=-2:LRA=9,aresample=192000,alimiter=limit=0.66:level=0,aresample={R},lowpass=f=15000", "-c:a", "aac", "-b:a", "160k", str(pub / name)], input=a.astype("<f8").tobytes())
+            f"loudnorm=I={lufs}:TP=-2:LRA=9,aresample=192000,alimiter=limit={limit}:level=0,aresample={R},lowpass=f=15000", "-c:a", "aac", "-b:a", "160k", str(pub / name)], input=a.astype("<f8").tobytes())
         assert p.returncode == 0
 def thock(deep=1.0, bright=1.0):
     t = T(.22); body = np.sin(2 * np.pi * (165 * deep * t + 9 * (1 - decay(t, 60)))) * decay(t, 34)
@@ -115,6 +115,24 @@ def balloon():
     for i, h in enumerate((523, 587, 698, 587, 523, 440)): f.put(100 + i * 9, bell(h, 5, .9), .13, .3 - i * .1)
     f.save("balloon.m4a")
 
+def phone():
+    f = Film(300); f.put(0, room(300), 1.5); scale = [392, 440, 523, 587, 659, 784, 880, 1047]
+    for i in range(46):
+        at = max(0, round(i * 2.6) - 14); pan = rng.uniform(-.6, .6)
+        f.put(at, pop(rng.uniform(300, 620)), .42, pan); f.put(at, bell(scale[int(rng.integers(8))], 13, .4), .13, pan)
+        f.put(at + rng.uniform(17, 26), thock(rng.uniform(1.0, 1.7), .5), .26, pan)
+    # The phone hums while it is loud.
+    t = T(146 / 30); f.put(0, np.tanh(3 * np.sin(2 * np.pi * 92 * t)) * (np.sin(2 * np.pi * 2.1 * t) > -.2) * np.minimum(1, t * 3), .05)
+    for b in range(19): f.put(b * 7.5, kick(), .5) if b % 2 == 0 else f.put(b * 7.5, hat(60), .12, .2)
+    f.put(145, tick(), .9); f.put(145, boom(70, 10), .8)
+    f.put(148, whoosh(1.3, 300, 5200, .9), .62)
+    for i in range(40): f.put(158 + 27 * (i / 40) ** .8, pop(300 + 14 * i), .16, .5 - i * .025)
+    f.put(188, thock(.7), .9); f.put(188, boom(48, 4), .7)
+    f.put(190, pad([98, 146.8, 185, 220], 3.6, .055))
+    for i, h in enumerate((587, 740, 880, 1175)): f.put(206 + i * 4, bell(h, 2.2, 2.4), .22, -.3 + i * .2)
+    for i, h in enumerate((880, 740, 587, 740)): f.put(236 + i * 15, bell(h, 3, 1.6), .13, .3 - i * .2)
+    f.save("phone.m4a", -13.5, 0.5)
+
 def dominoes():
     f = Film(330); f.put(0, room(330), 1.6)
     # A dry little waiting tune, then every invoice is a note of a rising scale.
@@ -151,4 +169,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(486 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a")
 
-keyboard(); launch(); reel(); dominoes(); balloon(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); phone(); showreel()

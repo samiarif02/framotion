@@ -5,6 +5,7 @@ import { Balloon3D } from "./Balloon";
 import { Dominoes } from "./Dominoes";
 import { Keyboard } from "./Keyboard";
 import { Launch } from "./Launch";
+import { PhoneFilm } from "./Phone";
 import { Reel } from "./Reel";
 
 const Tea: React.FC = () => {
@@ -32,5 +33,6 @@ export const Root: React.FC = () => (
     <Composition id="Reel" component={Reel} durationInFrames={360} fps={30} width={1080} height={1920} />
     <Composition id="Dominoes" component={Dominoes} durationInFrames={330} fps={30} width={1920} height={1080} />
     <Composition id="Balloon" component={Balloon3D} durationInFrames={165} fps={30} width={1920} height={1080} />
+    <Composition id="Phone" component={PhoneFilm} durationInFrames={300} fps={30} width={1080} height={1920} />
   </>
 );
