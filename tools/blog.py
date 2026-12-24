@@ -5,7 +5,7 @@ import html, pathlib, re
 SITE = "https://framotion.vercel.app"
 HERE = pathlib.Path(__file__).resolve().parent.parent / "site"
 # Newest first.
-POSTS = ["ffmpeg-silence-freeze-loudness", "agents-cannot-watch-video"]
+POSTS = ["check-remotion-video", "ffmpeg-silence-freeze-loudness", "agents-cannot-watch-video"]
 
 
 def inline(t):

@@ -18,5 +18,6 @@ It can also render from a spec (PostyFrames or Remotion) and hold the exact file
 
 ## Articles
 
+- [Check a Remotion video before you post it](https://framotion.vercel.app/blog/check-remotion-video.md): four common problems, the line that causes each, and an npm script
 - [Find silence, frozen frames and quiet sound with ffmpeg](https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness.md): commands, real output, and the defaults that hide problems
 - [How an agent can check a video it can't watch](https://framotion.vercel.app/blog/agents-cannot-watch-video.md)

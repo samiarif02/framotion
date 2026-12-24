@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Remotion render worked. Here is how to know if the video did.</title>
+<meta name="description" content="How to check a Remotion video before you post it: four common problems, the line that causes each one, and one npm script that catches them.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/check-remotion-video">
+<meta property="og:title" content="Your Remotion render worked. Here is how to know if the video did.">
+<meta property="og:description" content="How to check a Remotion video before you post it: four common problems, the line that causes each one, and one npm script that catches them.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/check-remotion-video">
+<meta property="og:image" content="https://framotion.vercel.app/launch.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/check-remotion-video.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/blog">Blog</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>Your Remotion render worked. Here is how to know if the video did.</h1><p>How to check a Remotion video before you post it: four common problems, the line that causes each one, and one npm script that catches them.</p><p class="date">24 December 2026</p></header>
+<article>
+<p><code>remotion render</code> ends with a file and no error. That tells you the code ran. It doesn't tell you that the film starts with a second and a half of nothing.</p>
+<p>So we made a small Remotion film with four mistakes that are easy to make, rendered it with Remotion 4.0.539 and checked the finished file. Then we repaired it. All numbers here come from those renders.</p>
+<p><img src="remotion-before-after.jpg" alt="Top: the first version, nothing happens in the first two pictures. Bottom: the repaired version starts at once" loading="lazy"></p>
+<h2>Check the finished file</h2>
+<pre tabindex="0"><code>npx remotion render src/index.ts Promo out/promo.mp4
+framotion check out/promo.mp4 --sheet out/look.png</code></pre>
+<pre tabindex="0"><code>FAIL freeze          longest still 2.02s at 4.0s (max 1.5)
+FAIL opening-motion  0.0 in first 1.6s (min 5.0)
+FAIL loudness        -24.5 LUFS (-16 to -12)
+FAIL silence         longest gap 1.50s at 0.0s (max 0.6)</code></pre>
+<p>Remotion had reported no problem, and it was right: it rendered exactly what the code said.</p>
+<h2>The film stands still at the end</h2>
+<p>The last animation was over at 4 seconds. The composition was 6 seconds long.</p>
+<pre tabindex="0"><code>&lt;Composition id=&quot;Promo&quot; durationInFrames={180} fps={30} ... /&gt;</code></pre>
+<p>Set <code>durationInFrames</code> to the end of the last animation plus a short hold. We went from 180 to 105 frames, which leaves one second to read the ending.</p>
+<h2>Nothing moves at the start</h2>
+<p>The cup came in with a spring that waited 45 frames.</p>
+<pre tabindex="0"><code>spring({ frame: frame - 45, fps })</code></pre>
+<p>In Studio you know that something is about to come. A person who scrolls past does not. Start the first movement at frame 0: <code>spring({ frame, fps })</code>. Our reading went from 0.0 to 20.1.</p>
+<h2>The sound starts late</h2>
+<pre tabindex="0"><code>&lt;Sequence from={45}&gt;&lt;Audio src={staticFile(&quot;music.mp3&quot;)} /&gt;&lt;/Sequence&gt;</code></pre>
+<p>The sound was tied to the same 45 frames, so the film began in silence. Put music or a room tone at frame 0, and only the voice or effects in a later <code>Sequence</code>.</p>
+<h2>The sound is too quiet, or then too loud</h2>
+<p>We had <code>volume={0.2}</code> and measured -24.5 LUFS. So we removed it, which means full volume, and rendered again: -10.4 LUFS. Now it was too loud. Guessing went wrong in both directions.</p>
+<p>You can calculate it instead:</p>
+<pre tabindex="0"><code>new volume = old volume × 10 ^ ((target - measured) / 20)
+0.2 × 10 ^ ((-14 + 24.5) / 20) = 0.67</code></pre>
+<p>With <code>volume={0.67}</code> the film came out at -13.8 LUFS. This works when one volume controls the whole mix. If you have a voice and music, find their balance first and then change both by the same factor. If the result is above 1, make the audio file itself louder.</p>
+<h2>Make it one command</h2>
+<pre tabindex="0"><code>&quot;scripts&quot;: {
+  &quot;film&quot;: &quot;remotion render src/index.ts Promo out/promo.mp4 &amp;&amp; framotion check out/promo.mp4 --size 1080x1920 --fps 30 --sheet out/look.png&quot;
+}</code></pre>
+<p><code>framotion check</code> ends with exit code 1 when something fails, so <code>npm run film</code> fails too. An agent that runs the script sees which second to repair and tries again. Then open <code>out/look.png</code>, twelve moments of the film, because no number knows if a headline is spelled right.</p>
+<p>The limits fit short social videos. A tutorial may stand still for longer: add <code>--limit max_freeze_s=5</code>.</p>
+<h2>Get it</h2>
+<p>Framotion is free, open source and works next to Remotion. It needs only ffmpeg.</p>
+<pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh</code></pre>
+<p>It lands in <code>~/.framotion/bin</code>, so add that folder to your <code>PATH</code> for the script above. macOS and Linux are ready, Windows is untested. To teach your agent the whole routine: <code>npx skills add samiarif02/framotion</code>. <a href="https://framotion.vercel.app/#check">More about the checks</a>.</p>
+<p>Remotion has its own licence: free for individuals and companies of up to 3 people, <a href="https://www.remotion.dev/license">paid for larger ones</a>.</p>
+</article>
+</body>
+</html>

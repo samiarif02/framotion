@@ -86,6 +86,7 @@ The ball was too small to notice. It is larger now, and the film passes with 9.2
 
 ## Read more
 
+- [Your Remotion render worked. Here is how to know if the video did.](https://framotion.vercel.app/blog/check-remotion-video)
 - [ffmpeg found no silence in our video. It starts with 1.16 seconds of it.](https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness)
 - [Your agent says the video is done. It never watched it.](https://framotion.vercel.app/blog/agents-cannot-watch-video)
 
