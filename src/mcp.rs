@@ -10,17 +10,20 @@ const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 type Tool = (&'static str, &'static str, &'static [(&'static str, &'static str)], usize, bool);
 
 const DIR: (&str, &str) = ("dir", "The project folder that holds spec.json");
-const TOOLS: [Tool; 11] = [
-    ("check", "Check any finished video file, whoever made it: frozen or black picture, flashing, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure, and returns one picture with 12 moments of the film for you to look at. Needs only ffmpeg.", &[("file", "The full path of the video file"),
+const TOOLS: [Tool; 13] = [
+    ("check", "Check any finished video or picture file, whoever made it: frozen, black or empty picture, flashing, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure, and returns one picture with 12 moments of the film for you to look at. Needs only ffmpeg.", &[("file", "The full path of the video or picture"),
         ("silent", "yes if the film has no sound on purpose"), ("size", "The size it should have, like 1080x1920"), ("fps", "The pictures per second it should have, like 30"),
-        ("seconds", "The length it should have"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
+        ("seconds", "The length it should have"), ("for", "Where it goes: tiktok, reels, shorts, stories or youtube, with commas between them. Checks the shape and darkens what the buttons of the app cover"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
+    ("words", "Listen to a film: every word that is said and when. With script or captions it names words that differ and captions that come too early or too late. Works on this computer.", &[("file", "The full path of the video"),
+        ("script", "The path of a text file with what should be said"), ("captions", "The path of an .srt or .vtt file"), ("language", "Like en. Without it, it is guessed")], 1, true),
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
-    ("templates", "19 finished films to start from: app launch, product demo, 3D product, logo, reels, charts, maps, titles. Pass a name to new.", &[], 0, true),
+    ("templates", "22 finished films to start from: app launch, product demo, 3D product, logo, reels, charts, maps, titles. Pass a name to new.", &[], 0, true),
     ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion, a name from templates, or the path of a finished .mp4 made with any other tool. Without it: video")], 1, false),
     ("validate", "Check spec.json and list every problem at once.", &[DIR], 1, true),
     ("render", "Make the video or the slides. Clears an earlier approval. Can take minutes.", &[DIR], 1, false),
     ("qc", "Run the automatic checks on the finished files. Returns each check and, if all pass, the approval code to show the person.", &[DIR], 1, false),
+    ("ask", "Opens a page for the person who decides and returns its link. Send them the link: they watch the finished film on their phone and say yes, or what to change. Then call gate: it tells you their answer. Never open the link yourself.", &[DIR], 1, false),
     ("gate", "The files that may be published, in order, or the reason why nothing may go out. Publish only what this returns.", &[DIR], 1, true),
     ("status", "The manifest: hashes, renderer, checks, approval, tokens used.", &[DIR], 1, true),
     ("lessons", "The brand's approved lessons that apply.", &[("scope", "A content type or template name")], 0, true),
@@ -41,6 +44,25 @@ fn call(params: &Value) -> Result<Value, (i64, String)> {
     if name == "check" {
         return check(&params["arguments"]);
     }
+    if name == "words" {
+        let a = &params["arguments"];
+        let mut words = vec!["words".to_string(), a["file"].as_str().ok_or((-32602, "words needs file".to_string()))?.to_string()];
+        for k in ["script", "captions", "language"] {
+            if let Some(v) = a[k].as_str().filter(|v| !v.is_empty()) {
+                words.extend([format!("--{k}"), v.to_string()]);
+            }
+        }
+        let (text, bad) = commands::run(&words.iter().map(String::as_str).collect::<Vec<_>>()).map_or_else(|e| (e, true), |t| (t, false));
+        return Ok(json!({"content": [{"type": "text", "text": text}], "isError": bad}));
+    }
+    if name == "ask" {
+        let dir = params["arguments"]["dir"].as_str().ok_or((-32602, "ask needs dir".to_string()))?;
+        let (text, bad) = match crate::pack::dir().and_then(|p| crate::pack::Pack::load(&p)).and_then(|p| crate::ask::open(std::path::Path::new(dir), p, None, 0, 240)) {
+            Ok(a) => (format!("Send this link to the person who decides. It works in the same Wi-Fi, for 4 hours or until they answer:\n{}\nThen call gate for the answer", a.link), false),
+            Err(e) => (e, true),
+        };
+        return Ok(json!({"content": [{"type": "text", "text": text}], "isError": bad}));
+    }
     let mut words = vec![name];
     for (i, (arg, _)) in tool.2.iter().enumerate() {
         match params["arguments"][arg].as_str() {
@@ -60,7 +82,7 @@ fn check(a: &Value) -> Result<Value, (i64, String)> {
     if get("silent") == Some("yes") {
         words.push("--silent".into());
     }
-    for k in ["size", "fps", "seconds"] {
+    for k in ["size", "fps", "seconds", "for"] {
         if let Some(v) = get(k) {
             words.extend([format!("--{k}"), v.into()]);
         }
@@ -70,7 +92,7 @@ fn check(a: &Value) -> Result<Value, (i64, String)> {
     }
     let to = std::env::temp_dir().join(format!("framotion-look-{}-{}.jpg", std::process::id(), crate::store::now()));
     let shown = to.display().to_string();
-    if get("picture") != Some("no") {
+    if get("picture") != Some("no") && !crate::check::is_picture(&words[1]) {
         words.extend(["--sheet".into(), shown.clone()]);
     }
     let (text, bad) = commands::run(&words.iter().map(String::as_str).collect::<Vec<_>>()).map_or_else(|e| (e, true), |t| (t, false));

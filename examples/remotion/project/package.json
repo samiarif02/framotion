@@ -1,13 +1,23 @@
 {
-  "name": "framotion-remotion-example",
+  "name": "framotion-remotion-films",
   "private": true,
-  "description": "A small Remotion project for Framotion. Remotion has its own licence: https://www.remotion.dev/license",
-  "scripts": { "dev": "remotion studio src/index.ts" },
+  "description": "Films for Framotion made with Remotion. Remotion has its own licence: https://www.remotion.dev/license",
+  "scripts": {
+    "dev": "remotion studio src/index.ts"
+  },
   "dependencies": {
-    "@remotion/cli": "4.0.539",
+    "@react-three/fiber": "9.8.2",
+    "@remotion/cli": "4.0.551",
+    "@remotion/three": "4.0.551",
+    "@remotion/transitions": "4.0.551",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "remotion": "4.0.539"
+    "remotion": "4.0.551",
+    "three": "0.188.0"
   },
-  "devDependencies": { "@types/react": "19.2.0", "typescript": "5.9.3" }
+  "devDependencies": {
+    "@types/react": "19.2.0",
+    "@types/three": "0.188.0",
+    "typescript": "5.9.3"
+  }
 }

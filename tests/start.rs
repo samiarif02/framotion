@@ -122,7 +122,7 @@ fn a_template_becomes_a_project_or_says_where_to_get_it() {
     let d = folder("template");
     let (ok, list) = run(&d, &["templates"]);
     let names: Vec<&str> = list.lines().filter_map(|l| l.strip_prefix("  ")?.split_whitespace().next()).collect();
-    assert!(ok && names.len() == 19 && framotion::commands::HELP.contains("19 finished films"), "{list}");
+    assert!(ok && names.len() == 22 && framotion::commands::HELP.contains("22 finished films"), "{list}");
     assert!(run(&d, &["new", "clip", "app-launch"]).1.contains("install.sh"));
     assert!(!d.join("clip").exists());
     std::fs::create_dir_all(d.join("t/app-launch/screens")).unwrap();
@@ -134,4 +134,68 @@ fn a_template_becomes_a_project_or_says_where_to_get_it() {
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     assert!(d.join("clip/screens/1.webp").is_file());
     assert_eq!(run(&d, &["validate", "clip"]), (true, "spec ok\n".into()));
+    // A Remotion film needs the project once, and says so.
+    let new = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).env_remove("FRAMOTION_PACK").args(args).output().unwrap();
+    assert!(String::from_utf8(new(&["new", "box", "remotion-launch"]).stderr).unwrap().contains("framotion new films remotion-project"));
+    std::fs::create_dir_all(d.join("t/remotion-project/src")).unwrap();
+    std::fs::write(d.join("t/remotion-project/src/Launch.tsx"), "x").unwrap();
+    std::fs::write(d.join("t/remotion-project/package.json"), "{}").unwrap();
+    assert!(new(&["new", "films", "remotion-project"]).status.success());
+    assert!(run(&d, &["setup", "--remotion", "films"]).0);
+    assert!(new(&["new", "box", "remotion-launch"]).status.success());
+    assert_eq!(run(&d, &["validate", "box"]), (true, "spec ok\n".into()));
+}
+
+#[test]
+fn connecting_an_agent_keeps_what_is_there() {
+    let d = folder("connect");
+    let go = |args: &[&str]| {
+        let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("HOME", &d).env("USERPROFILE", &d).env("PATH", "").env_remove("FRAMOTION_PACK").args(args).output().unwrap();
+        (o.status.success(), String::from_utf8(o.stdout).unwrap() + &String::from_utf8(o.stderr).unwrap())
+    };
+    let f = d.join(".cursor/mcp.json");
+    std::fs::create_dir_all(d.join(".cursor")).unwrap();
+    std::fs::write(&f, r#"{"zoom": 2, "mcpServers": {"other": {"command": "x"}}, "a": 1}"#).unwrap();
+    assert!(go(&["setup", "--approver", "ada"]).0);
+    assert!(go(&["connect"]).1.contains("found      Cursor"));
+    let (ok, text) = go(&["connect", "cursor"]);
+    assert!(ok, "{text}");
+    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(&f).unwrap()).unwrap();
+    let ours = &v["mcpServers"]["framotion"];
+    assert!(v["mcpServers"]["other"]["command"] == "x" && v["zoom"] == 2 && ours["args"][0] == "mcp", "{v}");
+    assert!(ours["env"]["FRAMOTION_PACK"].as_str().unwrap().ends_with("pack") && Path::new(ours["command"].as_str().unwrap()).is_absolute());
+    assert_eq!(v.as_object().unwrap().keys().collect::<Vec<_>>(), ["zoom", "mcpServers", "a"]);
+    assert!(go(&["connect"]).1.contains("connected  Cursor"));
+    // A file we can't read is left alone.
+    std::fs::write(&f, "{ // mine\n}").unwrap();
+    let (ok, text) = go(&["connect", "cursor"]);
+    assert!(!ok && text.contains("Nothing was changed") && std::fs::read_to_string(&f).unwrap() == "{ // mine\n}", "{text}");
+    assert!(go(&["connect", "codex"]).1.contains("not on this computer"));
+    assert!(go(&["connect", "other"]).1.contains("mcpServers"));
+}
+
+#[test]
+fn pictures_from_any_other_tool_become_a_carousel() {
+    let d = folder("pictures");
+    for (n, c) in [("a.png", "red"), ("b.jpg", "blue")] {
+        assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", &format!("testsrc2=s=400x500,drawbox=c={c}:w=90:h=90:t=fill"), "-frames:v", "1", "-pix_fmt", if n.ends_with("png") { "rgb24" } else { "yuvj420p" }]).arg(d.join(n)).status().unwrap().success());
+    }
+    assert!(run(&d, &["setup", "--approver", "ada"]).0);
+    assert!(run(&d, &["new", "post", "a.png", "none.png"]).1.contains("no such picture"));
+    let (ok, text) = run(&d, &["new", "post", "a.png", "b.jpg"]);
+    assert!(ok, "{text}");
+    assert!(run(&d, &["render", "post"]).1.contains("alt text is empty"));
+    let p = d.join("post/spec.json");
+    let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+    for s in v["slides"].as_array_mut().unwrap() {
+        s["alt"] = "Coloured bars".into();
+    }
+    (v["hook"], v["post"]["caption"], v["post"]["channels"]) = ("Hello".into(), "Words".into(), serde_json::json!(["x"]));
+    std::fs::write(&p, v.to_string()).unwrap();
+    assert!(run(&d, &["render", "post"]).0);
+    let (ok, text) = run(&d, &["qc", "post"]);
+    assert!(ok, "{text}");
+    assert!(run(&d, &["approve", "post", "ada", text.trim().rsplit(' ').next().unwrap(), "msg 1"]).0);
+    let out = run(&d, &["gate", "post"]).1;
+    assert!(out.lines().count() == 2 && out.lines().next().unwrap().ends_with("01.png") && out.trim().ends_with("02.jpg"), "{out}");
 }

@@ -24,8 +24,13 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `src/gate.rs` | approval and the gate |
 | `src/store.rs` | hashes and the manifest |
 | `src/pack.rs` | a brand's settings and lessons |
+| `src/words.rs` | the voice against the text and the captions, with whisper.cpp |
+| `src/ask.rs`, `src/ask.html` | the approval page |
+| `action.yml` | the GitHub Action |
+| `src/connect.rs` | adds Framotion to the agents on a computer |
 | `src/mcp.rs` | the MCP server |
 | `GUIDE.md` | what `framotion guide` prints. A copy lies in `site/guide.md` |
+| `examples/remotion/` | our Remotion films, the script that makes their sound, and `showreel/`, the film on the website |
 | `examples/` | what `framotion new` writes, and our own film |
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |
@@ -44,7 +49,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 5. Nothing may make the gate easier to open. Changes to `gate.rs` or `store.rs` need a test for the way around that they close.
 6. Old `spec.json` and `pack.json` files keep loading. A new field gets a default.
 7. An error says what to do next.
-8. No new dependency without a good reason. No network access and no telemetry.
+8. No new dependency without a good reason. No telemetry and no calls to the internet. The approval page is only served to the network the computer is in.
 9. Say honestly what you tested and what you did not.
 
 ## Good first work

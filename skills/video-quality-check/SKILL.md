@@ -14,10 +14,11 @@ You can't watch a film, but you can measure it and look at pictures of it. Do bo
    framotion check video.mp4 --sheet look.png
    ```
 
-   Add what was asked for: `--size 1080x1920`, `--fps 30`, `--seconds 15`. Add `--silent` only when the film has no sound on purpose.
+   Add what was asked for: `--size 1080x1920`, `--fps 30`, `--seconds 15`. Add `--silent` only when the film has no sound on purpose. Add `--for reels` (or tiktok, shorts, stories, youtube) when you know where it goes: `look.png` then darkens what the buttons of that app cover, and no word, face or logo may stand there.
 3. Every `FAIL` line names the problem, the second where it starts and the usual cure. Repair the source and render again. Do not repair the exported file when you have its source, except for loudness.
 4. Open `look.png`: 12 moments from first to last, left to right. Look for cut-off or overlapping words, empty frames, wrong pictures, spelling and an ending that stops too early. The checks can't see these.
-5. Run the check again on the new file until it says `all passed`. Then tell the person what you checked, what you changed and what you could not judge.
+5. Has it a voice or captions? `framotion words video.mp4 --script script.txt --captions video.srt` names words that differ and captions that come too early or late. It needs whisper.cpp; the command says how to get it. Skip it when the person does not want that.
+6. Run the check again on the new file until it says `all passed`. Then tell the person what you checked, what you changed and what you could not judge.
 
 ## What it measures
 
@@ -26,6 +27,7 @@ You can't watch a film, but you can measure it and look at pictures of it. Do bo
 | size, fps, duration | the file is not what you asked for |
 | playable | it is H.264 in a form many phones and browsers show as black |
 | black | nothing is shown for more than 0.5 s |
+| blank | one flat colour with nothing in it for more than 0.5 s |
 | flashes | more than 3 flashes in one second over a quarter of the picture |
 | freeze | the picture stands still for more than 1.5 s |
 | opening-motion | almost nothing moves in the first 1.6 s |
@@ -38,4 +40,4 @@ The limits suit short social videos. A talk, a tutorial or a slow film may need 
 
 ## When a person has to approve
 
-`framotion guide` explains the full way: render, check, a person's yes that belongs to one exact file, and a gate that shuts when anything changes. Never publish a video or approve it yourself unless the person asked for that.
+`framotion guide` explains the full way: render, check, a person's yes that belongs to one exact file, and a gate that shuts when anything changes. `framotion ask` gives you a link where they say yes on their phone. Never publish a video or approve it yourself unless the person asked for that.

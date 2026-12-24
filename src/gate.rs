@@ -23,6 +23,21 @@ fn verified_qc(dir: &Path, m: &Manifest) -> Res<(String, Vec<PathBuf>)> {
     Ok((want, files))
 }
 
+/// What a person needs to decide: only a version that passed its checks is shown to anyone.
+pub fn ready(dir: &Path) -> Res<(Manifest, Spec, Vec<PathBuf>)> {
+    let m = Manifest::load(dir)?;
+    let (_, files) = verified_qc(dir, &m)?;
+    Ok((m, Spec::load(dir)?, files))
+}
+
+/// A person wants something else. An earlier yes does not count any more.
+pub fn send_back(dir: &Path, by: &str, note: &str) -> Res<()> {
+    let mut m = Manifest::load(dir)?;
+    m.approval = None;
+    m.save(dir)?;
+    std::fs::write(dir.join("change.txt"), format!("{by}: {note}\n")).map_err(|e| format!("change.txt: {e}"))
+}
+
 /// `code` is the start of the artifact's hash, shown to the approver, so a yes
 /// for an older cut can't be used for a newer one.
 pub fn approve(dir: &Path, pack: &Pack, by: &str, code: &str, reference: &str) -> Res<Manifest> {
@@ -42,6 +57,7 @@ pub fn approve(dir: &Path, pack: &Pack, by: &str, code: &str, reference: &str) -
         by: by.into(), reference: reference.into(), at: now(),
     });
     m.save(dir)?;
+    std::fs::remove_file(dir.join("change.txt")).ok();
     Ok(m)
 }
 
@@ -49,7 +65,10 @@ pub fn approve(dir: &Path, pack: &Pack, by: &str, code: &str, reference: &str) -
 pub fn authorize(dir: &Path, pack: &Pack) -> Res<Vec<PathBuf>> {
     let m = Manifest::load(dir)?;
     let (qc, files) = verified_qc(dir, &m)?;
-    let a = m.approval.as_ref().ok_or("BLOCKED: not approved")?;
+    let a = m.approval.as_ref().ok_or_else(|| match std::fs::read_to_string(dir.join("change.txt")) {
+        Ok(t) => format!("BLOCKED: sent back. {}", t.trim()),
+        Err(_) => "BLOCKED: not approved".to_string(),
+    })?;
     if a.artifact_sha256 != m.artifact_sha256 || a.qc_sha256 != qc || a.spec_sha256 != m.spec_sha256 {
         return Err("BLOCKED: the approval is for a different version".into());
     }

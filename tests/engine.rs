@@ -5,12 +5,12 @@ use std::process::Command;
 
 fn limits() -> Limits {
     Limits { max_hook_words: 8, max_caption_words: 4, lufs_min: -16.0, lufs_max: -12.0, true_peak_max: -1.0,
-        max_silence_s: 0.6, max_freeze_s: 1.4, min_opening_motion: 5.0, duration_tolerance_s: 0.1, max_black_s: 0.5, max_flashes_per_s: 3.0,
-        max_slide_bytes: 400_000, min_slide_ink: 0.005, require_tracking_link: true }
+        max_silence_s: 0.6, max_freeze_s: 1.4, min_opening_motion: 5.0, duration_tolerance_s: 0.1, max_black_s: 0.5, max_blank_s: 0.5, max_flashes_per_s: 3.0,
+        max_slide_bytes: 400_000, min_slide_ink: 0.005, max_wrong_words: 0.08, max_caption_offset_s: 0.4, require_tracking_link: true }
 }
 fn pack() -> Pack {
     Pack { name: "t".into(), postyframes_bin: None, postyframes_sha256: None, remotion_dir: None,
-        remotion_entry: "".into(), remotion_public_dir: "".into(), approvers: vec!["ada".into()], limits: limits() }
+        remotion_entry: "".into(), remotion_public_dir: "".into(), whisper_model: None, approvers: vec!["ada".into()], limits: limits() }
 }
 fn spec() -> Spec {
     serde_json::from_value(serde_json::json!({
@@ -45,7 +45,7 @@ fn project(name: &str, video: &str, audio: Option<&str>) -> PathBuf {
     d
 }
 fn failed(d: &Path) -> Vec<String> {
-    qc::qc(d, &limits()).unwrap().checks.into_iter().filter(|c| !c.pass).map(|c| c.name).collect()
+    qc::qc(d, &limits(), None).unwrap().checks.into_iter().filter(|c| !c.pass).map(|c| c.name).collect()
 }
 fn approved(name: &str) -> PathBuf {
     let d = project(name, MOVING, Some(GOOD_AUDIO));
@@ -76,7 +76,7 @@ fn no_approval_without_checks_or_the_right_person_and_code() {
     let d = project("noqc", MOVING, Some(GOOD_AUDIO));
     let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
     assert!(gate::approve(&d, &pack(), "ada", &code, "m").unwrap_err().contains("checks have not run"));
-    qc::qc(&d, &limits()).unwrap();
+    qc::qc(&d, &limits(), None).unwrap();
     assert!(gate::authorize(&d, &pack()).unwrap_err().contains("not approved"));
     assert!(gate::approve(&d, &pack(), "agent", &code, "m").is_err());
     assert!(gate::approve(&d, &pack(), "ada", "00000000", "m").is_err());
@@ -87,7 +87,7 @@ fn no_approval_without_checks_or_the_right_person_and_code() {
 #[test]
 fn failed_checks_cannot_be_approved() {
     let d = project("bad", MOVING, None);
-    qc::qc(&d, &limits()).unwrap();
+    qc::qc(&d, &limits(), None).unwrap();
     let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
     assert!(gate::approve(&d, &pack(), "ada", &code, "m").unwrap_err().contains("checks failed"));
 }
@@ -119,7 +119,7 @@ fn changed_post_text_or_report_blocks_publishing() {
 #[test]
 fn rerunning_checks_clears_the_approval() {
     let d = approved("rerun");
-    qc::qc(&d, &limits()).unwrap();
+    qc::qc(&d, &limits(), None).unwrap();
     assert!(gate::authorize(&d, &pack()).unwrap_err().contains("not approved"));
 }
 
@@ -237,7 +237,7 @@ fn one_approval_covers_every_slide_and_the_order() {
         assert_eq!(gate::authorize(&d, &pack()).unwrap(), ["01.png", "02.png", "03.png"].map(|f| s.join(f)));
         edit(&s);
         assert!(gate::authorize(&d, &pack()).unwrap_err().contains("BLOCKED: the slides changed"), "{name}");
-        assert!(qc::qc(&d, &limits()).is_err(), "{name}");
+        assert!(qc::qc(&d, &limits(), None).is_err(), "{name}");
         // Pointing the manifest at the changed slides doesn't carry the approval over.
         if let Ok((new, _)) = sha_slides(&s) {
             std::fs::rename(&s, slides_dir(&d, &new)).unwrap();
@@ -321,4 +321,70 @@ fn a_pack_decides_if_links_need_tracking() {
     assert!(s.problems(&d, &l).is_empty());
     s.post.link = "http://example.com".into();
     assert_eq!(s.problems(&d, &l), ["post.link must start with https://"]);
+}
+
+mod page {
+    use super::*;
+    use framotion::ask;
+    use std::io::{Read, Write};
+
+    fn send(link: &str, method: &str, path: &str, more: &str, body: &str) -> (String, Vec<u8>) {
+        let rest = link.strip_prefix("http://").unwrap();
+        let (host, key) = rest.split_once('/').unwrap();
+        let port = host.rsplit(':').next().unwrap();
+        let mut s = std::net::TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
+        write!(s, "{method} /{key}{path} HTTP/1.1\r\nHost: x\r\n{more}Content-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+        let mut all = vec![];
+        s.read_to_end(&mut all).unwrap();
+        let cut = all.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+        (String::from_utf8_lossy(&all[..cut]).to_string(), all[cut + 4..].to_vec())
+    }
+
+    #[test]
+    fn a_person_says_yes_or_sends_it_back_on_a_page() {
+        let d = project("page", MOVING, Some(GOOD_AUDIO));
+        assert!(ask::open(&d, pack(), None, 0, 1).is_err(), "nothing unchecked is shown");
+        assert_eq!(failed(&d), Vec::<String>::new());
+        assert!(ask::open(&d, pack(), Some("mallory"), 0, 1).is_err());
+        let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
+        let a = ask::open(&d, pack(), None, 0, 1).unwrap();
+        let film = std::fs::read(&artifact(&d, &Manifest::load(&d).unwrap().artifact_sha256)).unwrap();
+
+        let page = String::from_utf8(send(&a.link, "GET", "", "", "").1).unwrap();
+        assert!(page.contains(&code) && page.contains("All 1") && !page.contains("{{"), "{page}");
+        let (head, part) = send(&a.link, "GET", "file/0", "Range: bytes=10-19\r\n", "");
+        assert!(head.starts_with("HTTP/1.1 206") && head.contains(&format!("bytes 10-19/{}", film.len())) && part == film[10..20]);
+        assert!(send(&a.link, "GET", "file/0", "", "").1 == film);
+        assert!(send(&a.link, "GET", "file/0", "Range: bytes=99999999-\r\n", "").0.contains("416"));
+        // Another key, another path or an older version gets nothing.
+        let wrong = format!("{}0/", a.link.trim_end_matches('/').rsplit_once('/').unwrap().0.to_string() + "/");
+        assert!(send(&wrong, "GET", "", "", "").0.contains("404"));
+        assert!(send(&a.link, "GET", "file/../spec.json", "", "").0.contains("404"));
+        assert!(send(&a.link, "POST", "answer", "", r#"{"kind":"yes","code":"00000000"}"#).0.contains("409"));
+        assert!(gate::authorize(&d, &pack()).unwrap_err().contains("not approved"));
+
+        assert!(send(&a.link, "POST", "answer", "", &format!(r#"{{"kind":"change","code":"{code}","note":"Louder at 0:02"}}"#)).0.contains("200"));
+        assert!(matches!(a.answers.recv().unwrap(), ask::Answer::Change(n) if n == "Louder at 0:02"));
+        assert!(gate::authorize(&d, &pack()).unwrap_err().contains("Louder at 0:02"));
+
+        let b = ask::open(&d, pack(), None, 0, 1).unwrap();
+        assert_ne!(a.link, b.link);
+        assert!(send(&b.link, "POST", "answer", "", &format!(r#"{{"kind":"yes","code":"{code}"}}"#)).0.contains("200"));
+        assert!(matches!(b.answers.recv().unwrap(), ask::Answer::Yes) && gate::authorize(&d, &pack()).is_ok());
+        assert!(Manifest::load(&d).unwrap().approval.unwrap().reference.contains("approval page"));
+    }
+
+    #[test]
+    fn a_page_can_not_approve_what_changed_after_it_was_opened() {
+        let d = project("page-late", MOVING, Some(GOOD_AUDIO));
+        assert_eq!(failed(&d), Vec::<String>::new());
+        let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
+        let a = ask::open(&d, pack(), None, 0, 1).unwrap();
+        let mut s = spec();
+        s.post.caption = "something else <script>".into();
+        write_json(&d.join("spec.json"), &s).unwrap();
+        let (head, says) = send(&a.link, "POST", "answer", "", &format!(r#"{{"kind":"yes","code":"{code}"}}"#));
+        assert!(head.contains("409") && String::from_utf8_lossy(&says).contains("changed after the render"));
+        assert!(gate::authorize(&d, &pack()).is_err());
+    }
 }

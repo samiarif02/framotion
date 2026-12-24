@@ -21,6 +21,8 @@ Framotion has no model inside and asks for no key. **You** are the model: Claude
 | A Remotion project, and Framotion should start the render | `framotion setup --remotion <folder>`, then `framotion new my-clip remotion` |
 | Nothing yet | install with `--postyframes`, look at `framotion templates`, then `framotion new my-launch app-launch` |
 
+If your person wants Framotion in an agent that has no terminal, `framotion connect` lists the agents on this computer and `framotion connect cursor` (or another) adds it. It keeps their other servers.
+
 ## Once on each computer
 
 ```
@@ -46,17 +48,19 @@ framotion doctor
 
 No Remotion project yet and no wish for one? Take PostyFrames. `postyframes guide` teaches the film format.
 Any other tool: render there, then `framotion new my-post film.mp4`. It makes a spec with the size, speed and length of that film and a copy of it. When you change the film, copy the new one over `film.mp4` in the project and render again.
+No Remotion project yet, but React is what your person wants? `framotion new films remotion-project` gives one with three films: a launch, a 3D product and a reel. Their words and colours stand at the top of each file in `src`; `kit.tsx` holds the typeface, the curves and words that rise, and `Reel.tsx` three transitions to reuse.
 For Remotion: `framotion setup --remotion <project folder>`. The folder needs its packages installed. `remotion_entry` and `remotion_public_dir` in `pack.json` say where its entry file and public folder are.
 
 ## Make one
 
 1. `framotion new my-video` (or `framotion new my-post carousel`, `framotion new my-clip remotion`). It renders and passes as it is.
-   Or start from one of 19 finished films: `framotion templates` lists them, `framotion new my-launch app-launch` takes one. Its words, colours and pictures stand at the top of `film.html`. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
+   Or start from one of 22 finished films: `framotion templates` lists them, `framotion new my-launch app-launch` takes one. Its words, colours and pictures stand at the top of `film.html`. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
 2. `framotion lessons` prints rules this brand has already learned. Follow them.
 3. Change `spec.json` and the film. `framotion validate my-video` lists every problem at once.
 4. `framotion render my-video`. The result lies in `my-video/artifacts/` under its own hash and is read-only.
-5. `framotion qc my-video`. Fix what fails and render again. Look at the film yourself too: the checks do not know if it is good.
-6. Show the person **the finished file, the post text and the approval code** that `qc` printed.
+5. `framotion qc my-video`. Fix what fails and render again. Then open `my-video/look.jpg`: it shows how each scene opens and its middle. The checks do not know if the film is good.
+6. `framotion ask my-video` prints a link. Send it to the person: on their phone, in the same Wi-Fi, they watch the film, read the post and say yes or what to change. The command waits and gives you the answer. **Never open the link yourself.** Then go to step 8.
+   Without a common Wi-Fi: show the person **the finished file, the post text and the approval code** that `qc` printed.
 7. After their yes, the person runs this, or you do it with their words as proof:
    `framotion approve my-video ada 1a2b3c4d "chat message 5521"`
 8. `framotion gate my-video` prints the files that may go out. Publish those files and nothing else.
@@ -93,6 +97,8 @@ Any change after step 4 (one frame, one word of the caption, the report) blocks 
 - `renderer`: `{ "kind": "postyframes", "film": "film.html" }`, `{ "kind": "remotion", "composition": "Tea" }`, or `{ "kind": "file", "file": "film.mp4" }` for a video that is already finished.
 - Unknown fields are errors. Paths stay inside the project folder.
 
+Pictures from any other tool: `framotion new my-post 1.png 2.png` makes a carousel of them, `framotion check 1.png` checks one. The renderer is `{ "kind": "files", "files": ["01.png", "02.png"] }`, and `at_ms` is left out.
+
 An image or carousel has `slides` in place of `fps`, `scenes` and `audio`. Each slide is the film at one moment, in publishing order:
 
 ```json
@@ -108,6 +114,10 @@ An image or carousel has `slides` in place of `fps`, `scenes` and `audio`. Each 
 | duration | more than 0.1 s off | subtract overlapping transitions |
 | playable | H.264 that many phones and browsers show as black, such as yuv444p | encode with `-pix_fmt yuv420p` |
 | black | nothing is shown for more than 0.5 s | a picture did not load, a gap between scenes, a long fade |
+| blank | one flat colour with nothing in it for more than 0.5 s | a scene opens before its things are there: move their entrance forward |
+| shape | with `check --for reels`: the film does not have the shape of that app | render it in 1080x1920, or 1920x1080 for youtube |
+| voice, captions | the voice says other words than `narration` or the captions | say or write the same |
+| caption-sync | a caption comes more than 0.4 s before or after its first word | move it |
 | flashes | more than 3 in one second over a quarter of the picture | flash slower, smaller or weaker. It can cause seizures. A warning sign, not a medical test |
 | freeze | the picture stands still too long | shorten the hold, or keep something moving |
 | opening-motion | almost nothing moves in the first 1.6 s | start with movement, not with a title card |
@@ -118,6 +128,10 @@ An image or carousel has `slides` in place of `fps`, `scenes` and `audio`. Each 
 | srgb, opaque, not-blank | wrong colours, see-through, or nearly empty | give the slide a solid ground |
 
 The limits stand in `pack.json` under `limits`. They belong to the person: ask before you change one.
+
+`voice`, `captions` and `caption-sync` need whisper.cpp: `framotion words` says how to get it, `framotion setup --whisper <model>` turns it on. For a film without a spec: `framotion words film.mp4 --script text.txt --captions film.srt`. Names and numbers can be heard wrong, so read what it says before you change the film.
+
+`framotion validate` also asks PostyFrames to look at every frame of `film.html` without drawing it: words that are cut off, covered or too small. Write `<film for="tiktok reels">` and it names each word under the buttons of these apps.
 
 ## Lessons
 
@@ -137,7 +151,7 @@ Agents that speak MCP can start `framotion mcp` and get the same steps as tools:
 { "mcpServers": { "framotion": { "command": "framotion", "args": ["mcp"], "env": { "FRAMOTION_PACK": "/path/to/pack" } } } }
 ```
 
-There is no approve tool. A render can take minutes; if your host gives up earlier, run `framotion render` in a shell.
+There is no approve tool. `ask` returns the link for your person; call `gate` afterwards for their answer. A render can take minutes; if your host gives up earlier, run `framotion render` in a shell.
 
 ## What it does not do
 
