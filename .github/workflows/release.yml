@@ -24,9 +24,28 @@ jobs:
             cp "target/$target/release/framotion" "bundle/server/framotion-${pair%%=*}"
             tar -C "target/$target/release" -czf "out/framotion-${pair%%=*}.tar.gz" framotion LICENSE GUIDE.md
           done
+          rustup target add x86_64-pc-windows-gnu
+          cargo zigbuild --release --locked --target x86_64-pc-windows-gnu
+          win=target/x86_64-pc-windows-gnu/release
+          cp "$win/framotion.exe" bundle/server/
+          zip -qj out/framotion-windows-x64.zip "$win/framotion.exe" LICENSE GUIDE.md
+          sh tools/templates.sh out/framotion-templates.tar.gz
           (cd bundle && zip -qr ../out/framotion.mcpb .)
-          cd out && sha256sum *.tar.gz *.mcpb > SHA256SUMS && cat SHA256SUMS
+          cd out && sha256sum *.tar.gz *.zip *.mcpb > SHA256SUMS && cat SHA256SUMS
       - run: tar -xzf out/framotion-linux-x64.tar.gz -C /tmp framotion && /tmp/framotion version
       - run: echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | sh bundle/server/start.sh | jq -e '.result.tools | map(.name) | index("check") != null'
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: out/framotion-windows-x64.zip }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "Framotion $GITHUB_REF_NAME" --generate-notes -R "$GITHUB_REPOSITORY"
+  # The program was built on Linux. Here it has to start and work on a real Windows.
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: windows }
+      - run: choco install ffmpeg -y --no-progress
+      - run: Expand-Archive framotion-windows-x64.zip fm; ./fm/framotion.exe version; ./fm/framotion.exe check site/launch.mp4 --sheet look.jpg; if ($LASTEXITCODE -ne 0) { exit 1 }

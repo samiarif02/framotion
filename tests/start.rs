@@ -116,3 +116,22 @@ fn a_film_from_any_other_tool_can_be_checked_approved_and_released() {
     let (ok, out) = run(&d, &["gate", "post"]);
     assert!(ok && std::fs::read(d.join(out.trim())).unwrap() == std::fs::read(d.join("theirs.mp4")).unwrap(), "{out}");
 }
+
+#[test]
+fn a_template_becomes_a_project_or_says_where_to_get_it() {
+    let d = folder("template");
+    let (ok, list) = run(&d, &["templates"]);
+    let names: Vec<&str> = list.lines().filter_map(|l| l.strip_prefix("  ")?.split_whitespace().next()).collect();
+    assert!(ok && names.len() == 19 && framotion::commands::HELP.contains("19 finished films"), "{list}");
+    assert!(run(&d, &["new", "clip", "app-launch"]).1.contains("install.sh"));
+    assert!(!d.join("clip").exists());
+    std::fs::create_dir_all(d.join("t/app-launch/screens")).unwrap();
+    for f in ["t/NOTICE", "t/app-launch/film.html", "t/app-launch/screens/1.webp"] {
+        std::fs::write(d.join(f), "x").unwrap();
+    }
+    run(&d, &["setup", "--approver", "ada"]);
+    let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).args(["new", "clip", "app-launch"]).output().unwrap();
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    assert!(d.join("clip/screens/1.webp").is_file());
+    assert_eq!(run(&d, &["validate", "clip"]), (true, "spec ok\n".into()));
+}

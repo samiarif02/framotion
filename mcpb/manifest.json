@@ -16,9 +16,9 @@
   "server": {
     "type": "binary",
     "entry_point": "server/start.sh",
-    "mcp_config": { "command": "sh", "args": ["${__dirname}/server/start.sh"] }
+    "mcp_config": { "command": "sh", "args": ["${__dirname}/server/start.sh"], "platform_overrides": { "win32": { "command": "${__dirname}/server/framotion.exe", "args": ["mcp"] } } }
   },
   "tools_generated": false,
-  "tools": [{ "name": "check", "description": "Check any finished video file" }, { "name": "guide", "description": "How to use Framotion" }, { "name": "doctor", "description": "What is installed and what is missing" }, { "name": "new", "description": "Start a project" }, { "name": "validate", "description": "Check spec.json" }, { "name": "render", "description": "Make the video or slides" }, { "name": "qc", "description": "Check the finished files of a project" }, { "name": "gate", "description": "The files that may be published" }, { "name": "status", "description": "The manifest of a project" }, { "name": "lessons", "description": "The approved lessons of a brand" }],
-  "compatibility": { "platforms": ["darwin", "linux"] }
+  "tools": [{ "name": "check", "description": "Check any finished video file" }, { "name": "guide", "description": "How to use Framotion" }, { "name": "doctor", "description": "What is installed and what is missing" }, { "name": "templates", "description": "Finished films to start from" }, { "name": "new", "description": "Start a project" }, { "name": "validate", "description": "Check spec.json" }, { "name": "render", "description": "Make the video or slides" }, { "name": "qc", "description": "Check the finished files of a project" }, { "name": "gate", "description": "The files that may be published" }, { "name": "status", "description": "The manifest of a project" }, { "name": "lessons", "description": "The approved lessons of a brand" }],
+  "compatibility": { "platforms": ["darwin", "linux", "win32"] }
 }

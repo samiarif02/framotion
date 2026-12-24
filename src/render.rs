@@ -104,7 +104,7 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
 fn remotion(pack: &Pack, composition: &str, bundle: &Path, to: &Path) -> Res<()> {
     let project = pack.remotion_dir.as_ref().ok_or("this pack has no Remotion project. Run `framotion setup --remotion <project folder>`")?;
     let npx = || {
-        let mut c = Command::new("npx");
+        let mut c = Command::new(if cfg!(windows) { "npx.cmd" } else { "npx" });
         c.current_dir(project).args(["--no-install", "remotion"]);
         c
     };

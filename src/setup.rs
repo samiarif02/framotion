@@ -17,8 +17,9 @@ pub fn flags<'a>(args: &[&'a str], known: &[&str]) -> Res<Vec<(&'a str, &'a str)
 }
 
 fn on_path(name: &str) -> Option<PathBuf> {
-    let beside = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join(name)));
-    std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).map(|d| d.join(name)).chain(beside).find(|p| p.is_file())
+    let file = format!("{name}{}", std::env::consts::EXE_SUFFIX);
+    let beside = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join(&file)));
+    std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).map(|d| d.join(&file)).chain(beside).find(|p| p.is_file())
 }
 
 /// Creates the pack, or changes only what is given in an existing one. PostyFrames is pinned again each time.
@@ -130,7 +131,8 @@ pub fn new(dir: &str, kind: &str) -> Res<String> {
         "carousel" => &CAROUSEL,
         "remotion" => &REMOTION,
         film if film.to_lowercase().ends_with(".mp4") => &[],
-        _ => return Err(format!("'{kind}' is not a start. There are: video, carousel, remotion, or a finished .mp4 file")),
+        name if templates().iter().any(|t| t.name == name) => &[],
+        _ => return Err(format!("'{kind}' is not a start. There are: video, carousel, remotion, a finished .mp4 file, or a name from `framotion templates`")),
     };
     let d = Path::new(dir);
     let id = d.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
@@ -139,6 +141,9 @@ pub fn new(dir: &str, kind: &str) -> Res<String> {
     }
     if d.join("spec.json").exists() {
         return Err(format!("{dir} already has a spec.json"));
+    }
+    if let Some(t) = templates().into_iter().find(|t| t.name == kind) {
+        return from_template(d, &id, &t);
     }
     if files.is_empty() {
         return bring(d, &id, Path::new(kind));
@@ -170,4 +175,63 @@ fn bring(d: &Path, id: &str, film: &Path) -> Res<String> {
         "post": {"caption": "", "link": "", "channels": []}
     }))?;
     Ok(format!("made {dir} with spec.json and a copy of {shown}\nnext: fill in hook, post.caption and post.channels in {dir}/spec.json, then framotion render {dir} && framotion qc {dir}"))
+}
+
+#[derive(serde::Deserialize)]
+struct Template {
+    name: String,
+    group: String,
+    about: String,
+    width: u32,
+    height: u32,
+    fps: u32,
+    ms: u64,
+    silent: bool,
+    hook: String,
+}
+
+fn templates() -> Vec<Template> {
+    serde_json::from_str(include_str!("../templates/index.json")).unwrap_or_default()
+}
+
+/// Every template by group, for an agent that has to choose one.
+pub fn list_templates() -> String {
+    let (mut out, mut group) = (vec![], String::new());
+    for t in templates() {
+        if t.group != group {
+            out.push(format!("{}{}", if group.is_empty() { "" } else { "\n" }, t.group));
+            group = t.group.clone();
+        }
+        out.push(format!("  {:19} {}x{}, {:.1}s{}. {}", t.name, t.width, t.height, t.ms as f64 / 1000.0, if t.silent { ", no sound" } else { "" }, t.about));
+    }
+    out.push("\nStart one: `framotion new my-launch app-launch`. They need PostyFrames. See them move: https://framotion.vercel.app/#templates".into());
+    out.join("\n")
+}
+
+/// FRAMOTION_TEMPLATES, or the folder the installer puts beside `bin`.
+fn templates_dir() -> Res<PathBuf> {
+    let installed = std::env::current_exe().ok().and_then(|p| Some(p.canonicalize().ok()?.parent()?.parent()?.join("templates")));
+    std::env::var_os("FRAMOTION_TEMPLATES").map(PathBuf::from).or(installed).filter(|d| d.join("NOTICE").is_file())
+        .ok_or("the templates are not on this computer. Get them with `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes`, on Windows with install.ps1, or set FRAMOTION_TEMPLATES to the unpacked folder".into())
+}
+
+fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for f in std::fs::read_dir(from)? {
+        let f = f?;
+        if f.file_type()?.is_dir() { copy_all(&f.path(), &to.join(f.file_name()))? } else { std::fs::copy(f.path(), to.join(f.file_name())).map(|_| ())? }
+    }
+    Ok(())
+}
+
+fn from_template(d: &Path, id: &str, t: &Template) -> Res<String> {
+    let dir = d.display();
+    copy_all(&templates_dir()?.join(&t.name), d).map_err(|e| format!("{dir}: {e}"))?;
+    write_json(&d.join("spec.json"), &serde_json::json!({
+        "version": 1, "kind": "video", "id": id, "hook": t.hook, "content_type": "video", "template": t.name,
+        "width": t.width, "height": t.height, "fps": t.fps, "scenes": [{"id": "film", "duration_ms": t.ms}], "silent": t.silent,
+        "renderer": {"kind": "postyframes", "film": "film.html"},
+        "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}
+    }))?;
+    Ok(format!("made {dir} from {}. It renders as it is. The names and numbers in it are invented: put yours at the top of {dir}/film.html, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name))
 }

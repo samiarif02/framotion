@@ -34,6 +34,25 @@ jobs:
       - run: |
           framotion setup --approver ci --postyframes "$(find pf -name postyframes -type f)"
           for e in video carousel launch; do framotion render examples/$e && framotion qc examples/$e; done
+  # A new user on Windows: PostyFrames, a template, the checks, a yes, the gate.
+  windows-first-steps:
+    runs-on: windows-latest
+    env: { PF: 0.9.30, FRAMOTION_TEMPLATES: "${{ github.workspace }}/t/templates" }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: choco install ffmpeg -y --no-progress
+      - run: |
+          url=https://github.com/xhusnain/postyframes/releases/download/v$PF/postyframes-v$PF-windows-x64.zip
+          curl -sfLO "$url" && curl -sfLO "$url.sha256" && sha256sum -c "$(basename "$url").sha256" && mkdir pf t && unzip -q "$(basename "$url")" -d pf
+          sh tools/templates.sh t/t.tar.gz && tar -xzf t/t.tar.gz -C t
+      - run: cargo build --release --locked
+      - run: |
+          fm=target/release/framotion.exe
+          $fm setup --approver ci --postyframes "$(find pf -name postyframes.exe -type f)"
+          for n in app-launch logo-sting; do $fm new "my-$n" "$n" && $fm render "my-$n" && $fm qc "my-$n"; done
+          $fm approve my-app-launch ci "$($fm qc my-app-launch | sed -n 's/.*approval code //p' | tr -d '\r')" "test run"
+          $fm gate my-app-launch
   container:
     runs-on: ubuntu-latest
     steps:

@@ -14,6 +14,8 @@ Start
   setup    --approver <name> [--postyframes <file>] [--remotion <folder>] [--pack <folder>] [--name <brand>]
   doctor                                    what is installed, what is missing, how to get it
   new      <dir> [video|carousel|remotion]  a small project that renders and passes
+  templates                                 19 finished films to start from: launch, product, 3D, reels, numbers
+  new      <dir> <template>                 a project from one of them
   new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
 
 Make
@@ -49,6 +51,7 @@ pub fn run(a: &[&str]) -> Res<String> {
             (text, true) => Ok(text),
             (text, false) => Err(text),
         },
+        ["templates"] => Ok(setup::list_templates()),
         ["new", d] => setup::new(d, "video"),
         ["new", d, kind] => setup::new(d, kind),
         ["validate", d] => {
