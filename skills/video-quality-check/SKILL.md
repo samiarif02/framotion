@@ -7,7 +7,7 @@ description: Check a finished video file before it is posted, sent or handed ove
 
 You can't watch a film, but you can measure it and look at pictures of it. Do both before you say a video is done.
 
-1. Find the program: `framotion version`, or `~/.framotion/bin/framotion version`. If both are missing, ask the person whether you may install it (macOS and Linux, no administrator rights): `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh`. It also needs `ffmpeg`.
+1. Find the program: `framotion version`, or `~/.framotion/bin/framotion version`. If both are missing, ask the person whether you may install it (no administrator rights): `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh`, or on Windows in PowerShell `irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex`. It also needs `ffmpeg`.
 2. Run it on the finished file:
 
    ```

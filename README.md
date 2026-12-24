@@ -47,6 +47,12 @@ It needs [ffmpeg](https://ffmpeg.org/download.html). On macOS and Linux this put
 curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh
 ```
 
+On Windows, in PowerShell:
+
+```
+irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
+```
+
 Or teach your agent to check every video it makes:
 
 ```
@@ -67,6 +73,17 @@ framotion new my-video
 framotion render my-video
 framotion qc my-video
 ```
+
+### Start from a finished film
+
+19 templates: app launch, web app demo, 3D product, 3D logo, kinetic type, charts, maps, titles. [See them move](https://framotion.vercel.app/#templates).
+
+```
+framotion templates
+framotion new my-launch app-launch
+```
+
+They come with `--postyframes` and are made by the PostyFrames project (Apache-2.0). Every one passes `framotion qc` as it is.
 
 `framotion doctor` says what is missing and where to get it.
 
@@ -100,7 +117,7 @@ The ball was too small to notice. It is larger now, and the film passes with 9.2
 - It does not compare the words in the picture with the spec.
 - It does not publish. Put your publishing keys behind `framotion gate`. An agent with full access to a computer can fake an approval there, so keep the keys somewhere else.
 - Remotion makes videos only here, no images or carousels.
-- Windows is untested.
+- On Windows the tests, the installer and two templates run for every change, on GitHub's machines. Remotion there is untested.
 
 ## Read more
 

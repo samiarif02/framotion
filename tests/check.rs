@@ -126,6 +126,9 @@ fn black_flashing_and_unplayable_films_are_caught() {
     film(&d, "flash.mp4", &format!("{MOVING},drawbox=enable='lt(mod(t,0.2),0.1)':color=white:t=fill"), Some(TONE));
     // Three hard cuts a second between light and dark are fast, but not over the limit.
     film(&d, "cuts.mp4", "color=c=white:s=640x360:r=30:d=4,drawbox=enable='lt(mod(t,0.66),0.33)':color=0x202020:t=fill", Some(TONE));
+    // Bars that slide past make every place light and dark four times a second, but never a quarter of the picture at once.
+    film(&d, "slide.mp4", "color=c=gray:s=640x360:r=30:d=4,geq=lum='if(lt(mod(X+N*92,640),320),235,16)':cb=128:cr=128", Some(TONE));
+    assert!(!fails(&d, "slide.mp4").contains(&"flashes".to_string()));
     assert_eq!((fails(&d, "black.mp4"), fails(&d, "flash.mp4"), fails(&d, "cuts.mp4")), (vec!["black".to_string()], vec!["flashes".to_string()], vec![]));
     assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", MOVING, "-f", "lavfi", "-i", TONE, "-pix_fmt", "yuv444p", "odd.mp4"])
         .current_dir(&d).status().unwrap().success());

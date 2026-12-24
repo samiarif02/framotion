@@ -85,6 +85,6 @@ Framotion is free, open source and works next to Remotion. It needs only ffmpeg.
 curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh
 ```
 
-It lands in `~/.framotion/bin`, so add that folder to your `PATH` for the script above. macOS and Linux are ready, Windows is untested. To teach your agent the whole routine: `npx skills add samiarif02/framotion`. [More about the checks](https://framotion.vercel.app/#check).
+It lands in `~/.framotion/bin`, so add that folder to your `PATH` for the script above. It runs on macOS, Linux and Windows. To teach your agent the whole routine: `npx skills add samiarif02/framotion`. [More about the checks](https://framotion.vercel.app/#check).
 
 Remotion has its own licence: free for individuals and companies of up to 3 people, [paid for larger ones](https://www.remotion.dev/license).

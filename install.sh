@@ -1,6 +1,6 @@
 #!/bin/sh
 # Puts the framotion program in ~/.framotion/bin. Changes nothing else on this computer.
-# With --postyframes it also puts the PostyFrames renderer there: ... | sh -s -- --postyframes
+# With --postyframes it also puts the PostyFrames renderer and the templates there: ... | sh -s -- --postyframes
 # Another version: FRAMOTION_VERSION=v0.3.0. Another folder: FRAMOTION_HOME=/some/folder.
 set -eu
 repo="https://github.com/samiarif02/framotion"
@@ -20,7 +20,13 @@ postyframes() {
   mkdir "$work/pf"
   tar -xzf "$work/$pf" -C "$work/pf"
   mv -f "$work/pf/postyframes" "$home/bin/postyframes"
-  printf 'PostyFrames %s is in %s\nNext: %s setup --approver <your name>\n' "$v" "$home/bin/postyframes" "$home/bin/framotion"
+  t="framotion-templates.tar.gz"
+  curl -fsSL -o "$work/$t" "$from/$t" || fail "could not download the templates. Framotion and PostyFrames are ready"
+  [ "$(awk -v f="$t" '$2 == f { print $1 }' "$work/sums")" = "$(sum "$work/$t")" ] || fail "the templates do not match their checksum. Framotion and PostyFrames are ready"
+  tar -xzf "$work/$t" -C "$work"
+  rm -rf "$home/templates"
+  mv "$work/templates" "$home/templates"
+  printf 'PostyFrames %s is in %s, with templates beside it: framotion templates\nNext: %s setup --approver <your name>\n' "$v" "$home/bin/postyframes" "$home/bin/framotion"
 }
 
 main() {
