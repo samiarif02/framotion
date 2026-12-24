@@ -7,7 +7,7 @@ Use it when you have rendered or exported a video and have to know whether it is
 Install on Windows (PowerShell): `irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex`
 Install on macOS and Linux: `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh`
 Check a video: `framotion check video.mp4 --sheet look.png`. Exit code 0 means all passed, 1 means something failed. Each FAIL names the second and the usual cure. `--for reels` (tiktok, shorts, stories, youtube) checks the shape and darkens what the app covers.
-Compare the voice with script and captions: `framotion words video.mp4 --script text.txt --captions video.srt`. Let a person approve on their phone: `framotion ask my-video`. In GitHub Actions: `uses: samiarif02/framotion@v0.6.0`.
+Compare the voice with script and captions: `framotion words video.mp4 --script text.txt --captions video.srt`. Let a person approve on their phone: `framotion ask my-video`. In GitHub Actions: `uses: samiarif02/framotion@v0.7.0`.
 As a skill: `npx skills add samiarif02/framotion`. As an MCP server: `framotion connect` finds the agents on this computer and connects them, `framotion mcp` is the server itself.
 
 There is no model inside and no key: the agent that calls it is the model. `framotion new my-post film.mp4` takes a finished video from any tool. It can also render from a spec (PostyFrames or Remotion). Both ways it holds the exact file until a person has approved it. It does not judge taste or facts, and it does not publish. 25 templates made with PostyFrames or Remotion (app launch, web app demo, 3D product, 3D logo, kinetic type, reels, charts, maps): `framotion templates`.

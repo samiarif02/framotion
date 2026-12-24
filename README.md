@@ -93,7 +93,7 @@ framotion templates
 framotion new my-launch app-launch
 ```
 
-They come with `--postyframes`. 19 are made by the PostyFrames project (Apache-2.0) and drawn by its Rust engine. Four are ours and made with Remotion: a launch film, a web app as falling dominoes, a 3D keyboard and a reel, with 3D and transitions to reuse. Get them with:
+They come with `--postyframes`. 19 are made by the PostyFrames project (Apache-2.0) and drawn by its Rust engine. Six are ours and made with Remotion: a launch film, a web app as falling dominoes, a phone app, a 3D logo, a 3D keyboard and a reel. Get them with:
 
 ```
 framotion new films remotion-project
@@ -155,7 +155,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.6.0
+- uses: samiarif02/framotion@v0.7.0
   with:
     files: out/*.mp4
     options: --for reels

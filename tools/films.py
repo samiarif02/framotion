@@ -16,7 +16,7 @@ for row in rows:
         h = round(w * t["height"] / t["width"])
         shape = "wide" if w == 768 else "square" if w == 540 else "tall"
         label = title[name]
-        out.append(f'    <figure class="{shape}" style="--r:{t["width"] / t["height"]:.4f};--m:{place}"><video src="films/{name}.mp4" poster="films/{name}.jpg" width="{w}" height="{h}" muted loop playsinline preload="none" aria-label="{t["about"]}"></video>'
+        out.append(f'    <figure class="{shape}" style="--r:{t["width"] / t["height"]:.4f};--m:{place}"><button data-film="{name}" aria-label="Play {label} with sound"><video src="films/{name}.mp4" poster="films/{name}.jpg" width="{w}" height="{h}" muted loop playsinline preload="none" aria-label="{t["about"]}"></video></button>'
                    f'<figcaption>{label}<code>{name}</code></figcaption></figure>')
     out.append("  </div>")
 page = root / "site/index.html"

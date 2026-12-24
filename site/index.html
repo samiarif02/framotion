@@ -41,7 +41,8 @@ header video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; ma
 .go { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 36px; font-weight: 700 }
 .btn { background: var(--ink); color: #fff; text-decoration: none; padding: 16px 26px; border-radius: 99px }
 
-#gate { transition: background .35s; background: var(--green) }
+#gate { padding-top: 0; transition: background .35s; background: var(--green) }
+#gate.shut { padding-top: clamp(56px, 8vw, 112px) }
 #gate.shut { background: var(--red) }
 #gate label { display: block; font-weight: 700; margin-bottom: 10px }
 textarea { width: 100%; height: 132px; resize: vertical; border: 3px solid var(--ink); border-radius: 14px; padding: 18px; font-size: 18px; line-height: 1.5; background: #fff; color: var(--ink) }
@@ -66,7 +67,14 @@ td:first-child { font-weight: 700; width: 42% }
 .row video { display: block; width: 100%; height: auto; background: #242424 }
 .row figcaption { font-weight: 700; margin-top: 10px; line-height: 1.3 }
 .row figcaption code { display: block; font-weight: 400; font-size: 14px; color: #bdbdbd; overflow-wrap: anywhere }
-#play { margin-bottom: 12px }
+#play { margin: 28px 0 4px }
+.row button { all: unset; display: block; width: 100%; cursor: pointer; position: relative }
+.row button::after { content: ""; position: absolute; right: 14px; bottom: 14px; width: 52px; height: 52px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%230c0c0c'/%3E%3C/svg%3E") center/32px no-repeat; transition: transform .2s }
+.row button:hover::after { transform: scale(1.14) }
+.row button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+dialog { margin: auto; padding: 0; border: 0; background: none; max-width: 96vw; max-height: 96vh; text-align: center }
+dialog::backdrop { background: #000000d9 }
+dialog video { display: block; max-width: 96vw; max-height: 82vh; margin: 0 auto 16px; background: #000 }
 .strip { display: grid; grid-template-columns: repeat(3, 4fr) repeat(2, 2.81fr); gap: 14px; margin-top: 48px }
 .strip img { width: 100%; height: auto; display: block }
 .note { margin-top: 20px; max-width: 44em }
@@ -88,7 +96,9 @@ footer span { margin-right: auto }
   .hash { grid-template-columns: 1fr }
   #templates { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 12px; align-items: end }
   #templates > :not(.row) { grid-column: 1 / -1; order: -1; margin: 0 }
+  #templates > pre:not(.row) { order: 98 }
   #templates > .note { order: 99 }
+  .row button::after { width: 40px; height: 40px; right: 8px; bottom: 8px; background-size: 24px }
   #play { justify-self: start }
   .row { display: contents }
   .row figure { order: var(--m) }
@@ -108,48 +118,31 @@ footer span { margin-right: auto }
       <div class="go"><a class="btn" href="#templates">See the templates</a><a href="#check">Check a video</a></div>
     </div>
   </div>
-  <video id="reel" src="showreel.mp4" poster="showreel.jpg" width="1280" height="720" controls muted playsinline loop preload="metadata" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video>
+  <video id="reel" src="showreel.mp4" poster="showreel.jpg" width="1280" height="720" controls muted playsinline loop preload="metadata" aria-label="Six films in twenty seconds: a 3D keyboard, invoices that fall like dominoes, a balloon that writes a name, a phone full of balls, a parcel and a reel. At the end each gets a green tick"></video>
 </header>
 
 <section id="templates">
   <h2>Start from a finished&nbsp;film.</h2>
-  <p class="lead">Our own films, ready to change. Your agent puts in your words, colours and pictures. Every one passes the checks as it is.</p>
-  <pre tabindex="0"><code>framotion new my-launch remotion-launch
-framotion render my-launch</code></pre>
+  <p class="lead">Six films we made ourselves, 3D and sound included. Your agent puts in your words, names and colours. Press one to hear it.</p>
   <button id="play" class="light">Stop the films</button>
   <!-- films -->
   <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:0"><video src="films/remotion-dominoes.mp4" poster="films/remotion-dominoes.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A web app shown as a thing: unpaid invoices stand like dominoes, one click, and they fall into Paid and form a tick"></video><figcaption>Web app demo<code>remotion-dominoes</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:1"><video src="films/remotion-phone.mp4" poster="films/remotion-phone.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Messages burst out of a 3D phone as balls, one tap, they all go back in and it is night"></video><figcaption>Phone app<code>remotion-phone</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:3"><video src="films/remotion-balloon.mp4" poster="films/remotion-balloon.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D logo: one long balloon fills with air and writes the name in a single line"></video><figcaption>3D logo<code>remotion-balloon</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:0"><button data-film="remotion-dominoes" aria-label="Play Web app demo with sound"><video src="films/remotion-dominoes.mp4" poster="films/remotion-dominoes.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A web app shown as a thing: unpaid invoices stand like dominoes, one click, and they fall into Paid and form a tick"></video></button><figcaption>Web app demo<code>remotion-dominoes</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:1"><button data-film="remotion-phone" aria-label="Play Phone app with sound"><video src="films/remotion-phone.mp4" poster="films/remotion-phone.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Messages burst out of a 3D phone as balls, one tap, they all go back in and it is night"></video></button><figcaption>Phone app<code>remotion-phone</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:3"><button data-film="remotion-balloon" aria-label="Play 3D logo with sound"><video src="films/remotion-balloon.mp4" poster="films/remotion-balloon.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D logo: one long balloon fills with air and writes the name in a single line"></video></button><figcaption>3D logo<code>remotion-balloon</code></figcaption></figure>
   </div>
   <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:4"><video src="films/remotion-launch.mp4" poster="films/remotion-launch.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A box drops on a doorstep, the camera dives into its label, the label is the app, and the box brings the name"></video><figcaption>Launch film<code>remotion-launch</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:2"><video src="films/remotion-reel.mp4" poster="films/remotion-reel.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Three tips, three pictures, and transitions to reuse: an iris, a pull and slats"></video><figcaption>Tips reel<code>remotion-reel</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:5"><video src="films/remotion-keyboard.mp4" poster="films/remotion-keyboard.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video><figcaption>3D product<code>remotion-keyboard</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:4"><button data-film="remotion-launch" aria-label="Play Launch film with sound"><video src="films/remotion-launch.mp4" poster="films/remotion-launch.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A box drops on a doorstep, the camera dives into its label, the label is the app, and the box brings the name"></video></button><figcaption>Launch film<code>remotion-launch</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:2"><button data-film="remotion-reel" aria-label="Play Tips reel with sound"><video src="films/remotion-reel.mp4" poster="films/remotion-reel.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Three tips, three pictures, and transitions to reuse: an iris, a pull and slats"></video></button><figcaption>Tips reel<code>remotion-reel</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:5"><button data-film="remotion-keyboard" aria-label="Play 3D product with sound"><video src="films/remotion-keyboard.mp4" poster="films/remotion-keyboard.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video></button><figcaption>3D product<code>remotion-keyboard</code></figcaption></figure>
   </div>
   <!-- /films -->
+  <pre tabindex="0"><code>framotion new my-launch remotion-launch
+framotion render my-launch</code></pre>
   <p class="note">Made by us with Remotion, sound included. They render on your computer. The companies in them are invented.</p>
 </section>
 
-<section id="gate">
-  <div class="two">
-    <div>
-      <h2 id="state" aria-live="polite">The gate is open.</h2>
-      <p class="lead" id="why">A person said yes to this post. Now change one letter of it.</p>
-    </div>
-    <div>
-      <label for="post">Post text</label>
-      <textarea id="post" spellcheck="false">Tea in four minutes. Not five.</textarea>
-      <div class="hash">
-        <span>Approved</span><code id="was">…</code>
-        <span>Now</span><output id="now" for="post">…</output>
-      </div>
-      <button id="yes" disabled>Say yes to this version</button>
-      <p class="note">This demo hashes only the text, here in your browser. The real gate also covers the video file and the check report.</p>
-    </div>
-  </div>
-</section>
+<dialog id="big" aria-label="Film with sound"><video controls playsinline></video><button class="light">Close</button></dialog>
 
 <section id="check">
   <h2>Already have a video?</h2>
@@ -188,9 +181,28 @@ checks failed</code></pre>
     <div>
       <h2>Say yes on your&nbsp;phone.</h2>
       <p class="lead"><code>framotion ask my-video</code> gives your agent a link for you. You watch the finished film, read the post, and tap yes or say what to change. The page runs on your computer, for your own Wi-Fi, and closes after the answer.</p>
-      <p class="lead">Your yes belongs to that exact file and text. Change one letter and the gate shuts again.</p>
+      <p class="lead">Your yes belongs to that exact file and text. Try it below.</p>
     </div>
     <img src="ask.jpg" width="1080" height="1170" loading="lazy" alt="The approval page on a phone: a film, the post text, and two buttons, Yes, this version can go out, and Ask for a change">
+  </div>
+</section>
+
+<section id="gate">
+  <div class="two">
+    <div>
+      <h2 id="state" aria-live="polite">The gate is open.</h2>
+      <p class="lead" id="why">A person said yes to this post. Now change one letter of it.</p>
+    </div>
+    <div>
+      <label for="post">Post text</label>
+      <textarea id="post" spellcheck="false">Tea in four minutes. Not five.</textarea>
+      <div class="hash">
+        <span>Approved</span><code id="was">…</code>
+        <span>Now</span><output id="now" for="post">…</output>
+      </div>
+      <button id="yes" disabled>Say yes to this version</button>
+      <p class="note">This demo hashes only the text, here in your browser. The real gate also covers the video file and the check report.</p>
+    </div>
   </div>
 </section>
 
@@ -290,6 +302,16 @@ const eye = new IntersectionObserver(list => list.forEach(e => { e.isIntersectin
 films.forEach(v => eye.observe(v));
 stop.addEventListener("click", () => { moving = !moving; say(); });
 say();
+
+const big = document.getElementById("big"), one = big.querySelector("video");
+document.querySelectorAll(".row button").forEach(b => b.addEventListener("click", () => {
+  one.src = "films/full/" + b.dataset.film + ".mp4";
+  films.forEach(v => v.pause());
+  big.showModal();
+  one.play().catch(() => {});
+}));
+big.addEventListener("close", () => { one.pause(); one.removeAttribute("src"); one.load(); films.forEach(run); });
+big.addEventListener("click", e => { if (e.target === big || e.target.closest("button")) big.close(); });
 </script>
 </body>
 </html>
