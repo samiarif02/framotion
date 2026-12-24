@@ -56,7 +56,13 @@ framotion render my-video
 framotion qc my-video
 ```
 
-`framotion doctor` says what is missing and where to get it. Agents that speak MCP: `framotion mcp`.
+`framotion doctor` says what is missing and where to get it.
+
+## Use it over MCP
+
+[![Framotion MCP server](https://glama.ai/mcp/servers/samiarif02/framotion/badges/score.svg)](https://glama.ai/mcp/servers/samiarif02/framotion)
+
+Agents that speak MCP run `framotion mcp`. The same engine is offered as tools: `check`, `guide`, `doctor`, `new`, `validate`, `render`, `qc`, `gate`, `status` and `lessons`. It works on your own computer and needs no key. You can look through the tools and the quality score on [Glama](https://glama.ai/mcp/servers/samiarif02/framotion).
 
 ## What it brings
 
