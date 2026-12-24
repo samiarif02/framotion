@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ffmpeg found no silence in our video. It starts with 1.16 seconds of it.</title>
+<meta name="description" content="How to find silent gaps, frozen frames and quiet sound in a video with ffmpeg, and the defaults that hide them.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness">
+<meta property="og:title" content="ffmpeg found no silence in our video. It starts with 1.16 seconds of it.">
+<meta property="og:description" content="How to find silent gaps, frozen frames and quiet sound in a video with ffmpeg, and the defaults that hide them.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness">
+<meta property="og:image" content="https://framotion.vercel.app/launch.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/ffmpeg-silence-freeze-loudness.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/blog">Blog</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>ffmpeg found no silence in our video. It starts with 1.16 seconds of it.</h1><p>How to find silent gaps, frozen frames and quiet sound in a video with ffmpeg, and the defaults that hide them.</p><p class="date">24 December 2026</p></header>
+<article>
+<p>We ran ffmpeg's silence detector on a 45 second film of ours. It found nothing. The film opens with more than a second of dead silence.</p>
+<p>The detector was not broken. By default it only reports a gap that lasts <b>2 seconds or longer</b>. In a 15 second video, 2 seconds is forever. The freeze detector has the same default. Here are commands with better settings. All output below is from that one real film, with ffmpeg 9.0.2, shortened to the lines that matter.</p>
+<h2>Find silent gaps</h2>
+<pre tabindex="0"><code>ffmpeg -hide_banner -nostats -i film.mp4 -vn -af silencedetect=noise=-55dB:d=0.5 -f null -</code></pre>
+<pre tabindex="0"><code>silence_start: 0
+silence_end: 1.159875 | silence_duration: 1.159875
+silence_start: 3.571104
+silence_end: 4.099917 | silence_duration: 0.528813
+silence_start: 22.201604
+silence_end: 23.010854 | silence_duration: 0.80925</code></pre>
+<p><code>d</code> is the shortest gap you want to hear about, in seconds. <code>noise</code> is how quiet counts as silent. Half a second in the middle can be a pause that you want. More than a second at the start is where people scroll on.</p>
+<h2>Find a frozen picture</h2>
+<pre tabindex="0"><code>ffmpeg -hide_banner -nostats -i film.mp4 -an -vf freezedetect=n=-60dB:d=0.5 -f null -</code></pre>
+<pre tabindex="0"><code>freeze_duration: 0.7
+freeze_end: 41.216667
+freeze_start: 44.3</code></pre>
+<p>Look at the last line. There is a start, but no duration and no end. When the picture is frozen until the film is over, ffmpeg never prints the end. A script that only reads <code>freeze_duration</code> misses exactly the freeze that matters most, the dead ending. Count the missing end as the length of the film.</p>
+<h2>Measure loudness and peaks</h2>
+<pre tabindex="0"><code>ffmpeg -hide_banner -nostats -i film.mp4 -vn -af ebur128=peak=true -f null -</code></pre>
+<pre tabindex="0"><code>I:         -17.2 LUFS
+Peak:       -3.8 dBFS</code></pre>
+<p><code>I</code> is the loudness of the whole film. Around -14 LUFS is a common target for social video. We found no official number from TikTok or Instagram, so treat it as a habit, not a law. Keep the peak under -1, or the sound can distort when a platform compresses it again.</p>
+<h2>Make it louder without guessing</h2>
+<p>Measure first, then use what you measured. One pass alone has to guess while it listens.</p>
+<pre tabindex="0"><code>ffmpeg -hide_banner -nostats -i film.mp4 -vn -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null -</code></pre>
+<p>Put the numbers it prints into the second pass:</p>
+<pre tabindex="0"><code>ffmpeg -i film.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=-17.26:measured_TP=-3.76:measured_LRA=4.30:measured_thresh=-28.06:offset=0.18:linear=true -ar 48000 -c:a aac -b:a 192k louder.mp4</code></pre>
+<p>Ours went from -17.2 to -14.0 LUFS. The picture is copied, so it loses nothing. Keep <code>-ar 48000</code>: loudnorm can change the sample rate if you leave it out.</p>
+<p>The silent start was still there afterwards. Louder silence is still silence. That one has to be repaired in the edit, with a room tone, music or an earlier first word.</p>
+<h2>See the whole film in one picture</h2>
+<pre tabindex="0"><code>d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 film.mp4)
+ffmpeg -i film.mp4 -an -vf &quot;fps=12/$d,scale=320:-2,tile=4x3&quot; -frames:v 1 sheet.png</code></pre>
+<p>Twelve moments, first to last. You see a cut-off word or an empty scene in seconds.</p>
+<h2>Or run all of it at once</h2>
+<p>We put these checks into one free, open-source command, with settings for short videos and the missing freeze end counted:</p>
+<pre tabindex="0"><code>framotion check film.mp4 --sheet look.png</code></pre>
+<pre tabindex="0"><code>PASS freeze          longest still 0.92s at 44.3s (max 1.5)
+FAIL loudness        -17.2 LUFS (-16 to -12)
+FAIL silence         longest gap 1.16s at 0.0s (max 0.6)</code></pre>
+<p>It runs on your computer and needs only ffmpeg. <a href="https://framotion.vercel.app/#check">Get Framotion</a>.</p>
+</article>
+</body>
+</html>

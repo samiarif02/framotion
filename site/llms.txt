@@ -15,3 +15,8 @@ It can also render from a spec (PostyFrames or Remotion) and hold the exact file
 - [Guide for agents](https://framotion.vercel.app/guide.md): every command, spec.json, the checks and the approval gate
 - [Skill](https://raw.githubusercontent.com/samiarif02/framotion/main/skills/video-quality-check/SKILL.md): how to check a video step by step
 - [Source and issues](https://github.com/samiarif02/framotion)
+
+## Articles
+
+- [Find silence, frozen frames and quiet sound with ffmpeg](https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness.md): commands, real output, and the defaults that hide problems
+- [How an agent can check a video it can't watch](https://framotion.vercel.app/blog/agents-cannot-watch-video.md)

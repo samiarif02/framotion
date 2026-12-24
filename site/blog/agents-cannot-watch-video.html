@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your agent says the video is done. It never watched it.</title>
+<meta name="description" content="How a coding agent can check a video it made, without being able to watch it.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/agents-cannot-watch-video">
+<meta property="og:title" content="Your agent says the video is done. It never watched it.">
+<meta property="og:description" content="How a coding agent can check a video it made, without being able to watch it.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/agents-cannot-watch-video">
+<meta property="og:image" content="https://framotion.vercel.app/launch.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/agents-cannot-watch-video.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/blog">Blog</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>Your agent says the video is done. It never watched it.</h1><p>How a coding agent can check a video it made, without being able to watch it.</p><p class="date">24 December 2026</p></header>
+<article>
+<p>Ask a coding agent for a video and it will write the code, render the file and tell you it is ready. What it knows at that moment is that the render command did not fail. It has not seen the film, and it has not heard it.</p>
+<p>So the mistakes that reach you are the ones no error message reports: a silent start, a last scene that stands still, a voice that is too quiet, a word cut off at the edge.</p>
+<p>An agent can't watch a film the way you do. It can do two other things well: <b>read numbers</b> and <b>look at pictures</b>. That is enough to catch most of this.</p>
+<h2>1. Measure the finished file</h2>
+<p>Not the source, and not what the renderer reports. The file that will be posted.</p>
+<ul><li>Is it the size, speed and length that was asked for?</li><li>Where does the picture stand still, and for how long?</li><li>Does anything move in the first second and a half?</li><li>How loud is it, and is there a hole in the sound?</li></ul>
+<p>ffmpeg can answer all of these. <a href="https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness">Here are the commands</a>, with the defaults that hide problems.</p>
+<h2>2. Look at twelve moments</h2>
+<p>Most coding agents can open a picture. One picture with twelve moments of the film shows overlapping words, empty scenes and an ending that stops too early.</p>
+<p><img src="sheet.jpg" alt="Twelve moments of our own launch film in one picture" loading="lazy"></p>
+<p>That is our own launch film. Numbers can't tell you that a headline is spelled wrong. A picture can.</p>
+<h2>3. Leave the yes to a person</h2>
+<p>Numbers and pictures can show that a video is broken. They can't show that it is good, or that what it says is true. The agent should say what it checked and what it could not judge, and then wait.</p>
+<h2>What happened when we tried it</h2>
+<p>We taught these steps to a small, cheap model as a skill. Then we gave it the first 14 seconds of an old film of ours and one sentence: "I just exported promo.mp4 for YouTube. Is it ready to post?" We did not mention any tool.</p>
+<p>It picked the skill by itself, ran the check, opened the picture and answered (shortened):</p>
+<blockquote><b>Not ready yet.</b> Silence: 1.16 s gap at the very start (0.0 s). The max is 0.6 s. The cure is in the source: let room tone, music or the voice run under the opening. I can't fix this from the export.</blockquote>
+<p>It also found that the film was too quiet, and it named two frames to look at in full size, because it had only seen them small. We had not noticed the silent start ourselves.</p>
+<p>This was one film and one model, not a study. But the whole answer cost about one cent.</p>
+<h2>Give it to your agent</h2>
+<pre tabindex="0"><code>npx skills add samiarif02/framotion</code></pre>
+<p>Then make a video as always, with Remotion, HyperFrames, ffmpeg or anything else, and ask if it is ready. The skill is free and open source, and it asks you before it installs the program it needs. <a href="https://framotion.vercel.app/#check">See what it checks</a>.</p>
+</article>
+</body>
+</html>
