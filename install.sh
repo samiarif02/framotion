@@ -1,6 +1,7 @@
 #!/bin/sh
 # Puts the framotion program in ~/.framotion/bin. Changes nothing else on this computer.
-# With --postyframes it also puts the PostyFrames renderer and the templates there: ... | sh -s -- --postyframes
+# With --films it also puts the six films by Framotion there: ... | sh -s -- --films
+# With --postyframes it brings the PostyFrames renderer.
 # Another version: FRAMOTION_VERSION=v0.3.0. Another folder: FRAMOTION_HOME=/some/folder.
 set -eu
 repo="https://github.com/samiarif02/framotion"
@@ -20,18 +21,22 @@ postyframes() {
   mkdir "$work/pf"
   tar -xzf "$work/$pf" -C "$work/pf"
   mv -f "$work/pf/postyframes" "$home/bin/postyframes"
+  printf 'PostyFrames %s is in %s\n' "$v" "$home/bin/postyframes"
+}
+
+get_films() {
   t="framotion-templates.tar.gz"
-  curl -fsSL -o "$work/$t" "$from/$t" || fail "could not download the templates. Framotion and PostyFrames are ready"
-  [ "$(awk -v f="$t" '$2 == f { print $1 }' "$work/sums")" = "$(sum "$work/$t")" ] || fail "the templates do not match their checksum. Framotion and PostyFrames are ready"
+  curl -fsSL -o "$work/$t" "$from/$t" || fail "could not download the films. Framotion itself is ready"
+  [ "$(awk -v f="$t" '$2 == f { print $1 }' "$work/sums")" = "$(sum "$work/$t")" ] || fail "the films do not match their checksum. Framotion itself is ready"
   tar -xzf "$work/$t" -C "$work"
   rm -rf "$home/templates"
   mv "$work/templates" "$home/templates"
-  printf 'PostyFrames %s is in %s, with templates beside it: framotion templates\nNext: %s setup --approver <your name>\n' "$v" "$home/bin/postyframes" "$home/bin/framotion"
+  printf 'Our films are in %s\nNext: %s setup --approver <your name>, then %s films\n' "$home/templates" "$home/bin/framotion" "$home/bin/framotion"
 }
 
 main() {
-  extra=""
-  for a in "$@"; do case "$a" in --postyframes) extra=yes ;; *) fail "'$a' is not an option here. There is: --postyframes" ;; esac; done
+  extra="" films=""
+  for a in "$@"; do case "$a" in --postyframes) extra=yes ;; --films) films=yes ;; *) fail "'$a' is not an option here. There are: --films, --postyframes" ;; esac; done
   system=$(uname -s) processor=$(uname -m)
   if [ "$system $processor" = "Darwin x86_64" ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" = 1 ]; then processor=arm64; fi
   case "$system $processor" in
@@ -59,6 +64,7 @@ main() {
   command -v ffmpeg >/dev/null 2>&1 || printf 'It needs ffmpeg, which is missing: https://ffmpeg.org/download.html\n'
   printf 'Try it: %s check video.mp4\n' "$home/bin/framotion"
   if [ -n "$extra" ]; then postyframes; fi
+  if [ -n "$films" ]; then get_films; fi
 }
 
 main "$@"

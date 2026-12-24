@@ -152,7 +152,7 @@ pub fn new(dir: &str, kind: &str) -> Res<String> {
         "carousel" => &CAROUSEL,
         "remotion" => &REMOTION,
         film if film.to_lowercase().ends_with(".mp4") => &[],
-        name if templates().iter().any(|t| t.name == name) => &[],
+        name if template(name).is_some() => &[],
         _ => return Err(format!("'{kind}' is not a start. There are: video, carousel, remotion, a finished .mp4 file, or a name from `framotion templates`")),
     };
     let d = Path::new(dir);
@@ -163,7 +163,7 @@ pub fn new(dir: &str, kind: &str) -> Res<String> {
     if d.join("spec.json").exists() {
         return Err(format!("{dir} already has a spec.json"));
     }
-    if let Some(t) = templates().into_iter().find(|t| t.name == kind) {
+    if let Some(t) = template(kind) {
         return from_template(d, &id, &t);
     }
     if files.is_empty() {
@@ -201,7 +201,8 @@ fn bring(d: &Path, id: &str, film: &Path) -> Res<String> {
 #[derive(serde::Deserialize)]
 struct Template {
     name: String,
-    group: String,
+    /// The name it had before 0.8.
+    was: String,
     about: String,
     width: u32,
     height: u32,
@@ -209,27 +210,25 @@ struct Template {
     ms: u64,
     silent: bool,
     hook: String,
-    /// Set for a film made with Remotion: its composition in the project that `new <dir> remotion-project` copies.
-    #[serde(default)]
-    composition: Option<String>,
+    /// Its composition in our film project, which `framotion films` sets up.
+    composition: String,
 }
 
 fn templates() -> Vec<Template> {
     serde_json::from_str(include_str!("../templates/index.json")).unwrap_or_default()
 }
 
-/// Every template by group, for an agent that has to choose one.
+fn template(name: &str) -> Option<Template> {
+    templates().into_iter().find(|t| t.name == name || t.was == name)
+}
+
+/// Our films, for an agent that has to choose one.
 pub fn list_templates() -> String {
-    let (mut out, mut group) = (vec![], String::new());
+    let mut out = vec!["Films by Framotion, 3D and sound included:".to_string()];
     for t in templates() {
-        if t.group != group {
-            out.push(format!("{}{}", if group.is_empty() { "" } else { "\n" }, t.group));
-            group = t.group.clone();
-        }
-        out.push(format!("  {:19} {}x{}, {:.1}s{}. {}", t.name, t.width, t.height, t.ms as f64 / 1000.0, if t.silent { ", no sound" } else { "" }, t.about));
+        out.push(format!("  {:11} {}x{}, {:.1}s. {}", t.name, t.width, t.height, t.ms as f64 / 1000.0, t.about));
     }
-    out.push("\nThe Remotion films live in one project. Get it once: `framotion new films remotion-project`".into());
-    out.push("Start one: `framotion new my-launch app-launch`. All others need PostyFrames. See the Remotion ones move: https://framotion.vercel.app/#templates".into());
+    out.push("\nOnce: `framotion films` gets them ready. Then: `framotion new my-film topple`. See and hear them: https://framotion.vercel.app/#films".into());
     out.join("\n")
 }
 
@@ -237,7 +236,7 @@ pub fn list_templates() -> String {
 fn templates_dir() -> Res<PathBuf> {
     let installed = std::env::current_exe().ok().and_then(|p| Some(p.canonicalize().ok()?.parent()?.parent()?.join("templates")));
     std::env::var_os("FRAMOTION_TEMPLATES").map(PathBuf::from).or(installed).filter(|d| d.join("NOTICE").is_file())
-        .ok_or("the templates are not on this computer. Get them with `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes`, on Windows with install.ps1, or set FRAMOTION_TEMPLATES to the unpacked folder".into())
+        .ok_or("our films are not on this computer. Get them with `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --films`, on Windows with install.ps1, or set FRAMOTION_TEMPLATES to the unpacked folder".into())
 }
 
 fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
@@ -249,39 +248,53 @@ fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn spec_for(id: &str, t: &Template, renderer: serde_json::Value) -> serde_json::Value {
-    serde_json::json!({
-        "version": 1, "kind": "video", "id": id, "hook": t.hook, "content_type": "video", "template": t.name,
-        "width": t.width, "height": t.height, "fps": t.fps, "scenes": [{"id": "film", "duration_ms": t.ms}], "silent": t.silent,
-        "renderer": renderer,
-        "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}
-    })
-}
-
-/// The Remotion films as a project of their own, to be changed like any other.
+/// Our films as a project of their own, to be changed like any other.
 fn remotion_project(dir: &str) -> Res<String> {
     let d = Path::new(dir);
     if d.exists() {
         return Err(format!("{dir} is there already"));
     }
     copy_all(&templates_dir()?.join("remotion-project"), d).map_err(|e| format!("{dir}: {e}"))?;
-    Ok(format!("made {dir}, a Remotion project with a launch film, a 3D keyboard and a reel. Remotion has its own licence, free for companies of up to 3 people: https://www.remotion.dev/license\nnext: cd {dir} && npm install && npx remotion browser ensure && cd .. && framotion setup --remotion {dir}\nthen: framotion new my-launch remotion-launch"))
+    Ok(format!("made {dir}, our films as a project. They run on Remotion, which has its own licence, free for companies of up to 3 people: https://www.remotion.dev/license\nnext: cd {dir} && npm install && npx remotion browser ensure && cd .. && framotion setup --remotion {dir}\nthen: framotion new my-film topple"))
+}
+
+/// Everything our films need, in one go: the project, its packages, a browser to draw with, and the setting in the pack.
+/// npm and Remotion load their parts from the internet; Framotion itself does not.
+pub fn films(dir: &str) -> Res<String> {
+    let pack = crate::pack::dir()?;
+    if !Path::new(dir).join("package.json").is_file() {
+        remotion_project(dir)?;
+    }
+    let step = |program: &str, args: &[&str], what: &str| {
+        eprintln!("{what}");
+        let name = if cfg!(windows) { format!("{program}.cmd") } else { program.to_string() };
+        match Command::new(&name).current_dir(dir).args(args).stdout(std::io::stderr()).status() {
+            Ok(s) if s.success() => Ok(()),
+            Ok(_) => Err(format!("that did not work. What it said stands above. Try again with `framotion films {dir}`: it goes on where it stopped")),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Err(format!("{program} is not here. It comes with Node.js: https://nodejs.org. Then run `framotion films {dir}` again")),
+            Err(e) => Err(format!("{program}: {e}")),
+        }
+    };
+    step("npm", &["install", "--no-audit", "--no-fund"], "1 of 2: the packages")?;
+    step("npx", &["--no-install", "remotion", "browser", "ensure"], "2 of 2: a browser to draw with, about 140 MB")?;
+    setup(&["--pack", &pack.display().to_string(), "--remotion", dir])?;
+    Ok(format!("ready. Our films lie in {dir}/src and are yours to change. They run on Remotion, which is free for individuals and companies of up to 3 people; larger ones need a licence: https://www.remotion.dev/license\n\n{}", list_templates()))
 }
 
 fn from_template(d: &Path, id: &str, t: &Template) -> Res<String> {
     let dir = d.display();
-    if let Some(c) = &t.composition {
-        let there = crate::pack::dir().and_then(|p| Pack::load(&p)).ok().and_then(|p| p.remotion_dir).map(|r| r.join("src").join(format!("{c}.tsx")));
-        let Some(source) = there.filter(|s| s.is_file()) else {
-            return Err(format!("{} is part of our Remotion project, which is not set up yet:\n  framotion new films remotion-project\n  cd films && npm install && npx remotion browser ensure && cd ..\n  framotion setup --remotion films\nthen this command again", t.name));
-        };
-        std::fs::create_dir_all(d).map_err(|e| format!("{dir}: {e}"))?;
-        write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "remotion", "composition": c})))?;
-        return Ok(format!("made {dir} from {}. It renders as it is. The names in it are invented: put yours at the top of {}, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name, source.display()));
-    }
-    copy_all(&templates_dir()?.join(&t.name), d).map_err(|e| format!("{dir}: {e}"))?;
-    write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "postyframes", "film": "film.html"})))?;
-    Ok(format!("made {dir} from {}. It renders as it is. The names and numbers in it are invented: put yours at the top of {dir}/film.html, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name))
+    let there = crate::pack::dir().and_then(|p| Pack::load(&p)).ok().and_then(|p| p.remotion_dir).map(|r| r.join("src").join(format!("{}.tsx", t.composition)));
+    let Some(source) = there.filter(|s| s.is_file()) else {
+        return Err(format!("our films are not set up yet. Run `framotion films` once, then `framotion new {dir} {}` again", t.name));
+    };
+    std::fs::create_dir_all(d).map_err(|e| format!("{dir}: {e}"))?;
+    write_json(&d.join("spec.json"), &serde_json::json!({
+        "version": 1, "kind": "video", "id": id, "hook": t.hook, "content_type": "video", "template": t.name,
+        "width": t.width, "height": t.height, "fps": t.fps, "scenes": [{"id": "film", "duration_ms": t.ms}], "silent": t.silent,
+        "renderer": {"kind": "remotion", "composition": t.composition},
+        "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}
+    }))?;
+    Ok(format!("made {dir} from {}, a film by Framotion. It renders as it is. The names in it are invented: put yours at the top of {}, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name, source.display()))
 }
 
 /// A post of finished pictures. The words for people who can't see them have to come from someone who looked.

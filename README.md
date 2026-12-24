@@ -28,6 +28,32 @@ The full way goes further. Change one byte of the video or one word of the post 
 
 Read [GUIDE.md](GUIDE.md), or run `framotion guide`. It is written for you. Want to work on Framotion itself? [AGENTS.md](AGENTS.md).
 
+## Films by Framotion
+
+[![Four films by Framotion: Topple, eel, Thock and Porchlight](.github/media/films.jpg)](https://framotion.vercel.app/#films)
+
+Six films we made ourselves, 3D and sound included. [See and hear them](https://framotion.vercel.app/#films). Your agent puts in your words, names and colours.
+
+| | |
+|---|---|
+| `topple` | a web app demo: invoices fall like dominoes into *Paid* |
+| `hush` | a phone app for Reels: messages burst out as balls, one tap, and it is night |
+| `porchlight` | a launch film: a parcel, its label, the app |
+| `eel` | a 3D logo: one long balloon writes the name |
+| `thock` | a product in 3D: a keyboard types its name and comes apart |
+| `three-tips` | a reel with transitions to take with you |
+
+```
+curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --films
+framotion setup --approver ada
+framotion films                   # once: gets them ready, needs Node.js
+framotion new my-film topple
+framotion render my-film
+framotion ask my-film             # a link for you: watch it, say yes
+```
+
+Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. They run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license).
+
 ## How people use it
 
 There is no model inside and no key to connect. Your agent is the model: Claude Code, Codex, Cursor, Gemini or a local one. It makes the video with the tool you like, and calls Framotion to check it.
@@ -37,7 +63,7 @@ There is no model inside and no key to connect. Your agent is the model: Claude 
 | A finished video from HyperFrames, Remotion, an editor or an AI video model | `framotion check film.mp4` |
 | The same, and you want to approve it before it goes out | `framotion new my-post film.mp4` |
 | A Remotion project | `framotion setup --remotion ./my-project` |
-| Nothing yet | the installer below with `--postyframes`, then `framotion new my-video` |
+| Nothing yet | `framotion films`, then `framotion new my-film topple` |
 
 Connect it once, and your agent knows it is there:
 
@@ -72,7 +98,7 @@ npx skills add samiarif02/framotion                               # Claude Code,
 
 With Rust: `cargo install --git https://github.com/samiarif02/framotion`.
 
-## Make a video with it
+## Make a film from nothing
 
 For this you also need a renderer: [PostyFrames](https://github.com/xhusnain/postyframes), which the installer can bring along, or a [Remotion](https://www.remotion.dev) project.
 
@@ -83,26 +109,6 @@ framotion new my-video
 framotion render my-video
 framotion qc my-video
 ```
-
-### Start from a finished film
-
-25 templates: app launch, web app demo, 3D products, 3D logo, kinetic type, reels, charts, maps, titles. [See our own move](https://framotion.vercel.app/#templates).
-
-```
-framotion templates
-framotion new my-launch app-launch
-```
-
-They come with `--postyframes`. 19 are made by the PostyFrames project (Apache-2.0) and drawn by its Rust engine. Six are ours and made with Remotion: a launch film, a web app as falling dominoes, a phone app, a 3D logo, a 3D keyboard and a reel. Get them with:
-
-```
-framotion new films remotion-project
-cd films && npm install && npx remotion browser ensure && cd ..
-framotion setup --remotion films
-framotion new my-launch remotion-launch
-```
-
-Every template passes `framotion qc` as it is.
 
 `framotion doctor` says what is missing and where to get it.
 
@@ -155,7 +161,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.7.0
+- uses: samiarif02/framotion@v0.8.0
   with:
     files: out/*.mp4
     options: --for reels
@@ -167,7 +173,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 - It does not compare the words in the picture with the spec.
 - It does not publish. Put your publishing keys behind `framotion gate`. An agent with full access to a computer can fake an approval there, so keep the keys somewhere else.
 - Remotion makes videos only here. Pictures and carousels come from PostyFrames or from any other tool: `framotion new my-post 1.png 2.png`.
-- On Windows the tests, the installer, two PostyFrames templates and the three Remotion films run for every change, on GitHub's machines. Nobody has told us yet how it goes on their own.
+- On Windows the tests, the installer and our films run for every change, on GitHub's machines. Nobody has told us yet how it goes on their own.
 
 ## Read more
 

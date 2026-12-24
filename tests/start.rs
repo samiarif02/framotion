@@ -118,32 +118,29 @@ fn a_film_from_any_other_tool_can_be_checked_approved_and_released() {
 }
 
 #[test]
-fn a_template_becomes_a_project_or_says_where_to_get_it() {
+fn a_film_becomes_a_project_or_says_how_to_get_ready() {
     let d = folder("template");
     let (ok, list) = run(&d, &["templates"]);
     let names: Vec<&str> = list.lines().filter_map(|l| l.strip_prefix("  ")?.split_whitespace().next()).collect();
-    assert!(ok && names.len() == 25 && framotion::commands::HELP.contains("25 finished films"), "{list}");
-    assert!(run(&d, &["new", "clip", "app-launch"]).1.contains("install.sh"));
-    assert!(!d.join("clip").exists());
-    std::fs::create_dir_all(d.join("t/app-launch/screens")).unwrap();
-    for f in ["t/NOTICE", "t/app-launch/film.html", "t/app-launch/screens/1.webp"] {
-        std::fs::write(d.join(f), "x").unwrap();
-    }
-    run(&d, &["setup", "--approver", "ada"]);
-    let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).args(["new", "clip", "app-launch"]).output().unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    assert!(d.join("clip/screens/1.webp").is_file());
-    assert_eq!(run(&d, &["validate", "clip"]), (true, "spec ok\n".into()));
-    // A Remotion film needs the project once, and says so.
-    let new = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).env_remove("FRAMOTION_PACK").args(args).output().unwrap();
-    assert!(String::from_utf8(new(&["new", "box", "remotion-launch"]).stderr).unwrap().contains("framotion new films remotion-project"));
+    assert!(ok && names.len() == 6 && framotion::commands::HELP.contains("6 films by Framotion"), "{list}");
+    assert!(run(&d, &["setup", "--approver", "ada"]).0);
+    let new = |args: &[&str]| {
+        let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).env_remove("FRAMOTION_PACK").args(args).output().unwrap();
+        (o.status.success(), String::from_utf8(o.stdout).unwrap() + &String::from_utf8(o.stderr).unwrap())
+    };
+    assert!(new(&["new", "box", "topple"]).1.contains("Run `framotion films` once") && !d.join("box").exists());
+    assert!(new(&["films"]).1.contains("--films"), "without the download it says where to get it");
     std::fs::create_dir_all(d.join("t/remotion-project/src")).unwrap();
-    std::fs::write(d.join("t/remotion-project/src/Launch.tsx"), "x").unwrap();
-    std::fs::write(d.join("t/remotion-project/package.json"), "{}").unwrap();
-    assert!(new(&["new", "films", "remotion-project"]).status.success());
-    assert!(run(&d, &["setup", "--remotion", "films"]).0);
-    assert!(new(&["new", "box", "remotion-launch"]).status.success());
-    assert_eq!(run(&d, &["validate", "box"]), (true, "spec ok\n".into()));
+    for (f, text) in [("t/NOTICE", "x"), ("t/remotion-project/src/Dominoes.tsx", "x"), ("t/remotion-project/package.json", "{}")] {
+        std::fs::write(d.join(f), text).unwrap();
+    }
+    assert!(new(&["new", "films", "remotion-project"]).0 && run(&d, &["setup", "--remotion", "films"]).0);
+    // The names from before 0.8 still work.
+    for (dir, name) in [("one", "topple"), ("two", "remotion-dominoes")] {
+        let (ok, text) = new(&["new", dir, name]);
+        assert!(ok && text.contains("a film by Framotion"), "{text}");
+        assert_eq!(run(&d, &["validate", dir]), (true, "spec ok\n".into()));
+    }
 }
 
 #[test]

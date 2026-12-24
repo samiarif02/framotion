@@ -34,26 +34,25 @@ jobs:
       - run: |
           framotion setup --approver ci --postyframes "$(find pf -name postyframes -type f)"
           for e in video carousel launch; do framotion render examples/$e && framotion qc examples/$e; done
-  # A new user on Windows: PostyFrames, a template, the checks, a yes, the gate.
+  # A new user on Windows: PostyFrames, a small film, the checks, a yes, the gate.
   windows-first-steps:
     runs-on: windows-latest
-    env: { PF: 0.9.30, FRAMOTION_TEMPLATES: "${{ github.workspace }}/t/templates" }
+    env: { PF: 0.9.30 }
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
       - run: choco install ffmpeg -y --no-progress
       - run: |
           url=https://github.com/xhusnain/postyframes/releases/download/v$PF/postyframes-v$PF-windows-x64.zip
-          curl -sfLO "$url" && curl -sfLO "$url.sha256" && sha256sum -c "$(basename "$url").sha256" && mkdir pf t && /c/Windows/System32/tar.exe -xf "$(basename "$url")" -C pf
-          sh tools/templates.sh t/t.tar.gz && tar -xzf t/t.tar.gz -C t
+          curl -sfLO "$url" && curl -sfLO "$url.sha256" && sha256sum -c "$(basename "$url").sha256" && mkdir pf && /c/Windows/System32/tar.exe -xf "$(basename "$url")" -C pf
       - run: cargo build --release --locked
       - run: |
           fm=target/release/framotion.exe
           $fm setup --approver ci --postyframes "$(find pf -name postyframes.exe -type f)"
-          for n in app-launch logo-sting; do $fm new "my-$n" "$n" && $fm render "my-$n" && $fm qc "my-$n"; done
-          $fm approve my-app-launch ci "$($fm qc my-app-launch | sed -n 's/.*approval code //p' | tr -d '\r')" "test run"
-          $fm gate my-app-launch
-  # The three Remotion films, the way a new user gets them.
+          $fm new my-video && $fm render my-video && $fm qc my-video
+          $fm approve my-video ci "$($fm qc my-video | sed -n 's/.*approval code //p' | tr -d '\r')" "test run"
+          $fm gate my-video
+  # Our films, the way a new user gets them.
   remotion:
     strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
     runs-on: ${{ matrix.os }}
@@ -68,9 +67,8 @@ jobs:
       - run: |
           fm=target/release/framotion
           $fm setup --approver ci
-          $fm new films remotion-project && (cd films && npm ci --no-audit --no-fund && npx remotion browser ensure >/dev/null)
-          $fm setup --remotion films
-          for n in reel launch keyboard dominoes balloon phone; do $fm new "my-$n" "remotion-$n" && $fm render "my-$n" && $fm qc "my-$n"; done
+          $fm films
+          for n in three-tips porchlight thock topple eel hush; do $fm new "my-$n" "$n" && $fm render "my-$n" && $fm qc "my-$n"; done
   action:
     runs-on: ubuntu-latest
     steps:

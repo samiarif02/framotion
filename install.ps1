@@ -1,7 +1,7 @@
 # Puts the framotion program in .framotion\bin in your user folder. Changes nothing else on this computer.
 #   irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
-# With the PostyFrames renderer and the templates:
-#   $env:FRAMOTION_WITH = "postyframes"; irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
+# With the six films by Framotion ("postyframes" brings that renderer; both: "films postyframes"):
+#   $env:FRAMOTION_WITH = "films"; irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
 & {
   $ErrorActionPreference = "Stop"
   $ProgressPreference = "SilentlyContinue"
@@ -31,8 +31,9 @@
     $fm = Join-Path $bin "framotion.exe"
     Write-Host "$(& $fm version) is in $fm"
 
-    if ($env:FRAMOTION_WITH -eq "postyframes") {
-      # The version our templates are tested with.
+    $with = "$env:FRAMOTION_WITH" -split "[ ,]+"
+    if ($with -contains "postyframes") {
+      # The version our examples are tested with.
       $v = "0.9.30"
       $name = "postyframes-v$v-windows-x64.zip"
       $url = "https://github.com/xhusnain/postyframes/releases/download/v$v/$name"
@@ -40,13 +41,16 @@
       Invoke-WebRequest -UseBasicParsing "$url.sha256" -OutFile $sumFile
       Expand-Archive (Get-Checked $url $name ((Get-Content $sumFile -TotalCount 1) -split "\s+")[0]) (Join-Path $work "pf")
       Copy-Item -Force (Get-ChildItem (Join-Path $work "pf") -Recurse -Filter "postyframes.exe" | Select-Object -First 1).FullName $bin
+      Write-Host "PostyFrames $v is in $bin"
+    }
+    if ($with -contains "films") {
       $t = Get-Checked "$from/framotion-templates.tar.gz" "framotion-templates.tar.gz" $sum["framotion-templates.tar.gz"]
       $old = Join-Path $root "templates"
       if (Test-Path $old) { Remove-Item -Recurse -Force $old }
       & "$env:SystemRoot\System32\tar.exe" -xzf $t -C $root
-      if ($LASTEXITCODE -ne 0) { throw "the templates could not be unpacked" }
-      Write-Host "PostyFrames $v and the templates are in $root"
-      Write-Host "Next: $fm setup --approver <your name>"
+      if ($LASTEXITCODE -ne 0) { throw "the films could not be unpacked" }
+      Write-Host "Our films are in $old"
+      Write-Host "Next: $fm setup --approver <your name>, then $fm films"
     }
     if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Write-Host "It needs ffmpeg, which is missing: winget install ffmpeg" }
     Write-Host "Try it: $fm check video.mp4"
