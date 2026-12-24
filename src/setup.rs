@@ -229,7 +229,7 @@ pub fn list_templates() -> String {
         out.push(format!("  {:19} {}x{}, {:.1}s{}. {}", t.name, t.width, t.height, t.ms as f64 / 1000.0, if t.silent { ", no sound" } else { "" }, t.about));
     }
     out.push("\nThe Remotion films live in one project. Get it once: `framotion new films remotion-project`".into());
-    out.push("Start one: `framotion new my-launch app-launch`. All others need PostyFrames. See them move: https://framotion.vercel.app/#templates".into());
+    out.push("Start one: `framotion new my-launch app-launch`. All others need PostyFrames. See the Remotion ones move: https://framotion.vercel.app/#templates".into());
     out.join("\n")
 }
 

@@ -108,54 +108,23 @@ footer span { margin-right: auto }
       <div class="go"><a class="btn" href="#templates">See the templates</a><a href="#check">Check a video</a></div>
     </div>
   </div>
-  <video id="reel" src="showreel.mp4" poster="showreel.jpg" width="1280" height="720" controls muted playsinline loop preload="metadata" aria-label="A flight along a wall of 22 films: a 3D keyboard, a parcel, a lamp that comes apart, a golden logo, an island. At the end each film gets a green tick"></video>
+  <video id="reel" src="showreel.mp4" poster="showreel.jpg" width="1280" height="720" controls muted playsinline loop preload="metadata" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video>
 </header>
 
 <section id="templates">
   <h2>Start from a finished&nbsp;film.</h2>
-  <p class="lead">22 templates: launches, product demos, 3D, reels, charts and titles. Your agent changes the words, colours and pictures. Every one passes the checks as it is.</p>
-  <pre tabindex="0"><code>framotion new my-launch app-launch
+  <p class="lead">Our own films, ready to change. Your agent puts in your words, colours and pictures. Every one passes the checks as it is.</p>
+  <pre tabindex="0"><code>framotion new my-launch remotion-launch
 framotion render my-launch</code></pre>
   <button id="play" class="light">Stop the films</button>
   <!-- films -->
   <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:1"><video src="films/product-demo-3d.mp4" poster="films/product-demo-3d.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A thing comes apart in the air with every part named, gets a new part and works again"></video><figcaption>3D product, taken apart<code>product-demo-3d</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:2"><video src="films/app-launch.mp4" poster="films/app-launch.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A new app on a phone that is really used: three taps, three screens, then the name"></video><figcaption>App launch<code>app-launch</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:5"><video src="films/film-title.mp4" poster="films/film-title.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D title in fog: cold steel first, then the light turns it to gold"></video><figcaption>3D title<code>film-title</code></figcaption></figure>
-  </div>
-  <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:4"><video src="films/remotion-launch.mp4" poster="films/remotion-launch.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A box drops on a doorstep, the camera dives into its label, the label is the app, and the box brings the name"></video><figcaption>Launch film, Remotion<code>remotion-launch</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:3"><video src="films/remotion-reel.mp4" poster="films/remotion-reel.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Three tips, three pictures, and transitions to reuse: an iris, a pull and slats"></video><figcaption>Tips reel, Remotion<code>remotion-reel</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:7"><video src="films/remotion-keyboard.mp4" poster="films/remotion-keyboard.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video><figcaption>3D product, Remotion<code>remotion-keyboard</code></figcaption></figure>
-  </div>
-  <div class="row">
-    <figure class="tall" style="--r:0.5625;--m:6"><video src="films/kinetic-type.mp4" poster="films/kinetic-type.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A sentence that does what it says: heavy falls, small shrinks, tall grows"></video><figcaption>Kinetic type<code>kinetic-type</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:8"><video src="films/logo-sting.mp4" poster="films/logo-sting.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A flat logo becomes a solid body that swings round and catches the light"></video><figcaption>3D logo<code>logo-sting</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:6"><video src="films/event-invite.mp4" poster="films/event-invite.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Rings of colour run out of the big letters to the beat and end as a poster"></video><figcaption>Event invitation<code>event-invite</code></figcaption></figure>
-    <figure class="square" style="--r:1.0000;--m:11"><video src="films/product-turntable.mp4" poster="films/product-turntable.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A product turning in studio light on a mirror floor, with three facts"></video><figcaption>Product turntable<code>product-turntable</code></figcaption></figure>
-  </div>
-  <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:10"><video src="films/data-chart.mp4" poster="films/data-chart.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A table as bars, line and ring: the bars turn to water and a ferry sails on it"></video><figcaption>Data chart<code>data-chart</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:9"><video src="films/travel-product.mp4" poster="films/travel-product.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A suitcase rolls in, the handle comes up, it slides into a cabin frame"></video><figcaption>Travel product<code>travel-product</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:12"><video src="films/map-route.mp4" poster="films/map-route.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A line travels over a 3D island from stop to stop, then the whole trip from above"></video><figcaption>Map route<code>map-route</code></figcaption></figure>
-  </div>
-  <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:14"><video src="films/release-notes.mp4" poster="films/release-notes.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="The version number turns over, then three changes are shown by what they do"></video><figcaption>Release notes<code>release-notes</code></figcaption></figure>
-    <figure class="square" style="--r:1.0000;--m:11"><video src="films/number-of-the-week.mp4" poster="films/number-of-the-week.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="Seven days from a CSV file pile up as dots and become one number"></video><figcaption>Number of the week<code>number-of-the-week</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:0"><video src="films/product-demo.mp4" poster="films/product-demo.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="One task in a web app from problem to solved: the cursor clicks, drags and the colour turns"></video><figcaption>Web app demo<code>product-demo</code></figcaption></figure>
-  </div>
-  <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:17"><video src="films/planet-reveal.mp4" poster="films/planet-reveal.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A planet comes out of the dark, gets its name and one fact"></video><figcaption>Planet reveal<code>planet-reveal</code></figcaption></figure>
-    <figure class="square" style="--r:1.0000;--m:13"><video src="films/price-of-the-day.mp4" poster="films/price-of-the-day.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A cup fills, the price from a small file gets a hand-drawn ring"></video><figcaption>Price of the day<code>price-of-the-day</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:18"><video src="films/article-highlight.mp4" poster="films/article-highlight.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A newspaper page: a marker draws over the sentence that counts and it ends large"></video><figcaption>Article highlight<code>article-highlight</code></figcaption></figure>
-  </div>
-  <div class="row">
-    <figure class="square" style="--r:1.0000;--m:13"><video src="films/customer-quote.mp4" poster="films/customer-quote.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A testimonial while sunlight and leaf shadows pass over the wall"></video><figcaption>Customer quote<code>customer-quote</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:19"><video src="films/night-event.mp4" poster="films/night-event.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A telescope turns up to a ringed planet while date and name come in"></video><figcaption>Night event<code>night-event</code></figcaption></figure>
-    <figure class="square" style="--r:1.0000;--m:15"><video src="films/outdoor-opening.mp4" poster="films/outdoor-opening.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A tent goes up, the fire catches, then the date and the name"></video><figcaption>Outdoor opening<code>outdoor-opening</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:0"><video src="films/remotion-launch.mp4" poster="films/remotion-launch.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A box drops on a doorstep, the camera dives into its label, the label is the app, and the box brings the name"></video><figcaption>Launch film<code>remotion-launch</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:1"><video src="films/remotion-reel.mp4" poster="films/remotion-reel.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Three tips, three pictures, and transitions to reuse: an iris, a pull and slats"></video><figcaption>Tips reel<code>remotion-reel</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:2"><video src="films/remotion-keyboard.mp4" poster="films/remotion-keyboard.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video><figcaption>3D product<code>remotion-keyboard</code></figcaption></figure>
   </div>
   <!-- /films -->
-  <p class="note">The three marked Remotion are ours. The others are made by the open-source <a href="https://github.com/xhusnain/postyframes">PostyFrames</a> project and drawn by its Rust engine. All of them render on your computer. The companies in them are invented.</p>
+  <p class="note">Made by us with Remotion, sound included. They render on your computer. The companies in them are invented.</p>
 </section>
 
 <section id="gate">
@@ -227,10 +196,10 @@ checks failed</code></pre>
     <img src="knot-01.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: One knot, no app">
     <img src="knot-02.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Loop, over, under">
     <img src="knot-03.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Pull. It holds.">
-    <img src="tea.jpg" width="540" height="960" loading="lazy" alt="PostyFrames video: Tea in four minutes">
+    <img src="tea.jpg" width="540" height="960" loading="lazy" alt="Video: Tea in four minutes">
     <img src="remotion.jpg" width="540" height="960" loading="lazy" alt="Remotion video: Tea in four minutes">
   </div>
-  <p class="note">Carousel and first tea film: PostyFrames. Last one: Remotion, which makes videos only here.</p>
+  <p class="note">Also made by us: a carousel, and the same tea film from two different engines.</p>
 </section>
 
 <section id="start">
