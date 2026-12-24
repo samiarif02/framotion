@@ -1,5 +1,5 @@
 //! Every command as words in, text out. The terminal and the MCP server both use this.
-use crate::{check, connect, gate, mcp, pack, qc, render, setup, spec::{Renderer, Spec}, store::*, Res};
+use crate::{check, connect, gate, mcp, pack, qc, render, setup, spec::{Renderer, Spec}, store::*, words, Res};
 use std::path::PathBuf;
 
 pub const GUIDE: &str = include_str!("../GUIDE.md");
@@ -10,10 +10,12 @@ Any video, made with anything
                                             frozen, black or empty picture, flashing, weak opening, loudness, gaps in the sound. Needs only ffmpeg
                                             --for tiktok, reels, shorts, stories, youtube: its shape, and what its buttons cover
   check    <picture>                        damaged, see-through, blank or in the wrong colours
+  words    <video> [--script text.txt] [--captions film.srt] [--language en]
+                                            what is said and when, against what should be said and what is shown
 
 Start
   guide                                     how to use this, written for agents. Read it first
-  setup    --approver <name> [--postyframes <file>] [--remotion <folder>] [--pack <folder>] [--name <brand>]
+  setup    --approver <name> [--postyframes <file>] [--remotion <folder>] [--whisper <model>] [--pack <folder>] [--name <brand>]
   connect  [claude-code|codex|gemini|cursor|copilot|claude-desktop|other]
                                             tell your own agent that Framotion is here. Alone: what it finds
   doctor                                    what is installed, what is missing, how to get it
@@ -51,6 +53,10 @@ pub fn run(a: &[&str]) -> Res<String> {
         ["version" | "--version" | "-V"] => Ok(concat!("framotion ", env!("CARGO_PKG_VERSION")).into()),
         ["guide"] => Ok(GUIDE.trim_end().into()),
         ["check", file, rest @ ..] => check::check(file, rest),
+        ["words", film, rest @ ..] => {
+            let p = pk().ok();
+            words::words(film, rest, p.as_ref().and_then(|p| p.whisper_model.as_ref()), &p.as_ref().map_or_else(pack::Limits::default, |p| p.limits.clone()))
+        }
         ["setup", rest @ ..] => setup::setup(rest),
         ["connect"] => connect::connect(None),
         ["connect", who] => connect::connect(Some(who)),
@@ -89,7 +95,8 @@ pub fn run(a: &[&str]) -> Res<String> {
             Ok(format!("rendered {} in {:.1}s\n{}", &m.artifact_sha256[..8], m.render_ms as f64 / 1000.0, list(&files)))
         }
         ["qc", d] => {
-            let r = qc::qc(&PathBuf::from(d), &pk()?.limits)?;
+            let p = pk()?;
+            let r = qc::qc(&PathBuf::from(d), &p.limits, p.whisper_model.as_ref())?;
             let lines = qc::lines(&r.checks);
             if r.pass {
                 let look = if PathBuf::from(d).join("look.jpg").is_file() { format!("\nLook at {d}/look.jpg: how each scene opens. These checks don't know if the film is good") } else { String::new() };

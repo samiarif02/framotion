@@ -190,6 +190,9 @@ pub fn cure(name: &str) -> &'static str {
         "flashes" => "slow the flashing down or make it smaller or weaker; fast flashing can cause seizures",
         "opening-motion" => "start with movement you can see, not with a title card",
         "audio" => "add the sound, or say that the film is silent on purpose",
+        "voice" => "say it as it is written, or correct the text",
+        "captions" => "write what is said",
+        "caption-sync" => "move the caption to the moment of its first word",
         "loudness" => "change the level of the whole mix, for example with ffmpeg's loudnorm",
         "true-peak" => "lower the mix or put a limiter on it",
         "silence" => "let a room tone, music or the voice go on there",
@@ -335,15 +338,23 @@ pub fn inspect_pictures(files: &[PathBuf], want: Option<(u64, u64)>, l: &Limits)
     Ok(c)
 }
 
-pub fn qc(dir: &Path, l: &Limits) -> Res<Report> {
+pub fn qc(dir: &Path, l: &Limits, whisper: Option<&PathBuf>) -> Res<Report> {
     let mut m = Manifest::load(dir)?;
     let spec = Spec::load(dir)?;
     if sha_file(&dir.join("spec.json"))? != m.spec_sha256 {
         return Err("spec.json changed since the render; render again".into());
     }
     let files = verified(dir, spec.kind, &m.artifact_sha256).map_err(|e| format!("{e}; render again"))?;
-    let checks = if spec.kind == Kind::Video { inspect(&files[0], &Want { size: Some((spec.width as u64, spec.height as u64)), fps: Some(spec.fps as f64),
+    let mut checks = if spec.kind == Kind::Video { inspect(&files[0], &Want { size: Some((spec.width as u64, spec.height as u64)), fps: Some(spec.fps as f64),
         seconds: Some(spec.duration_ms() as f64 / 1000.0), silent: spec.silent }, l)?.0 } else { inspect_slides(&files, &spec, l)? };
+    let (script, lines) = crate::words::of_spec(&spec);
+    if let (Some(m), false, false) = (whisper, spec.silent || spec.kind != Kind::Video, script.is_empty() && lines.is_empty()) {
+        // Captions that only show words nobody says are fine, so without a script silence is no mistake.
+        let heard = crate::words::listen(&files[0], &crate::words::tools(Some(m))?, "auto")?;
+        if !(heard.is_empty() && script.is_empty()) {
+            checks.extend(crate::words::compare(&heard, &script, &lines, l));
+        }
+    }
     let look = dir.join("look.jpg");
     if spec.kind == Kind::Video {
         std::fs::remove_file(&look).ok();

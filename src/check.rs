@@ -43,8 +43,7 @@ pub fn sheet(file: &Path, moments: &[f64], to: &str, apps: &[&str]) -> Res<()> {
         format!(",drawbox=0:0:iw:ih*{t:.4}:{c},drawbox=0:ih*{b:.4}:iw:ih:{c},drawbox=0:ih*{t:.4}:iw*{l:.4}:ih*{:.4}:{c},drawbox=iw*{r:.4}:ih*{t:.4}:iw:ih*{:.4}:{c}", b - t, b - t)
     });
     // One picture at a time, from the moment itself: quick for long films too.
-    let one = std::env::temp_dir().join(format!("framotion-moments-{}-{}", std::process::id(), crate::store::now()));
-    std::fs::create_dir_all(&one).map_err(|e| e.to_string())?;
+    let one = crate::store::own_folder("moments")?;
     let done = (|| {
         for (i, at) in moments.iter().enumerate() {
             let png = one.join(format!("{i:02}.png"));

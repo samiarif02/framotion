@@ -19,6 +19,9 @@ pub struct Pack {
     pub remotion_entry: String,
     #[serde(default = "remotion_public_dir")]
     pub remotion_public_dir: String,
+    /// A whisper.cpp model. When it is there, qc also listens to the voice.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub whisper_model: Option<PathBuf>,
     /// Only these people can approve.
     pub approvers: Vec<String>,
     pub limits: Limits,
@@ -49,6 +52,11 @@ pub struct Limits {
     /// Share of pixels (0-1) that must stand out from the slide's main colour.
     #[serde(default = "min_slide_ink")]
     pub min_slide_ink: f64,
+    /// Share of words (0-1) that may differ between the voice and what is written.
+    #[serde(default = "max_wrong_words")]
+    pub max_wrong_words: f64,
+    #[serde(default = "max_caption_offset_s")]
+    pub max_caption_offset_s: f64,
     /// Refuse a post whose link has no utm_source and utm_campaign.
     #[serde(default = "yes")]
     pub require_tracking_link: bool,
@@ -60,7 +68,8 @@ impl Default for Limits {
         Limits { max_hook_words: 8, max_caption_words: 6, lufs_min: -16.0, lufs_max: -12.0, true_peak_max: -1.0,
             max_silence_s: 0.6, max_freeze_s: 1.5, min_opening_motion: 5.0, duration_tolerance_s: 0.1,
             max_black_s: max_black_s(), max_blank_s: max_black_s(), max_flashes_per_s: max_flashes_per_s(),
-            max_slide_bytes: max_slide_bytes(), min_slide_ink: min_slide_ink(), require_tracking_link: false }
+            max_slide_bytes: max_slide_bytes(), min_slide_ink: min_slide_ink(), max_wrong_words: max_wrong_words(),
+            max_caption_offset_s: max_caption_offset_s(), require_tracking_link: false }
     }
 }
 
@@ -82,6 +91,12 @@ fn max_flashes_per_s() -> f64 {
 }
 fn max_slide_bytes() -> u64 {
     8_000_000
+}
+fn max_wrong_words() -> f64 {
+    0.08
+}
+fn max_caption_offset_s() -> f64 {
+    0.4
 }
 fn min_slide_ink() -> f64 {
     0.005

@@ -9,4 +9,5 @@ pub mod render;
 pub mod setup;
 pub mod spec;
 pub mod store;
+pub mod words;
 pub type Res<T> = Result<T, String>;

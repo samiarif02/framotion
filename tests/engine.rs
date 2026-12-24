@@ -6,11 +6,11 @@ use std::process::Command;
 fn limits() -> Limits {
     Limits { max_hook_words: 8, max_caption_words: 4, lufs_min: -16.0, lufs_max: -12.0, true_peak_max: -1.0,
         max_silence_s: 0.6, max_freeze_s: 1.4, min_opening_motion: 5.0, duration_tolerance_s: 0.1, max_black_s: 0.5, max_blank_s: 0.5, max_flashes_per_s: 3.0,
-        max_slide_bytes: 400_000, min_slide_ink: 0.005, require_tracking_link: true }
+        max_slide_bytes: 400_000, min_slide_ink: 0.005, max_wrong_words: 0.08, max_caption_offset_s: 0.4, require_tracking_link: true }
 }
 fn pack() -> Pack {
     Pack { name: "t".into(), postyframes_bin: None, postyframes_sha256: None, remotion_dir: None,
-        remotion_entry: "".into(), remotion_public_dir: "".into(), approvers: vec!["ada".into()], limits: limits() }
+        remotion_entry: "".into(), remotion_public_dir: "".into(), whisper_model: None, approvers: vec!["ada".into()], limits: limits() }
 }
 fn spec() -> Spec {
     serde_json::from_value(serde_json::json!({
@@ -45,7 +45,7 @@ fn project(name: &str, video: &str, audio: Option<&str>) -> PathBuf {
     d
 }
 fn failed(d: &Path) -> Vec<String> {
-    qc::qc(d, &limits()).unwrap().checks.into_iter().filter(|c| !c.pass).map(|c| c.name).collect()
+    qc::qc(d, &limits(), None).unwrap().checks.into_iter().filter(|c| !c.pass).map(|c| c.name).collect()
 }
 fn approved(name: &str) -> PathBuf {
     let d = project(name, MOVING, Some(GOOD_AUDIO));
@@ -76,7 +76,7 @@ fn no_approval_without_checks_or_the_right_person_and_code() {
     let d = project("noqc", MOVING, Some(GOOD_AUDIO));
     let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
     assert!(gate::approve(&d, &pack(), "ada", &code, "m").unwrap_err().contains("checks have not run"));
-    qc::qc(&d, &limits()).unwrap();
+    qc::qc(&d, &limits(), None).unwrap();
     assert!(gate::authorize(&d, &pack()).unwrap_err().contains("not approved"));
     assert!(gate::approve(&d, &pack(), "agent", &code, "m").is_err());
     assert!(gate::approve(&d, &pack(), "ada", "00000000", "m").is_err());
@@ -87,7 +87,7 @@ fn no_approval_without_checks_or_the_right_person_and_code() {
 #[test]
 fn failed_checks_cannot_be_approved() {
     let d = project("bad", MOVING, None);
-    qc::qc(&d, &limits()).unwrap();
+    qc::qc(&d, &limits(), None).unwrap();
     let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
     assert!(gate::approve(&d, &pack(), "ada", &code, "m").unwrap_err().contains("checks failed"));
 }
@@ -119,7 +119,7 @@ fn changed_post_text_or_report_blocks_publishing() {
 #[test]
 fn rerunning_checks_clears_the_approval() {
     let d = approved("rerun");
-    qc::qc(&d, &limits()).unwrap();
+    qc::qc(&d, &limits(), None).unwrap();
     assert!(gate::authorize(&d, &pack()).unwrap_err().contains("not approved"));
 }
 
@@ -237,7 +237,7 @@ fn one_approval_covers_every_slide_and_the_order() {
         assert_eq!(gate::authorize(&d, &pack()).unwrap(), ["01.png", "02.png", "03.png"].map(|f| s.join(f)));
         edit(&s);
         assert!(gate::authorize(&d, &pack()).unwrap_err().contains("BLOCKED: the slides changed"), "{name}");
-        assert!(qc::qc(&d, &limits()).is_err(), "{name}");
+        assert!(qc::qc(&d, &limits(), None).is_err(), "{name}");
         // Pointing the manifest at the changed slides doesn't carry the approval over.
         if let Ok((new, _)) = sha_slides(&s) {
             std::fs::rename(&s, slides_dir(&d, &new)).unwrap();

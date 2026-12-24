@@ -24,13 +24,13 @@ fn on_path(name: &str) -> Option<PathBuf> {
 
 /// Creates the pack, or changes only what is given in an existing one. PostyFrames is pinned again each time.
 pub fn setup(args: &[&str]) -> Res<String> {
-    let f = flags(args, &["--pack", "--name", "--approver", "--postyframes", "--remotion"])?;
+    let f = flags(args, &["--pack", "--name", "--approver", "--postyframes", "--remotion", "--whisper"])?;
     let get = |k: &str| f.iter().rev().find(|x| x.0 == k).map(|x| x.1);
     let dir = get("--pack").map(PathBuf::from).or_else(|| std::env::var_os("FRAMOTION_PACK").map(PathBuf::from)).unwrap_or("pack".into());
     let old = dir.join("pack.json").is_file();
     let mut p = if old { Pack::load(&dir)? } else {
         Pack { name: "my-brand".into(), postyframes_bin: on_path("postyframes"), postyframes_sha256: None, remotion_dir: None,
-            remotion_entry: "src/index.ts".into(), remotion_public_dir: "public".into(), approvers: vec![], limits: Limits::default() }
+            remotion_entry: "src/index.ts".into(), remotion_public_dir: "public".into(), whisper_model: None, approvers: vec![], limits: Limits::default() }
     };
     if let Some(n) = get("--name") {
         p.name = n.into();
@@ -56,6 +56,9 @@ pub fn setup(args: &[&str]) -> Res<String> {
             return Err(format!("{} is not a Remotion project: it has no package.json", r.display()));
         }
         p.remotion_dir = Some(r);
+    }
+    if let Some(m) = get("--whisper") {
+        p.whisper_model = Some(crate::words::tools(Some(&full(m)?))?);
     }
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     write_json(&dir.join("pack.json"), &p)?;
@@ -122,6 +125,11 @@ pub fn doctor(pack: Res<PathBuf>) -> (String, bool) {
             None => say(false, "remotion", "install Node.js".into()),
         },
     };
+    let mut say = |ok: bool, text: String| out.push(format!("{:8} {:12} {text}", if ok { "ok" } else { "-" }, "words"));
+    match crate::words::tools(p.whisper_model.as_ref()) {
+        Ok(m) => say(true, format!("listens with {}", m.display())),
+        Err(_) => say(false, "optional: compares the voice with the text and the captions. `framotion words` says how to get it".into()),
+    }
     out.push(match (tools, pf || rem) {
         (false, _) => "not ready: ffmpeg is needed",
         (true, true) => "ready: `framotion new my-video` starts a project",
