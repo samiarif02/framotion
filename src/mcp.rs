@@ -10,7 +10,7 @@ const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 type Tool = (&'static str, &'static str, &'static [(&'static str, &'static str)], usize, bool);
 
 const DIR: (&str, &str) = ("dir", "The project folder that holds spec.json");
-const TOOLS: [Tool; 12] = [
+const TOOLS: [Tool; 13] = [
     ("check", "Check any finished video or picture file, whoever made it: frozen, black or empty picture, flashing, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure, and returns one picture with 12 moments of the film for you to look at. Needs only ffmpeg.", &[("file", "The full path of the video or picture"),
         ("silent", "yes if the film has no sound on purpose"), ("size", "The size it should have, like 1080x1920"), ("fps", "The pictures per second it should have, like 30"),
         ("seconds", "The length it should have"), ("for", "Where it goes: tiktok, reels, shorts, stories or youtube, with commas between them. Checks the shape and darkens what the buttons of the app cover"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
@@ -23,6 +23,7 @@ const TOOLS: [Tool; 12] = [
     ("validate", "Check spec.json and list every problem at once.", &[DIR], 1, true),
     ("render", "Make the video or the slides. Clears an earlier approval. Can take minutes.", &[DIR], 1, false),
     ("qc", "Run the automatic checks on the finished files. Returns each check and, if all pass, the approval code to show the person.", &[DIR], 1, false),
+    ("ask", "Opens a page for the person who decides and returns its link. Send them the link: they watch the finished film on their phone and say yes, or what to change. Then call gate: it tells you their answer. Never open the link yourself.", &[DIR], 1, false),
     ("gate", "The files that may be published, in order, or the reason why nothing may go out. Publish only what this returns.", &[DIR], 1, true),
     ("status", "The manifest: hashes, renderer, checks, approval, tokens used.", &[DIR], 1, true),
     ("lessons", "The brand's approved lessons that apply.", &[("scope", "A content type or template name")], 0, true),
@@ -52,6 +53,14 @@ fn call(params: &Value) -> Result<Value, (i64, String)> {
             }
         }
         let (text, bad) = commands::run(&words.iter().map(String::as_str).collect::<Vec<_>>()).map_or_else(|e| (e, true), |t| (t, false));
+        return Ok(json!({"content": [{"type": "text", "text": text}], "isError": bad}));
+    }
+    if name == "ask" {
+        let dir = params["arguments"]["dir"].as_str().ok_or((-32602, "ask needs dir".to_string()))?;
+        let (text, bad) = match crate::pack::dir().and_then(|p| crate::pack::Pack::load(&p)).and_then(|p| crate::ask::open(std::path::Path::new(dir), p, None, 0, 240)) {
+            Ok(a) => (format!("Send this link to the person who decides. It works in the same Wi-Fi, for 4 hours or until they answer:\n{}\nThen call gate for the answer", a.link), false),
+            Err(e) => (e, true),
+        };
         return Ok(json!({"content": [{"type": "text", "text": text}], "isError": bad}));
     }
     let mut words = vec![name];

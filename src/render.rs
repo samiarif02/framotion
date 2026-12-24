@@ -109,6 +109,8 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
         render_ms, rendered_at: now(), qc_sha256: None, approval: None, model_usage,
     };
     m.save(dir)?;
+    // What was asked for belongs to the version before.
+    std::fs::remove_file(dir.join("change.txt")).ok();
     Ok(m)
 }
 

@@ -116,7 +116,7 @@ Agents that speak MCP run `framotion mcp`. The same engine is offered as tools: 
 
 - **Any model.** Plain commands, plain text, exit codes. Nothing is tied to one AI company.
 - **Any video tool.** Bring a finished file from anywhere, or let Framotion start PostyFrames (one HTML file) or Remotion (React). The checks and the gate stay the same.
-- **Checks on the finished file**, not on what the renderer says: size, speed, length, frozen or black picture, dangerous flashing, a format phones can't play, weak opening, loudness, peaks, gaps in the sound. For slides: damage, colours, see-through or empty pictures.
+- **Checks on the finished file**, not on what the renderer says: size, speed, length, frozen, black or empty picture, dangerous flashing, a format phones can't play, weak opening, loudness, peaks, gaps in the sound. For slides: damage, colours, see-through or empty pictures.
 - **A yes that sticks to one version.** The approval holds the SHA-256 of the file, the report and the post text.
 - **A pack for each brand:** who may approve, the limits, the lessons learned. It stays outside this repo.
 
@@ -130,13 +130,44 @@ FAIL opening-motion  4.9 in first 1.6s (min 5.0)
 
 The ball was too small to notice. It is larger now, and the film passes with 9.2.
 
+## Say yes on your phone
+
+```
+framotion ask my-video
+```
+
+It prints a link. Open it on your phone in the same Wi-Fi: you see the finished film and the post, and tap *Yes* or *Ask for a change*. Your note goes back to the agent. The page runs on your computer, has a link nobody can guess and closes after the answer.
+
+## Does the voice say what is written?
+
+```
+framotion words film.mp4 --script script.txt --captions film.srt
+FAIL captions        12 of 12 written words heard; heard but not written: "whos" at 2.3s, "sending" at 2.6s
+FAIL caption-sync    furthest: "After the call" at 12.6s comes 1.46s too late (max 0.4)
+```
+
+It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Alone, it prints every word and its second. Set the model once with `framotion setup --whisper ggml-small.bin`, and `qc` compares the captions too.
+
+## Before you post it to Reels, TikTok or Shorts
+
+`framotion check film.mp4 --for reels,tiktok --sheet look.png` checks the shape and darkens the parts that the buttons of these apps cover, so you or your agent see at once what will be hidden. The numbers are the apps' own for ads.
+
+## In GitHub Actions
+
+```yaml
+- uses: samiarif02/framotion@v0.6.0
+  with:
+    files: out/*.mp4
+    options: --for reels
+```
+
 ## What it does not do
 
 - It does not judge taste, and it can't tell whether a claim is true.
 - It does not compare the words in the picture with the spec.
 - It does not publish. Put your publishing keys behind `framotion gate`. An agent with full access to a computer can fake an approval there, so keep the keys somewhere else.
-- Remotion makes videos only here, no images or carousels.
-- On Windows the tests, the installer and two templates run for every change, on GitHub's machines. Remotion there is untested.
+- Remotion makes videos only here. Pictures and carousels come from PostyFrames or from any other tool: `framotion new my-post 1.png 2.png`.
+- On Windows the tests, the installer, two PostyFrames templates and the three Remotion films run for every change, on GitHub's machines. Nobody has told us yet how it goes on their own.
 
 ## Read more
 

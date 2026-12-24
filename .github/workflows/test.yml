@@ -71,6 +71,19 @@ jobs:
           $fm new films remotion-project && (cd films && npm ci --no-audit --no-fund && npx remotion browser ensure >/dev/null)
           $fm setup --remotion films
           for n in reel launch keyboard; do $fm new "my-$n" "remotion-$n" && $fm render "my-$n" && $fm qc "my-$n"; done
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked
+      - uses: ./
+        with: { files: "site/launch.mp4\nsite/show*.mp4", program: target/release/framotion }
+      - id: bad
+        continue-on-error: true
+        uses: ./
+        with: { files: site/launch.mp4, options: --for reels --seconds 99, program: target/release/framotion }
+      - if: steps.bad.outcome != 'failure'
+        run: echo "a bad film has to stop the job" && exit 1
   container:
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ready to go out?</title>
+<style>
+:root { --ink: #0c0c0c; --green: #1fce7a; --red: #ff4d2e }
+* { box-sizing: border-box; margin: 0 }
+body { background: var(--ink); color: #fff; font: 500 17px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; padding: 20px 20px 48px; max-width: 1180px; margin: 0 auto; -webkit-text-size-adjust: 100% }
+h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1; letter-spacing: -.045em; font-weight: 800; margin: 12px 0 24px; text-wrap: balance }
+h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px }
+main { display: grid; gap: 28px }
+video, .slides img { display: block; width: auto; max-width: 100%; max-height: 78vh; margin: 0 auto; background: #242424 }
+.slides { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory }
+.slides img { max-width: 86%; flex: none; scroll-snap-align: center; margin: 0 }
+.post { background: #fff; color: var(--ink); border-radius: 14px; padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 18px }
+.where { color: #bdbdbd; margin-top: 8px; overflow-wrap: anywhere }
+details { border-top: 2px solid #333; padding-top: 14px }
+summary { cursor: pointer; font-weight: 700; min-height: 32px }
+pre { font: 13px/1.7 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: #cfcfcf; margin-top: 10px }
+button { font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1.2; width: 100%; border: 0; border-radius: 99px; padding: 20px; cursor: pointer; min-height: 62px }
+#yes { background: var(--green); color: var(--ink) }
+.no { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff }
+form { display: grid; gap: 12px }
+textarea { width: 100%; min-height: 120px; border: 0; border-radius: 14px; padding: 16px; font-family: inherit; font-size: 17px; line-height: 1.45; color: var(--ink) }
+label { font-weight: 700 }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px }
+[hidden] { display: none !important }
+.code { color: #bdbdbd; font-size: 15px }
+body.done { background: var(--green); color: var(--ink) }
+body.back { background: var(--red); color: var(--ink) }
+@media (min-width: 860px) { main { grid-template-columns: 1.25fr 1fr; gap: 44px; align-items: start } }
+</style>
+</head>
+<body>
+<h1 id="head" aria-live="polite">Ready to go out?</h1>
+<main id="main">
+  <div>{{film}}</div>
+  <div style="display:grid;gap:26px">
+    <div><h2>The post</h2><div class="post">{{caption}}</div><p class="where">{{where}}</p></div>
+    <div style="display:grid;gap:12px">
+      <button id="yes">Yes, this version can go out</button>
+      <button class="no" id="open" aria-expanded="false">Ask for a change</button>
+      <form id="change" hidden>
+        <label for="note">What should be different?</label>
+        <textarea id="note" required maxlength="4000" placeholder="At 0:07 the price is hard to read"></textarea>
+        <button>Send it back</button>
+      </form>
+      <p class="code" id="says" role="status">Your yes counts for exactly this file and this text ({{code}}). {{who}}</p>
+    </div>
+    <details><summary>{{passed}}</summary><pre>{{checks}}</pre></details>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function send(kind, note) {
+  for (const b of document.querySelectorAll("button")) b.disabled = true;
+  try {
+    const r = await fetch("answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, code: "{{code}}", note }) });
+    const text = await r.text();
+    if (!r.ok) throw new Error(text);
+    document.body.className = kind === "yes" ? "done" : "back";
+    $("head").textContent = kind === "yes" ? "Thank you. It can go out." : "Sent back. You get a new version.";
+    $("main").hidden = true;
+  } catch (e) {
+    $("says").textContent = "That did not work: " + (e.message === "Failed to fetch" || e.message === "Load failed" ? "the page is closed already. Ask for a new link." : e.message);
+    for (const b of document.querySelectorAll("button")) b.disabled = false;
+  }
+}
+$("yes").onclick = () => send("yes", "");
+$("open").onclick = () => { const f = $("change"); f.hidden = !f.hidden; $("open").setAttribute("aria-expanded", String(!f.hidden)); if (!f.hidden) $("note").focus(); };
+$("change").onsubmit = e => { e.preventDefault(); if ($("note").value.trim()) send("change", $("note").value.trim()); };
+</script>
+</body>
+</html>

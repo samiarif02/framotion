@@ -1,0 +1,52 @@
+name: Framotion video check
+description: Checks finished videos and pictures. Frozen, black or empty picture, flashing, weak opening, loudness, silence, size, shape for an app.
+author: samiarif02
+branding: { icon: film, color: green }
+inputs:
+  files:
+    description: Which files, one pattern on each line, like out/*.mp4
+    required: true
+  options:
+    description: "More options for `framotion check`, like --for reels --fps 30"
+    default: ""
+  version:
+    description: "A release, like v0.6.0. Without it: the latest"
+    default: ""
+  program:
+    description: A framotion program that is already there. Then nothing is downloaded
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env: { FRAMOTION_VERSION: "${{ inputs.version }}", PROGRAM: "${{ inputs.program }}" }
+      run: |
+        if ! command -v ffmpeg >/dev/null; then
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -yq ffmpeg ;;
+            macOS) brew install ffmpeg ;;
+            Windows) choco install ffmpeg -y --no-progress ;;
+          esac
+        fi
+        if [ -z "$PROGRAM" ]; then
+          if [ "$RUNNER_OS" = Windows ]; then powershell -NoProfile -Command "Get-Content -Raw '$(cygpath -w "$GITHUB_ACTION_PATH/install.ps1")' | Invoke-Expression"; else sh "$GITHUB_ACTION_PATH/install.sh"; fi
+        fi
+    - shell: bash
+      env: { FILES: "${{ inputs.files }}", OPTIONS: "${{ inputs.options }}", PROGRAM: "${{ inputs.program }}" }
+      run: |
+        shopt -s nullglob globstar
+        fm=${PROGRAM:-$HOME/.framotion/bin/framotion}
+        read -ra options <<< "$OPTIONS"
+        bad=0 seen=0
+        while IFS= read -r pattern; do
+          [ -n "$pattern" ] || continue
+          IFS= ; found=($pattern) ; unset IFS
+          for f in "${found[@]}"; do
+            seen=$((seen + 1))
+            if text=$("$fm" check "$f" "${options[@]}" 2>&1); then word=passed; else word=failed bad=$((bad + 1)); fi
+            printf '%s: %s\n%s\n\n' "$f" "$word" "$text"
+            { printf '### %s %s\n\n```\n' "$f" "$word"; printf '%s\n' "$text"; printf '```\n\n'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+        done <<< "$FILES"
+        if [ "$seen" = 0 ]; then echo "::error::no file fits these patterns"; exit 1; fi
+        if [ "$bad" != 0 ]; then echo "::error::$bad of $seen files failed the video check"; exit 1; fi

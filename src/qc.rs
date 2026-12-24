@@ -352,7 +352,7 @@ pub fn qc(dir: &Path, l: &Limits, whisper: Option<&PathBuf>) -> Res<Report> {
         // Captions that only show words nobody says are fine, so without a script silence is no mistake.
         let heard = crate::words::listen(&files[0], &crate::words::tools(Some(m))?, "auto")?;
         if !(heard.is_empty() && script.is_empty()) {
-            checks.extend(crate::words::compare(&heard, &script, &lines, l));
+            checks.extend(crate::words::compare(&heard, &script, &lines, false, l));
         }
     }
     let look = dir.join("look.jpg");

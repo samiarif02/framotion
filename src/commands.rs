@@ -1,5 +1,5 @@
 //! Every command as words in, text out. The terminal and the MCP server both use this.
-use crate::{check, connect, gate, mcp, pack, qc, render, setup, spec::{Renderer, Spec}, store::*, words, Res};
+use crate::{ask, check, connect, gate, mcp, pack, qc, render, setup, spec::{Renderer, Spec}, store::*, words, Res};
 use std::path::PathBuf;
 
 pub const GUIDE: &str = include_str!("../GUIDE.md");
@@ -31,6 +31,8 @@ Make
   qc       <dir>                            run the automatic checks on the finished files
 
 Release
+  ask      <dir> [--who ada] [--minutes 60] [--port 8080]
+                                            a page for the person who decides: they watch it on their phone and say yes, or what to change
   approve  <dir> <who> <code> <reference>   record a person's yes for this exact version
   gate     <dir>                            print the files that may be published, in order, or why not
 
@@ -105,6 +107,7 @@ pub fn run(a: &[&str]) -> Res<String> {
                 Err(format!("{lines}\nchecks failed"))
             }
         }
+        ["ask", d, rest @ ..] => ask::ask(d, rest, pk()?),
         ["approve", d, who, code, reference] => {
             gate::approve(&PathBuf::from(d), &pk()?, who, code, reference)?;
             Ok(format!("approved by {who}"))

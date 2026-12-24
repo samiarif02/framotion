@@ -145,7 +145,8 @@ pub fn of_spec(s: &Spec) -> (String, Vec<Line>) {
 }
 
 /// `script` is what should be said, `lines` what is shown and when. Either may be empty.
-pub fn compare(heard: &[Heard], script: &str, lines: &[Line], l: &Limits) -> Vec<Check> {
+/// `whole`: the captions have to hold every word that is said, not only chosen ones.
+pub fn compare(heard: &[Heard], script: &str, lines: &[Line], whole: bool, l: &Limits) -> Vec<Check> {
     let ears: Vec<String> = heard.iter().map(|h| h.word.clone()).collect();
     let mut out = vec![];
     let mut say = |name: &str, pass: bool, detail: String| out.push(Check { name: name.into(), pass, detail });
@@ -170,7 +171,8 @@ pub fn compare(heard: &[Heard], script: &str, lines: &[Line], l: &Limits) -> Vec
                 }
             }
         }
-        let extra: Vec<&Heard> = heard.iter().enumerate().filter(|(j, _)| !met.contains(j)).map(|x| x.1).collect();
+        let all = *name == "voice" || whole;
+        let extra: Vec<&Heard> = heard.iter().enumerate().filter(|(j, _)| all && !met.contains(j)).map(|x| x.1).collect();
         let missing = pairs.iter().filter(|p| p.is_none()).count();
         // A short film should not fail because one word was heard wrong, so numbers and joined words get a little room.
         let share = missing.max(extra.len()) as f64 / want.len() as f64;
@@ -234,7 +236,7 @@ pub fn words(film: &str, args: &[&str], model: Option<&PathBuf>, l: &Limits) -> 
     if heard.is_empty() {
         return Err("nobody speaks in this film, or it can't be understood".into());
     }
-    let checks = compare(&heard, &script, &lines, l);
+    let checks = compare(&heard, &script, &lines, true, l);
     if checks.is_empty() {
         return Ok(format!("{}\n\nTo compare it: --script text.txt for what should be said, --captions film.srt for what is shown", text.join("\n")));
     }
@@ -256,8 +258,8 @@ mod tests {
     #[test]
     fn a_changed_or_missing_word_is_named_with_its_time() {
         let (l, h) = (Limits::default(), heard("your notes missed the best part of this meeting again"));
-        assert_eq!(names(&compare(&h, "Your notes missed the best part of this meeting, again.", &[], &l), true), ["voice"]);
-        let c = compare(&h, "Your notes missed the worst idea of this meeting, again.", &[], &l);
+        assert_eq!(names(&compare(&h, "Your notes missed the best part of this meeting, again.", &[], true, &l), true), ["voice"]);
+        let c = compare(&h, "Your notes missed the worst idea of this meeting, again.", &[], true, &l);
         assert!(!c[0].pass && c[0].detail.contains("not heard near 1.6s: \"worst idea\"") && c[0].detail.contains("\"best\" at 1.6s"), "{}", c[0].detail);
     }
 
@@ -265,10 +267,10 @@ mod tests {
     fn a_caption_has_to_stand_there_when_it_is_said() {
         let (l, h) = (Limits::default(), heard("your notes missed the best part"));
         let line = |text: &str, from: f64| Line { text: text.into(), from, to: from + 1.0 };
-        assert_eq!(names(&compare(&h, "", &[line("Your notes", 0.1), line("missed the best part", 0.7)], &l), false), Vec::<&str>::new());
-        let c = compare(&h, "", &[line("Your notes", 0.0), line("missed the best part", 2.0)], &l);
+        assert_eq!(names(&compare(&h, "", &[line("Your notes", 0.1), line("missed the best part", 0.7)], true, &l), false), Vec::<&str>::new());
+        let c = compare(&h, "", &[line("Your notes", 0.0), line("missed the best part", 2.0)], true, &l);
         assert!(names(&c, false) == ["caption-sync"] && c[1].detail.contains("1.20s too late"), "{:?}", c);
-        assert_eq!(names(&compare(&h, "", &[line("Something else entirely", 0.0)], &l), false), ["captions", "caption-sync"]);
+        assert_eq!(names(&compare(&h, "", &[line("Something else entirely", 0.0)], true, &l), false), ["captions", "caption-sync"]);
     }
 
     #[test]

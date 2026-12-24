@@ -322,3 +322,69 @@ fn a_pack_decides_if_links_need_tracking() {
     s.post.link = "http://example.com".into();
     assert_eq!(s.problems(&d, &l), ["post.link must start with https://"]);
 }
+
+mod page {
+    use super::*;
+    use framotion::ask;
+    use std::io::{Read, Write};
+
+    fn send(link: &str, method: &str, path: &str, more: &str, body: &str) -> (String, Vec<u8>) {
+        let rest = link.strip_prefix("http://").unwrap();
+        let (host, key) = rest.split_once('/').unwrap();
+        let port = host.rsplit(':').next().unwrap();
+        let mut s = std::net::TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
+        write!(s, "{method} /{key}{path} HTTP/1.1\r\nHost: x\r\n{more}Content-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+        let mut all = vec![];
+        s.read_to_end(&mut all).unwrap();
+        let cut = all.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+        (String::from_utf8_lossy(&all[..cut]).to_string(), all[cut + 4..].to_vec())
+    }
+
+    #[test]
+    fn a_person_says_yes_or_sends_it_back_on_a_page() {
+        let d = project("page", MOVING, Some(GOOD_AUDIO));
+        assert!(ask::open(&d, pack(), None, 0, 1).is_err(), "nothing unchecked is shown");
+        assert_eq!(failed(&d), Vec::<String>::new());
+        assert!(ask::open(&d, pack(), Some("mallory"), 0, 1).is_err());
+        let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
+        let a = ask::open(&d, pack(), None, 0, 1).unwrap();
+        let film = std::fs::read(&artifact(&d, &Manifest::load(&d).unwrap().artifact_sha256)).unwrap();
+
+        let page = String::from_utf8(send(&a.link, "GET", "", "", "").1).unwrap();
+        assert!(page.contains(&code) && page.contains("All 1") && !page.contains("{{"), "{page}");
+        let (head, part) = send(&a.link, "GET", "file/0", "Range: bytes=10-19\r\n", "");
+        assert!(head.starts_with("HTTP/1.1 206") && head.contains(&format!("bytes 10-19/{}", film.len())) && part == film[10..20]);
+        assert!(send(&a.link, "GET", "file/0", "", "").1 == film);
+        assert!(send(&a.link, "GET", "file/0", "Range: bytes=99999999-\r\n", "").0.contains("416"));
+        // Another key, another path or an older version gets nothing.
+        let wrong = format!("{}0/", a.link.trim_end_matches('/').rsplit_once('/').unwrap().0.to_string() + "/");
+        assert!(send(&wrong, "GET", "", "", "").0.contains("404"));
+        assert!(send(&a.link, "GET", "file/../spec.json", "", "").0.contains("404"));
+        assert!(send(&a.link, "POST", "answer", "", r#"{"kind":"yes","code":"00000000"}"#).0.contains("409"));
+        assert!(gate::authorize(&d, &pack()).unwrap_err().contains("not approved"));
+
+        assert!(send(&a.link, "POST", "answer", "", &format!(r#"{{"kind":"change","code":"{code}","note":"Louder at 0:02"}}"#)).0.contains("200"));
+        assert!(matches!(a.answers.recv().unwrap(), ask::Answer::Change(n) if n == "Louder at 0:02"));
+        assert!(gate::authorize(&d, &pack()).unwrap_err().contains("Louder at 0:02"));
+
+        let b = ask::open(&d, pack(), None, 0, 1).unwrap();
+        assert_ne!(a.link, b.link);
+        assert!(send(&b.link, "POST", "answer", "", &format!(r#"{{"kind":"yes","code":"{code}"}}"#)).0.contains("200"));
+        assert!(matches!(b.answers.recv().unwrap(), ask::Answer::Yes) && gate::authorize(&d, &pack()).is_ok());
+        assert!(Manifest::load(&d).unwrap().approval.unwrap().reference.contains("approval page"));
+    }
+
+    #[test]
+    fn a_page_can_not_approve_what_changed_after_it_was_opened() {
+        let d = project("page-late", MOVING, Some(GOOD_AUDIO));
+        assert_eq!(failed(&d), Vec::<String>::new());
+        let code = Manifest::load(&d).unwrap().artifact_sha256[..8].to_string();
+        let a = ask::open(&d, pack(), None, 0, 1).unwrap();
+        let mut s = spec();
+        s.post.caption = "something else <script>".into();
+        write_json(&d.join("spec.json"), &s).unwrap();
+        let (head, says) = send(&a.link, "POST", "answer", "", &format!(r#"{{"kind":"yes","code":"{code}"}}"#));
+        assert!(head.contains("409") && String::from_utf8_lossy(&says).contains("changed after the render"));
+        assert!(gate::authorize(&d, &pack()).is_err());
+    }
+}

@@ -56,6 +56,8 @@ td:first-child { font-weight: 700; width: 42% }
 .no { color: #ff7a61; font-weight: 700 }
 .fail { color: #c22a10; font-weight: 700 }
 
+#ask { background: var(--green) }
+#ask img { width: 100%; height: auto; display: block }
 #templates { background: var(--ink); color: #fff; padding-top: clamp(24px, 3vw, 40px) }
 #templates pre { background: #242424; margin: 32px 0 20px; max-width: 34em }
 .light { background: #fff; color: var(--ink) }
@@ -193,20 +195,34 @@ checks failed</code></pre>
   <table>
     <tr><td>Frozen picture</td><td>Nothing may stand still for more than 1.5 seconds</td></tr>
     <tr><td>Black picture</td><td>Never for more than half a second</td></tr>
+    <tr><td>Empty scene</td><td>No plain colour with nothing in it for more than half a second</td></tr>
     <tr><td>Flashing</td><td>No more than 3 flashes in a second, because faster ones can cause seizures</td></tr>
     <tr><td>Weak opening</td><td>Something has to move in the first 1.6 seconds</td></tr>
     <tr><td>Sound level</td><td>Between −16 and −12 LUFS, with peaks under −1 dBTP</td></tr>
     <tr><td>Dead air</td><td>No gap longer than 0.6 seconds</td></tr>
     <tr><td>Playable</td><td>No video format that stays black on many phones</td></tr>
+    <tr><td>Voice and captions</td><td>The same words, and each caption on time. It listens on your computer</td></tr>
+    <tr><td>Reels, TikTok, Shorts</td><td>The right shape, and a picture of what the buttons of the app will cover</td></tr>
     <tr><td>Size, speed and length</td><td>Exactly what the spec asked for</td></tr>
     <tr><td>Slides</td><td>Not damaged, see-through, blank or in the wrong colours</td></tr>
   </table>
   <p class="lead">It caught us first. The first cut of our first film got <span class="fail">FAIL opening-motion 4.9 (min 5.0)</span>. The ball was too small to notice, so we made it larger. The limits are yours to change.</p>
 </section>
 
+<section id="ask">
+  <div class="two">
+    <div>
+      <h2>Say yes on your&nbsp;phone.</h2>
+      <p class="lead"><code>framotion ask my-video</code> gives your agent a link for you. You watch the finished film, read the post, and tap yes or say what to change. The page runs on your computer, for your own Wi-Fi, and closes after the answer.</p>
+      <p class="lead">Your yes belongs to that exact file and text. Change one letter and the gate shuts again.</p>
+    </div>
+    <img src="ask.jpg" width="1080" height="1170" loading="lazy" alt="The approval page on a phone: a film, the post text, and two buttons, Yes, this version can go out, and Ask for a change">
+  </div>
+</section>
+
 <section id="made">
   <h2>Or bring your own tool.</h2>
-  <p class="lead">Work in React? <code>framotion setup --remotion ./my-project</code> renders your Remotion compositions. Made it with HyperFrames, an editor or an AI model? <code>framotion new my-post film.mp4</code>. The checks and the gate stay the same.</p>
+  <p class="lead">Work in React? <code>framotion setup --remotion ./my-project</code> renders your Remotion compositions. Made it with HyperFrames, an editor or an AI model? <code>framotion new my-post film.mp4</code>, or <code>1.png 2.png</code> for a carousel. The checks and the gate stay the same.</p>
   <div class="strip">
     <img src="knot-01.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: One knot, no app">
     <img src="knot-02.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Loop, over, under">
