@@ -30,7 +30,8 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |
 | `skills/`, `.claude-plugin/` | how agents find and learn `check` |
-| `install.sh`, `.github/workflows/release.yml` | ready programs. A tag makes a draft release; try it before you publish it |
+| `mcpb/`, `server.json`, `.github/workflows/registry.yml` | the MCP bundle. Publishing a release also lists it in the MCP registry |
+| `install.sh`, `.github/workflows/release.yml` | ready programs. The version stands in `Cargo.toml`, `plugin.json`, `manifest.json` and `server.json`. A tag makes a draft release; try it before you publish it |
 
 ## Rules
 

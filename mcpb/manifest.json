@@ -1,0 +1,24 @@
+{
+  "manifest_version": "0.3",
+  "name": "framotion",
+  "display_name": "Framotion",
+  "version": "0.3.1",
+  "description": "Check any finished video before it goes out: frozen picture, weak opening, loudness, silence, size.",
+  "long_description": "Works on any video file, whichever tool made it. Says what fails, at which second and the usual cure. Can also render from a spec with PostyFrames or Remotion and hold the file until a person approves it. Runs on your computer and needs ffmpeg.",
+  "author": { "name": "samiarif02", "url": "https://github.com/samiarif02" },
+  "repository": { "type": "git", "url": "https://github.com/samiarif02/framotion" },
+  "homepage": "https://framotion.vercel.app",
+  "documentation": "https://framotion.vercel.app/guide.md",
+  "support": "https://github.com/samiarif02/framotion/issues",
+  "icon": "icon.png",
+  "license": "Apache-2.0",
+  "keywords": ["video", "video-qa", "quality-check", "ffmpeg", "remotion"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/start.sh",
+    "mcp_config": { "command": "sh", "args": ["${__dirname}/server/start.sh"] }
+  },
+  "tools_generated": false,
+  "tools": [{ "name": "check", "description": "Check any finished video file" }, { "name": "guide", "description": "How to use Framotion" }, { "name": "doctor", "description": "What is installed and what is missing" }, { "name": "new", "description": "Start a project" }, { "name": "validate", "description": "Check spec.json" }, { "name": "render", "description": "Make the video or slides" }, { "name": "qc", "description": "Check the finished files of a project" }, { "name": "gate", "description": "The files that may be published" }, { "name": "status", "description": "The manifest of a project" }, { "name": "lessons", "description": "The approved lessons of a brand" }],
+  "compatibility": { "platforms": ["darwin", "linux"] }
+}

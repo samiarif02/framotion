@@ -11,7 +11,7 @@ type Tool = (&'static str, &'static str, &'static [(&'static str, &'static str)]
 
 const DIR: (&str, &str) = ("dir", "The project folder that holds spec.json");
 const TOOLS: [Tool; 10] = [
-    ("check", "Check any finished video file, whoever made it: frozen picture, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure. Needs only ffmpeg.", &[("file", "The video file"), ("silent", "yes if the film has no sound on purpose")], 1, true),
+    ("check", "Check any finished video file, whoever made it: frozen picture, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure. Needs only ffmpeg.", &[("file", "The full path of the video file"), ("silent", "yes if the film has no sound on purpose")], 1, true),
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
     ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion. Without it: video")], 1, false),

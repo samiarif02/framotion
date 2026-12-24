@@ -1,0 +1,26 @@
+# When a release is published, tell the official MCP registry about it. GitHub vouches for this repo, so there is no key to keep.
+name: registry
+on:
+  release: { types: [published] }
+permissions: { contents: read, id-token: write }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env: { PUBLISHER: v1.8.42, TAG: "${{ github.event.release.tag_name }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.release.tag_name }}", persist-credentials: false }
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - run: |
+          file=mcp-publisher_linux_amd64.tar.gz
+          url="https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER/$file"
+          curl -fsSLO "$url" && curl -fsSLO "$url.sigstore.json"
+          cosign verify-blob --bundle "$file.sigstore.json" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$PUBLISHER" "$file"
+          tar -xzf "$file" mcp-publisher
+      - run: |
+          gh release download "$TAG" -p framotion.mcpb -R "$GITHUB_REPOSITORY"
+          sha=$(sha256sum framotion.mcpb | cut -d' ' -f1)
+          jq --arg sha "$sha" --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/framotion.mcpb" \
+            '.packages[0].fileSha256 = $sha | .packages[0].identifier = $url' server.json > s && mv s server.json && cat server.json
+          ./mcp-publisher login github-oidc && ./mcp-publisher publish
