@@ -28,6 +28,17 @@ The full way goes further. Change one byte of the video or one word of the post 
 
 Read [GUIDE.md](GUIDE.md), or run `framotion guide`. It is written for you. Want to work on Framotion itself? [AGENTS.md](AGENTS.md).
 
+## How people use it
+
+There is no model inside and no key to connect. Your agent is the model: Claude Code, Codex, Cursor, Gemini or a local one. It makes the video with the tool you like, and calls Framotion to check it.
+
+| You have | Your agent runs |
+|---|---|
+| A finished video from HyperFrames, Remotion, an editor or an AI video model | `framotion check film.mp4` |
+| The same, and you want to approve it before it goes out | `framotion new my-post film.mp4` |
+| A Remotion project | `framotion setup --remotion ./my-project` |
+| Nothing yet | the installer below with `--postyframes`, then `framotion new my-video` |
+
 ## Get it
 
 It needs [ffmpeg](https://ffmpeg.org/download.html). On macOS and Linux this puts one program in `~/.framotion/bin`:
@@ -47,10 +58,11 @@ With Rust: `cargo install --git https://github.com/samiarif02/framotion`.
 
 ## Make a video with it
 
-You also need one renderer: [PostyFrames](https://github.com/xhusnain/postyframes/releases) or a [Remotion](https://www.remotion.dev) project.
+For this you also need a renderer: [PostyFrames](https://github.com/xhusnain/postyframes), which the installer can bring along, or a [Remotion](https://www.remotion.dev) project.
 
 ```
-framotion setup --approver ada --postyframes ./postyframes
+curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes
+framotion setup --approver ada
 framotion new my-video
 framotion render my-video
 framotion qc my-video
@@ -62,13 +74,13 @@ framotion qc my-video
 
 [![Framotion MCP server](https://glama.ai/mcp/servers/samiarif02/framotion/badges/score.svg)](https://glama.ai/mcp/servers/samiarif02/framotion)
 
-Agents that speak MCP run `framotion mcp`. The same engine is offered as tools: `check`, `guide`, `doctor`, `new`, `validate`, `render`, `qc`, `gate`, `status` and `lessons`. It works on your own computer and needs no key. You can look through the tools and the quality score on [Glama](https://glama.ai/mcp/servers/samiarif02/framotion).
+Agents that speak MCP run `framotion mcp`. The same engine is offered as tools: `check`, `guide`, `doctor`, `new`, `validate`, `render`, `qc`, `gate`, `status` and `lessons`. It works on your own computer and needs no key. `check` also returns a picture with 12 moments of the film, so an agent without a terminal can look at it. You can look through the tools and the quality score on [Glama](https://glama.ai/mcp/servers/samiarif02/framotion).
 
 ## What it brings
 
 - **Any model.** Plain commands, plain text, exit codes. Nothing is tied to one AI company.
-- **Two renderers, one contract.** PostyFrames for films as one HTML file, Remotion for React projects. The spec stays the same, only `renderer` changes.
-- **Checks on the finished file**, not on what the renderer says: size, speed, length, frozen picture, weak opening, loudness, peaks, gaps in the sound. For slides: damage, colours, see-through or empty pictures.
+- **Any video tool.** Bring a finished file from anywhere, or let Framotion start PostyFrames (one HTML file) or Remotion (React). The checks and the gate stay the same.
+- **Checks on the finished file**, not on what the renderer says: size, speed, length, frozen or black picture, dangerous flashing, a format phones can't play, weak opening, loudness, peaks, gaps in the sound. For slides: damage, colours, see-through or empty pictures.
 - **A yes that sticks to one version.** The approval holds the SHA-256 of the file, the report and the post text.
 - **A pack for each brand:** who may approve, the limits, the lessons learned. It stays outside this repo.
 

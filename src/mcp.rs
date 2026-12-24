@@ -11,10 +11,12 @@ type Tool = (&'static str, &'static str, &'static [(&'static str, &'static str)]
 
 const DIR: (&str, &str) = ("dir", "The project folder that holds spec.json");
 const TOOLS: [Tool; 10] = [
-    ("check", "Check any finished video file, whoever made it: frozen picture, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure. Needs only ffmpeg.", &[("file", "The full path of the video file"), ("silent", "yes if the film has no sound on purpose")], 1, true),
+    ("check", "Check any finished video file, whoever made it: frozen or black picture, flashing, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure, and returns one picture with 12 moments of the film for you to look at. Needs only ffmpeg.", &[("file", "The full path of the video file"),
+        ("silent", "yes if the film has no sound on purpose"), ("size", "The size it should have, like 1080x1920"), ("fps", "The pictures per second it should have, like 30"),
+        ("seconds", "The length it should have"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
-    ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion. Without it: video")], 1, false),
+    ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion, or the path of a finished .mp4 made with any other tool. Without it: video")], 1, false),
     ("validate", "Check spec.json and list every problem at once.", &[DIR], 1, true),
     ("render", "Make the video or the slides. Clears an earlier approval. Can take minutes.", &[DIR], 1, false),
     ("qc", "Run the automatic checks on the finished files. Returns each check and, if all pass, the approval code to show the person.", &[DIR], 1, false),
@@ -35,10 +37,12 @@ fn tools() -> Value {
 fn call(params: &Value) -> Result<Value, (i64, String)> {
     let name = params["name"].as_str().unwrap_or("");
     let tool = TOOLS.iter().find(|t| t.0 == name).ok_or((-32602, format!("there is no tool '{name}'")))?;
+    if name == "check" {
+        return check(&params["arguments"]);
+    }
     let mut words = vec![name];
     for (i, (arg, _)) in tool.2.iter().enumerate() {
         match params["arguments"][arg].as_str() {
-            Some(v) if *arg == "silent" => if v == "yes" { words.push("--silent") },
             Some(v) => words.push(v),
             None if i < tool.3 => return Err((-32602, format!("{name} needs {arg}"))),
             None => {}
@@ -46,6 +50,47 @@ fn call(params: &Value) -> Result<Value, (i64, String)> {
     }
     let (text, bad) = commands::run(&words).map_or_else(|e| (e, true), |t| (t, false));
     Ok(json!({"content": [{"type": "text", "text": text}], "isError": bad}))
+}
+
+/// The same as in the terminal, and the picture itself: an agent without a shell could not open it.
+fn check(a: &Value) -> Result<Value, (i64, String)> {
+    let get = |k: &str| a[k].as_str().filter(|v| !v.is_empty());
+    let mut words: Vec<String> = vec!["check".into(), get("file").ok_or((-32602, "check needs file".to_string()))?.into()];
+    if get("silent") == Some("yes") {
+        words.push("--silent".into());
+    }
+    for k in ["size", "fps", "seconds"] {
+        if let Some(v) = get(k) {
+            words.extend([format!("--{k}"), v.into()]);
+        }
+    }
+    for l in get("limit").unwrap_or("").split(',').map(str::trim).filter(|l| !l.is_empty()) {
+        words.extend(["--limit".into(), l.into()]);
+    }
+    let to = std::env::temp_dir().join(format!("framotion-look-{}-{}.jpg", std::process::id(), crate::store::now()));
+    let shown = to.display().to_string();
+    if get("picture") != Some("no") {
+        words.extend(["--sheet".into(), shown.clone()]);
+    }
+    let (text, bad) = commands::run(&words.iter().map(String::as_str).collect::<Vec<_>>()).map_or_else(|e| (e, true), |t| (t, false));
+    let mut content = vec![json!({"type": "text", "text": text.replace(&shown, "the picture here")})];
+    if let Ok(b) = std::fs::read(&to) {
+        content.push(json!({"type": "image", "mimeType": "image/jpeg", "data": base64(&b)}));
+        std::fs::remove_file(&to).ok();
+    }
+    Ok(json!({"content": content, "isError": bad}))
+}
+
+fn base64(b: &[u8]) -> String {
+    const SIGNS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(b.len().div_ceil(3) * 4);
+    for c in b.chunks(3) {
+        let n = (c[0] as usize) << 16 | (*c.get(1).unwrap_or(&0) as usize) << 8 | *c.get(2).unwrap_or(&0) as usize;
+        for i in 0..4 {
+            out.push(if i <= c.len() { SIGNS[n >> (18 - 6 * i) & 63] as char } else { '=' });
+        }
+    }
+    out
 }
 
 fn answer(m: &Value) -> Option<Value> {

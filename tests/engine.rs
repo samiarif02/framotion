@@ -5,7 +5,7 @@ use std::process::Command;
 
 fn limits() -> Limits {
     Limits { max_hook_words: 8, max_caption_words: 4, lufs_min: -16.0, lufs_max: -12.0, true_peak_max: -1.0,
-        max_silence_s: 0.6, max_freeze_s: 1.4, min_opening_motion: 5.0, duration_tolerance_s: 0.1,
+        max_silence_s: 0.6, max_freeze_s: 1.4, min_opening_motion: 5.0, duration_tolerance_s: 0.1, max_black_s: 0.5, max_flashes_per_s: 3.0,
         max_slide_bytes: 400_000, min_slide_ink: 0.005, require_tracking_link: true }
 }
 fn pack() -> Pack {

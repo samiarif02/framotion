@@ -4,7 +4,8 @@ fn main() {
         Ok(text) if text.is_empty() => {}
         Ok(text) => println!("{text}"),
         Err(e) => {
-            eprintln!("{e}");
+            // A failed check as JSON is still the answer that was asked for.
+            if e.starts_with('{') { println!("{e}") } else { eprintln!("{e}") }
             std::process::exit(1);
         }
     }

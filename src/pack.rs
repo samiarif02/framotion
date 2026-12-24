@@ -36,6 +36,11 @@ pub struct Limits {
     pub max_freeze_s: f64,
     pub min_opening_motion: f64,
     pub duration_tolerance_s: f64,
+    #[serde(default = "max_black_s")]
+    pub max_black_s: f64,
+    /// Flashes in any one second over a quarter of the picture. More than 3 can harm people with photosensitive epilepsy.
+    #[serde(default = "max_flashes_per_s")]
+    pub max_flashes_per_s: f64,
     #[serde(default = "max_slide_bytes")]
     pub max_slide_bytes: u64,
     /// Share of pixels (0-1) that must stand out from the slide's main colour.
@@ -51,6 +56,7 @@ impl Default for Limits {
     fn default() -> Limits {
         Limits { max_hook_words: 8, max_caption_words: 6, lufs_min: -16.0, lufs_max: -12.0, true_peak_max: -1.0,
             max_silence_s: 0.6, max_freeze_s: 1.5, min_opening_motion: 5.0, duration_tolerance_s: 0.1,
+            max_black_s: max_black_s(), max_flashes_per_s: max_flashes_per_s(),
             max_slide_bytes: max_slide_bytes(), min_slide_ink: min_slide_ink(), require_tracking_link: false }
     }
 }
@@ -65,6 +71,12 @@ fn remotion_public_dir() -> String {
     "public".into()
 }
 
+fn max_black_s() -> f64 {
+    0.5
+}
+fn max_flashes_per_s() -> f64 {
+    3.0
+}
 fn max_slide_bytes() -> u64 {
     8_000_000
 }

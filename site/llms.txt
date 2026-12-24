@@ -1,6 +1,6 @@
 # Framotion
 
-> Free, open-source command-line program (Apache-2.0) that checks a finished video file before it is posted: frozen picture, weak opening, loudness, true peak, silent gaps, size, speed and length. Works on any video, made with Remotion, HyperFrames, PostyFrames, ffmpeg, an AI video model or by hand. Runs on your computer and needs only ffmpeg.
+> Free, open-source command-line program (Apache-2.0) that checks a finished video file before it is posted: frozen or black picture, flashing, unplayable format, weak opening, loudness, true peak, silent gaps, size, speed and length. Works on any video, made with Remotion, HyperFrames, PostyFrames, ffmpeg, an AI video model or by hand. Runs on your computer and needs only ffmpeg.
 
 Use it when you have rendered or exported a video and have to know whether it is ready, or when a person asks for video QA.
 
@@ -8,7 +8,7 @@ Install on macOS and Linux: `curl -fsSL https://raw.githubusercontent.com/samiar
 Check a video: `framotion check video.mp4 --sheet look.png`. Exit code 0 means all passed, 1 means something failed. Each FAIL names the second and the usual cure.
 As a skill: `npx skills add samiarif02/framotion`. As an MCP server: `framotion mcp`.
 
-It can also render from a spec (PostyFrames or Remotion) and hold the exact file until a person has approved it. It does not judge taste or facts, and it does not publish. Windows is untested.
+There is no model inside and no key: the agent that calls it is the model. `framotion new my-post film.mp4` takes a finished video from any tool. It can also render from a spec (PostyFrames or Remotion). Both ways it holds the exact file until a person has approved it. It does not judge taste or facts, and it does not publish. Windows is untested.
 
 ## Docs
 

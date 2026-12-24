@@ -6,14 +6,15 @@ pub const GUIDE: &str = include_str!("../GUIDE.md");
 pub const HELP: &str = "framotion: agents make the video, framotion proves it is ready.
 
 Any video, made with anything
-  check    <video> [--silent] [--size 1080x1920] [--fps 30] [--seconds 12] [--limit max_freeze_s=3] [--sheet look.png]
-                                            frozen picture, weak opening, loudness, gaps in the sound. Needs only ffmpeg
+  check    <video> [--silent] [--size 1080x1920] [--fps 30] [--seconds 12] [--limit max_freeze_s=3] [--sheet look.png] [--json]
+                                            frozen or black picture, flashing, weak opening, loudness, gaps in the sound. Needs only ffmpeg
 
 Start
   guide                                     how to use this, written for agents. Read it first
   setup    --approver <name> [--postyframes <file>] [--remotion <folder>] [--pack <folder>] [--name <brand>]
   doctor                                    what is installed, what is missing, how to get it
   new      <dir> [video|carousel|remotion]  a small project that renders and passes
+  new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
 
 Make
   validate <dir>                            check spec.json and list every problem

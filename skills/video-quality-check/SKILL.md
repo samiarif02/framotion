@@ -24,12 +24,15 @@ You can't watch a film, but you can measure it and look at pictures of it. Do bo
 | Check | Fails when |
 |---|---|
 | size, fps, duration | the file is not what you asked for |
+| playable | it is H.264 in a form many phones and browsers show as black |
+| black | nothing is shown for more than 0.5 s |
+| flashes | more than 3 flashes in one second over a quarter of the picture |
 | freeze | the picture stands still for more than 1.5 s |
 | opening-motion | almost nothing moves in the first 1.6 s |
 | audio | there is no sound, or there is although you said `--silent` |
 | loudness | outside -16 to -12 LUFS |
 | true-peak | over -1 dBTP |
-| silence | a gap in the sound longer than 0.6 s |
+| silence | a gap in the sound longer than 0.6 s, also when the sound ends before the picture |
 
 The limits suit short social videos. A talk, a tutorial or a slow film may need others, for example `--limit max_freeze_s=5 --limit max_silence_s=2`. Change a limit because the kind of film asks for it, never to turn a `FAIL` into a `PASS`, and tell the person that you did.
 

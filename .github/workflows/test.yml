@@ -16,7 +16,7 @@ jobs:
       - run: cmp GUIDE.md site/guide.md
   examples:
     runs-on: ubuntu-latest
-    env: { PF: 0.9.29 }
+    env: { PF: 0.9.30 }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg libfontconfig1
