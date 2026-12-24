@@ -1,0 +1,26 @@
+# A tag like v0.3.0 builds the programs and leaves a draft release. A person or agent tries them, then publishes it.
+name: release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: test "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" = "$GITHUB_REF_NAME"
+      - run: pipx install cargo-zigbuild==0.20.1 && pipx inject --include-apps cargo-zigbuild ziglang==0.13.0
+      - run: |
+          mkdir out
+          for pair in linux-x64=x86_64-unknown-linux-musl linux-arm64=aarch64-unknown-linux-musl macos-apple=aarch64-apple-darwin macos-intel=x86_64-apple-darwin; do
+            target=${pair#*=}
+            rustup target add "$target"
+            cargo zigbuild --release --locked --target "$target"
+            cp LICENSE GUIDE.md "target/$target/release/"
+            tar -C "target/$target/release" -czf "out/framotion-${pair%%=*}.tar.gz" framotion LICENSE GUIDE.md
+          done
+          cd out && sha256sum *.tar.gz > SHA256SUMS && cat SHA256SUMS
+      - run: tar -xzf out/framotion-linux-x64.tar.gz -C /tmp framotion && /tmp/framotion version
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "Framotion $GITHUB_REF_NAME" --generate-notes -R "$GITHUB_REPOSITORY"

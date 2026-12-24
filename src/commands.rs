@@ -1,9 +1,13 @@
 //! Every command as words in, text out. The terminal and the MCP server both use this.
-use crate::{gate, mcp, pack, qc, render, setup, spec::Spec, store::*, Res};
+use crate::{check, gate, mcp, pack, qc, render, setup, spec::Spec, store::*, Res};
 use std::path::PathBuf;
 
 pub const GUIDE: &str = include_str!("../GUIDE.md");
 pub const HELP: &str = "framotion: agents make the video, framotion proves it is ready.
+
+Any video, made with anything
+  check    <video> [--silent] [--size 1080x1920] [--fps 30] [--seconds 12] [--limit max_freeze_s=3] [--sheet look.png]
+                                            frozen picture, weak opening, loudness, gaps in the sound. Needs only ffmpeg
 
 Start
   guide                                     how to use this, written for agents. Read it first
@@ -38,6 +42,7 @@ pub fn run(a: &[&str]) -> Res<String> {
         [] | ["help" | "--help" | "-h"] => Ok(HELP.into()),
         ["version" | "--version" | "-V"] => Ok(concat!("framotion ", env!("CARGO_PKG_VERSION")).into()),
         ["guide"] => Ok(GUIDE.trim_end().into()),
+        ["check", file, rest @ ..] => check::check(file, rest),
         ["setup", rest @ ..] => setup::setup(rest),
         ["doctor"] => match setup::doctor(pack::dir()) {
             (text, true) => Ok(text),
@@ -58,11 +63,11 @@ pub fn run(a: &[&str]) -> Res<String> {
         }
         ["qc", d] => {
             let r = qc::qc(&PathBuf::from(d), &pk()?.limits)?;
-            let lines: Vec<String> = r.checks.iter().map(|c| format!("{} {:15} {}", if c.pass { "PASS" } else { "FAIL" }, c.name, c.detail)).collect();
+            let lines = qc::lines(&r.checks);
             if r.pass {
-                Ok(format!("{}\nall passed. approval code {}", lines.join("\n"), &r.artifact_sha256[..8]))
+                Ok(format!("{lines}\nall passed. approval code {}", &r.artifact_sha256[..8]))
             } else {
-                Err(format!("{}\nchecks failed", lines.join("\n")))
+                Err(format!("{lines}\nchecks failed"))
             }
         }
         ["approve", d, who, code, reference] => {

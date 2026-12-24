@@ -1,0 +1,6 @@
+{
+  "name": "framotion",
+  "description": "Framotion, the check before a video goes out",
+  "owner": { "name": "samiarif02", "url": "https://github.com/samiarif02" },
+  "plugins": [{ "name": "framotion", "source": "./", "category": "video", "tags": ["video", "video-qa", "quality-check"] }]
+}

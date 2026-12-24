@@ -18,9 +18,16 @@ pub struct Report {
     pub checks: Vec<Check>,
 }
 
+pub fn missing(program: &str, e: std::io::Error) -> String {
+    if e.kind() == std::io::ErrorKind::NotFound {
+        return format!("{program} is not installed. It comes with ffmpeg: `brew install ffmpeg`, `apt install ffmpeg`, `winget install ffmpeg` or https://ffmpeg.org/download.html");
+    }
+    format!("{program}: {e}")
+}
+
 fn ff(args: &[&str], file: &Path, tail: &[&str]) -> Res<(Vec<u8>, String)> {
     let o = Command::new("ffmpeg").args(["-hide_banner", "-nostdin"]).args(args).arg("-i").arg(file).args(tail)
-        .output().map_err(|e| format!("ffmpeg: {e}"))?;
+        .output().map_err(|e| missing("ffmpeg", e))?;
     let err = String::from_utf8_lossy(&o.stderr).to_string();
     if !o.status.success() {
         return Err(format!("ffmpeg could not read the file: {}", err.lines().last().unwrap_or("")));
@@ -32,49 +39,83 @@ fn after(line: &str, key: &str) -> Option<f64> {
     line.split(key).nth(1)?.split_whitespace().next()?.parse().ok()
 }
 
-/// Longest stretch reported by silencedetect / freezedetect. A stretch that
-/// starts and never ends runs to the end of the file.
-fn longest(log: &str, start: &str, end: &str, total: f64) -> f64 {
-    let (mut open, mut max) = (None, 0f64);
+/// Longest stretch reported by silencedetect / freezedetect, and where it starts.
+/// A stretch that starts and never ends runs to the end of the file.
+fn longest(log: &str, start: &str, end: &str, total: f64) -> (f64, f64) {
+    let (mut open, mut max) = (None, (0f64, 0f64));
+    let longer = |max: (f64, f64), s: f64, e: f64| if e - s > max.0 { (e - s, s) } else { max };
     for l in log.lines() {
         if let Some(v) = after(l, start) {
             open = Some(v.max(0.0));
         } else if let Some(v) = after(l, end) {
             if let Some(s) = open.take() {
-                max = max.max(v - s);
+                max = longer(max, s, v);
             }
         }
     }
-    open.map_or(max, |s| max.max(total - s))
+    open.map_or(max, |s| longer(max, s, total))
 }
 
 fn probe(file: &Path, show: &[&str]) -> Res<serde_json::Value> {
     let o = Command::new("ffprobe").args(["-v", "error", "-show_streams", "-of", "json"]).args(show).arg(file)
-        .output().map_err(|e| format!("ffprobe: {e}"))?;
+        .output().map_err(|e| missing("ffprobe", e))?;
     serde_json::from_slice(&o.stdout).map_err(|_| "ffprobe could not read the file".to_string())
 }
 
-pub fn inspect(file: &Path, spec: &Spec, l: &Limits) -> Res<Vec<Check>> {
+/// What the file should be. None: anything goes, the reading is only shown.
+pub struct Want {
+    pub size: Option<(u64, u64)>,
+    pub fps: Option<f64>,
+    pub seconds: Option<f64>,
+    pub silent: bool,
+}
+
+/// What usually cures a failed check.
+fn cure(name: &str) -> &'static str {
+    match name {
+        "size" | "fps" => "render again with the size and speed that were asked for",
+        "duration" => "make the scenes and the sound add up to the asked length",
+        "freeze" => "shorten the hold, or keep something moving there",
+        "opening-motion" => "start with movement you can see, not with a title card",
+        "audio" => "add the sound, or say that the film is silent on purpose",
+        "loudness" => "change the level of the whole mix, for example with ffmpeg's loudnorm",
+        "true-peak" => "lower the mix or put a limiter on it",
+        "silence" => "let a room tone, music or the voice go on there",
+        "slide-count" | "readable" | "same-size" => "render the slides again",
+        "file-size" => "simplify the picture or save it as JPEG",
+        "srgb" => "save the slide in sRGB without another colour profile",
+        "opaque" | "not-blank" => "give the slide a solid ground and something to see",
+        _ => "look at the file",
+    }
+}
+
+pub fn lines(checks: &[Check]) -> String {
+    checks.iter().map(|c| if c.pass { format!("PASS {:15} {}", c.name, c.detail) } else { format!("FAIL {:15} {}. Cure: {}", c.name, c.detail, cure(&c.name)) })
+        .collect::<Vec<_>>().join("\n")
+}
+
+/// The checks, and how long the film is.
+pub fn inspect(file: &Path, want: &Want, l: &Limits) -> Res<(Vec<Check>, f64)> {
     let mut c = vec![];
     let mut add = |name: &str, pass: bool, detail: String| c.push(Check { name: name.into(), pass, detail });
     let j = probe(file, &["-show_format"])?;
     let find = |k: &str| j["streams"].as_array().and_then(|s| s.iter().find(|s| s["codec_type"] == k)).cloned();
     let Some(v) = find("video") else {
         add("video", false, "no video stream".into());
-        return Ok(c);
+        return Ok((c, 0.0));
     };
     let (w, h) = (v["width"].as_u64().unwrap_or(0), v["height"].as_u64().unwrap_or(0));
-    add("size", (w, h) == (spec.width as u64, spec.height as u64), format!("{w}x{h}"));
+    add("size", want.size.is_none_or(|s| s == (w, h)), format!("{w}x{h}{}", want.size.map_or(String::new(), |s| format!(", wanted {}x{}", s.0, s.1))));
     let rate = v["avg_frame_rate"].as_str().unwrap_or("0/1").split_once('/')
         .and_then(|(a, b)| Some(a.parse::<f64>().ok()? / b.parse::<f64>().ok()?)).unwrap_or(0.0);
-    add("fps", (rate - spec.fps as f64).abs() < 0.1, format!("{rate:.2}"));
+    add("fps", rate.is_finite() && rate > 0.0 && want.fps.is_none_or(|f| (rate - f).abs() < 0.1), format!("{rate:.2}{}", want.fps.map_or(String::new(), |f| format!(", wanted {f}"))));
     let dur = j["format"]["duration"].as_str().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-    let want = spec.duration_ms() as f64 / 1000.0;
-    add("duration", (dur - want).abs() <= l.duration_tolerance_s, format!("{dur:.2}s, spec {want:.2}s"));
+    add("duration", dur > 0.0 && want.seconds.is_none_or(|s| (dur - s).abs() <= l.duration_tolerance_s),
+        format!("{dur:.2}s{}", want.seconds.map_or(String::new(), |s| format!(", wanted {s:.2}s"))));
 
     let (_, log) = ff(&[], file, &["-an", "-vf", "scale=270:-2,freezedetect=n=-60dB:d=0.2", "-f", "null", "-"])?;
-    let f = longest(&log, "freeze_start:", "freeze_end:", dur);
-    add("freeze", f <= l.max_freeze_s, format!("longest still {f:.2}s (max {:.1})", l.max_freeze_s));
+    let (f, at) = longest(&log, "freeze_start:", "freeze_end:", dur);
+    add("freeze", f <= l.max_freeze_s, format!("longest still {f:.2}s at {at:.1}s (max {:.1})", l.max_freeze_s));
 
     let (raw, _) = ff(&["-v", "error", "-t", "1.6"], file, &["-an", "-vf", "fps=10,scale=240:426,format=gray", "-f", "rawvideo", "-"])?;
     let fr: Vec<&[u8]> = raw.chunks_exact(240 * 426).collect();
@@ -82,11 +123,11 @@ pub fn inspect(file: &Path, spec: &Spec, l: &Limits) -> Res<Vec<Check>> {
         .fold(0.0, f64::max);
     add("opening-motion", peak >= l.min_opening_motion, format!("{peak:.1} in first 1.6s (min {:.1})", l.min_opening_motion));
 
-    if find("audio").is_none() || spec.silent {
+    if find("audio").is_none() || want.silent {
         // Sound in a film that says it has none is a mistake too.
         let none = find("audio").is_none();
-        add("audio", none == spec.silent, format!("{}, spec {}", if none { "no sound" } else { "has sound" }, if spec.silent { "silent" } else { "with sound" }));
-        return Ok(c);
+        add("audio", none == want.silent, format!("{}, wanted {}", if none { "no sound" } else { "has sound" }, if want.silent { "silent" } else { "with sound" }));
+        return Ok((c, dur));
     }
     let (_, log) = ff(&[], file, &["-vn", "-af", "ebur128=peak=true,silencedetect=n=-55dB:d=0.1", "-f", "null", "-"])?;
     let sum = log.rsplit("Summary:").next().unwrap_or("");
@@ -96,9 +137,9 @@ pub fn inspect(file: &Path, spec: &Spec, l: &Limits) -> Res<Vec<Check>> {
     let p = val("Peak:").unwrap_or(f64::INFINITY);
     add("loudness", i >= l.lufs_min && i <= l.lufs_max, format!("{i:.1} LUFS ({} to {})", l.lufs_min, l.lufs_max));
     add("true-peak", p.is_finite() && p <= l.true_peak_max, format!("{p:.1} dBTP (max {})", l.true_peak_max));
-    let s = longest(&log, "silence_start:", "silence_end:", dur);
-    add("silence", s <= l.max_silence_s, format!("longest gap {s:.2}s (max {:.1})", l.max_silence_s));
-    Ok(c)
+    let (s, at) = longest(&log, "silence_start:", "silence_end:", dur);
+    add("silence", s <= l.max_silence_s, format!("longest gap {s:.2}s at {at:.1}s (max {:.1})", l.max_silence_s));
+    Ok((c, dur))
 }
 
 /// Share of pixels that stand out from the slide's median colour, and whether
@@ -162,7 +203,8 @@ pub fn qc(dir: &Path, l: &Limits) -> Res<Report> {
         return Err("spec.json changed since the render; render again".into());
     }
     let files = verified(dir, spec.kind, &m.artifact_sha256).map_err(|e| format!("{e}; render again"))?;
-    let checks = if spec.kind == Kind::Video { inspect(&files[0], &spec, l)? } else { inspect_slides(&files, &spec, l)? };
+    let checks = if spec.kind == Kind::Video { inspect(&files[0], &Want { size: Some((spec.width as u64, spec.height as u64)), fps: Some(spec.fps as f64),
+        seconds: Some(spec.duration_ms() as f64 / 1000.0), silent: spec.silent }, l)?.0 } else { inspect_slides(&files, &spec, l)? };
     let r = Report { artifact_sha256: m.artifact_sha256.clone(), pass: checks.iter().all(|c| c.pass), checks };
     write_json(&dir.join("qc.json"), &r)?;
     m.qc_sha256 = Some(sha_file(&dir.join("qc.json"))?);

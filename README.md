@@ -8,18 +8,48 @@ A small command-line engine for AI agents that make videos, images and carousels
 spec.json -> render -> qc -> a person's yes -> gate -> publish
 ```
 
-Change one byte of the video or one word of the post after the yes, and the gate is shut again.
+Already have a video, made with anything? One command checks it:
+
+```
+$ framotion check film.mp4 --sheet look.png
+PASS freeze          longest still 0.92s at 44.3s (max 1.5)
+PASS opening-motion  11.6 in first 1.6s (min 5.0)
+FAIL loudness        -17.2 LUFS (-16 to -12). Cure: change the level of the whole mix, for example with ffmpeg's loudnorm
+PASS true-peak       -3.8 dBTP (max -1)
+FAIL silence         longest gap 1.16s at 0.0s (max 0.6). Cure: let a room tone, music or the voice go on there
+checks failed
+```
+
+That is a real film of ours, shortened. We had not noticed the silent start.
+
+The full way goes further. Change one byte of the video or one word of the post after the yes, and the gate is shut again.
 
 ## Are you an agent?
 
 Read [GUIDE.md](GUIDE.md), or run `framotion guide`. It is written for you. Want to work on Framotion itself? [AGENTS.md](AGENTS.md).
 
-## Start
+## Get it
 
-You need [ffmpeg](https://ffmpeg.org/download.html), [Rust](https://rustup.rs) to build it, and one renderer: [PostyFrames](https://github.com/xhusnain/postyframes/releases) or a [Remotion](https://www.remotion.dev) project.
+It needs [ffmpeg](https://ffmpeg.org/download.html). On macOS and Linux this puts one program in `~/.framotion/bin`:
 
 ```
-cargo install --git https://github.com/samiarif02/framotion
+curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh
+```
+
+Or teach your agent to check every video it makes:
+
+```
+npx skills add samiarif02/framotion                               # Claude Code, Codex, Cursor and others
+/plugin install framotion --marketplace samiarif02/framotion      # Claude Code plugin
+```
+
+With Rust: `cargo install --git https://github.com/samiarif02/framotion`.
+
+## Make a video with it
+
+You also need one renderer: [PostyFrames](https://github.com/xhusnain/postyframes/releases) or a [Remotion](https://www.remotion.dev) project.
+
+```
 framotion setup --approver ada --postyframes ./postyframes
 framotion new my-video
 framotion render my-video

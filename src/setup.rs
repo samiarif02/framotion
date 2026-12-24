@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// The value after each `--name`, or an error for anything unknown.
-fn flags<'a>(args: &[&'a str], known: &[&str]) -> Res<Vec<(&'a str, &'a str)>> {
+pub fn flags<'a>(args: &[&'a str], known: &[&str]) -> Res<Vec<(&'a str, &'a str)>> {
     let mut out = vec![];
     let mut it = args.iter();
     while let Some(a) = it.next() {
