@@ -75,7 +75,8 @@ fn black(log: &str) -> (f64, f64) {
 }
 
 /// Most flashes in any one second, and where that second starts. Follows the idea of WCAG 2.3.1: a flash is a rise and
-/// a fall of at least a tenth of full brightness, over a quarter of the picture. `tiny` holds 16x16 grey pictures.
+/// a fall of at least a tenth of full brightness, over a quarter of the picture at the same instant. Large words that move
+/// also make each place light and dark, but one place after the other. `tiny` holds 16x16 grey pictures.
 fn flashes(tiny: &[u8], rate: f64) -> (f64, f64) {
     const N: usize = 256;
     let light: Vec<f64> = (0..256).map(|v| (v as f64 / 255.0).powf(2.2)).collect();
@@ -84,8 +85,8 @@ fn flashes(tiny: &[u8], rate: f64) -> (f64, f64) {
     let mut most = (0, 0.0);
     for (i, frame) in tiny.chunks_exact(N).enumerate() {
         let t = i as f64 / rate.max(1.0);
-        let mut turned = false;
-        for (p, v) in part.iter_mut().zip(frame) {
+        let (mut up, mut down) = (vec![], vec![]);
+        for (at, (p, v)) in part.iter_mut().zip(frame).enumerate() {
             let now = light[*v as usize];
             if i == 0 {
                 p.0 = now;
@@ -96,14 +97,17 @@ fn flashes(tiny: &[u8], rate: f64) -> (f64, f64) {
                 p.0 = now;
             } else if (now - p.0).abs() >= 0.1 && now.min(p.0) < 0.8 {
                 (p.0, p.1) = (now, way);
-                p.2.push_back(t);
-                turned = true;
+                if way == 1 { up.push(at) } else { down.push(at) }
             }
             while p.2.front().is_some_and(|x| *x <= t - 1.0) {
                 p.2.pop_front();
             }
         }
-        if turned {
+        let together: Vec<usize> = [up, down].into_iter().filter(|x| x.len() * 4 >= N).flatten().collect();
+        for at in &together {
+            part[*at].2.push_back(t);
+        }
+        if !together.is_empty() {
             // What at least a quarter of the picture did.
             let mut n: Vec<usize> = part.iter().map(|p| p.2.len() / 2).collect();
             n.sort_unstable_by(|a, b| b.cmp(a));
