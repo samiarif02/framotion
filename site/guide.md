@@ -6,6 +6,10 @@ You make the video. Framotion renders it, checks the finished file and holds it 
 spec.json -> render -> qc -> a person's yes -> gate -> publish
 ```
 
+## Only checking a video that is already made
+
+`framotion check film.mp4 --sheet look.png` works for any video file, made with anything. No setup, no spec, no renderer, only ffmpeg. Each `FAIL` says the second and the usual cure; `look.png` shows 12 moments, so look at it. Add what was asked for: `--size 1080x1920`, `--fps 30`, `--seconds 15`, `--silent` for a film without sound. `--limit max_freeze_s=5` changes one limit for this check. The rest of this guide is for making videos and for approval.
+
 ## Once on each computer
 
 ```

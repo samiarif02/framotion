@@ -10,7 +10,8 @@ const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 type Tool = (&'static str, &'static str, &'static [(&'static str, &'static str)], usize, bool);
 
 const DIR: (&str, &str) = ("dir", "The project folder that holds spec.json");
-const TOOLS: [Tool; 9] = [
+const TOOLS: [Tool; 10] = [
+    ("check", "Check any finished video file, whoever made it: frozen picture, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure. Needs only ffmpeg.", &[("file", "The video file"), ("silent", "yes if the film has no sound on purpose")], 1, true),
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
     ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion. Without it: video")], 1, false),
@@ -37,6 +38,7 @@ fn call(params: &Value) -> Result<Value, (i64, String)> {
     let mut words = vec![name];
     for (i, (arg, _)) in tool.2.iter().enumerate() {
         match params["arguments"][arg].as_str() {
+            Some(v) if *arg == "silent" => if v == "yes" { words.push("--silent") },
             Some(v) => words.push(v),
             None if i < tool.3 => return Err((-32602, format!("{name} needs {arg}"))),
             None => {}
@@ -55,7 +57,7 @@ fn answer(m: &Value) -> Option<Value> {
             let asked = p["protocolVersion"].as_str().unwrap_or("");
             Ok(json!({"protocolVersion": VERSIONS.iter().find(|v| **v == asked).unwrap_or(&VERSIONS[0]), "capabilities": {"tools": {}},
                 "serverInfo": {"name": "framotion", "version": env!("CARGO_PKG_VERSION")},
-                "instructions": "Call guide first. Then new, change the files, render, qc. Show the finished file and the approval code to the person. Only what gate returns may be published. You cannot approve."}))
+                "instructions": "To check a video that is already made, call check. To make one, call guide first. Then new, change the files, render, qc. Show the finished file and the approval code to the person. Only what gate returns may be published. You cannot approve."}))
         }
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({"tools": tools()})),

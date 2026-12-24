@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://framotion.vercel.app/sitemap.xml

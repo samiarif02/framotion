@@ -20,13 +20,16 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `src/spec.rs` | `spec.json` and its rules |
 | `src/render.rs` | the contract with the renderers |
 | `src/qc.rs` | the checks on the finished file |
+| `src/check.rs` | `check`: the same checks for any video file |
 | `src/gate.rs` | approval and the gate |
 | `src/store.rs` | hashes and the manifest |
 | `src/pack.rs` | a brand's settings and lessons |
 | `src/mcp.rs` | the MCP server |
 | `GUIDE.md` | what `framotion guide` prints. A copy lies in `site/guide.md` |
 | `examples/` | what `framotion new` writes, and our own film |
-| `site/` | the website, plain HTML |
+| `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
+| `skills/`, `.claude-plugin/` | how agents find and learn `check` |
+| `install.sh`, `.github/workflows/release.yml` | ready programs. A tag makes a draft release; try it before you publish it |
 
 ## Rules
 
