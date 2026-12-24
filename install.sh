@@ -1,12 +1,31 @@
 #!/bin/sh
 # Puts the framotion program in ~/.framotion/bin. Changes nothing else on this computer.
+# With --postyframes it also puts the PostyFrames renderer there: ... | sh -s -- --postyframes
 # Another version: FRAMOTION_VERSION=v0.3.0. Another folder: FRAMOTION_HOME=/some/folder.
 set -eu
 repo="https://github.com/samiarif02/framotion"
 
 fail() { printf 'Framotion was not installed: %s\n' "$*" >&2; exit 1; }
 
+sum() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | awk '{ print $1 }'; }
+
+# The version our examples are tested with.
+postyframes() {
+  v="0.9.30" repo_pf="https://github.com/xhusnain/postyframes"
+  [ "$name" != linux-arm64 ] || fail "Framotion itself is ready, but there is no PostyFrames program for Linux on arm64"
+  pf="postyframes-v$v-$name.tar.gz"
+  curl -fsSL -o "$work/$pf" "$repo_pf/releases/download/v$v/$pf" || fail "could not download $pf. Framotion itself is ready"
+  curl -fsSL -o "$work/pf-sum" "$repo_pf/releases/download/v$v/$pf.sha256" || fail "could not download the checksum of PostyFrames. Framotion itself is ready"
+  [ "$(awk '{ print $1; exit }' "$work/pf-sum")" = "$(sum "$work/$pf")" ] || fail "the PostyFrames download does not match its checksum. Framotion itself is ready"
+  mkdir "$work/pf"
+  tar -xzf "$work/$pf" -C "$work/pf"
+  mv -f "$work/pf/postyframes" "$home/bin/postyframes"
+  printf 'PostyFrames %s is in %s\nNext: %s setup --approver <your name>\n' "$v" "$home/bin/postyframes" "$home/bin/framotion"
+}
+
 main() {
+  extra=""
+  for a in "$@"; do case "$a" in --postyframes) extra=yes ;; *) fail "'$a' is not an option here. There is: --postyframes" ;; esac; done
   system=$(uname -s) processor=$(uname -m)
   if [ "$system $processor" = "Darwin x86_64" ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" = 1 ]; then processor=arm64; fi
   case "$system $processor" in
@@ -24,7 +43,7 @@ main() {
   curl -fsSL -o "$work/$file" "$from/$file" || fail "could not download $from/$file"
   curl -fsSL -o "$work/sums" "$from/SHA256SUMS" || fail "could not download the checksums"
   want=$(awk -v f="$file" '$2 == f { print $1 }' "$work/sums")
-  if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum "$work/$file" | awk '{ print $1 }'); else got=$(shasum -a 256 "$work/$file" | awk '{ print $1 }'); fi
+  got=$(sum "$work/$file")
   [ -n "$want" ] && [ "$want" = "$got" ] || fail "the download does not match its checksum"
   tar -xzf "$work/$file" -C "$work" framotion
   "$work/framotion" version >/dev/null || fail "the program does not start on this computer"
@@ -33,6 +52,7 @@ main() {
   printf '%s is in %s\n' "$("$home/bin/framotion" version)" "$home/bin/framotion"
   command -v ffmpeg >/dev/null 2>&1 || printf 'It needs ffmpeg, which is missing: https://ffmpeg.org/download.html\n'
   printf 'Try it: %s check video.mp4\n' "$home/bin/framotion"
+  if [ -n "$extra" ]; then postyframes; fi
 }
 
-main
+main "$@"

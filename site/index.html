@@ -129,9 +129,12 @@ checks failed</code></pre>
   <h2>It measures the finished file.</h2>
   <table>
     <tr><td>Frozen picture</td><td>Nothing may stand still for more than 1.5 seconds</td></tr>
+    <tr><td>Black picture</td><td>Never for more than half a second</td></tr>
+    <tr><td>Flashing</td><td>No more than 3 flashes in a second, because faster ones can cause seizures</td></tr>
     <tr><td>Weak opening</td><td>Something has to move in the first 1.6 seconds</td></tr>
     <tr><td>Sound level</td><td>Between −16 and −12 LUFS, with peaks under −1 dBTP</td></tr>
     <tr><td>Dead air</td><td>No gap longer than 0.6 seconds</td></tr>
+    <tr><td>Playable</td><td>No video format that stays black on many phones</td></tr>
     <tr><td>Size, speed and length</td><td>Exactly what the spec asked for</td></tr>
     <tr><td>Slides</td><td>Not damaged, see-through, blank or in the wrong colours</td></tr>
   </table>
@@ -139,8 +142,8 @@ checks failed</code></pre>
 </section>
 
 <section id="made">
-  <h2>Two renderers. Videos, images, carousels.</h2>
-  <p class="lead">Your agent picks: PostyFrames for a film in one HTML file, or Remotion for a React project. The checks and the gate stay the same. These are the starters that come with it.</p>
+  <h2>Bring a video from any tool. Or make one here.</h2>
+  <p class="lead">Made it with HyperFrames, an editor or an AI model? <code>framotion new my-post film.mp4</code>. Or let Framotion start PostyFrames for a film in one HTML file, or Remotion for a React project. The checks and the gate stay the same. These are the starters that come with it.</p>
   <div class="strip">
     <img src="knot-01.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: One knot, no app">
     <img src="knot-02.jpg" width="540" height="676" loading="lazy" alt="Carousel slide: Loop, over, under">
@@ -155,17 +158,17 @@ checks failed</code></pre>
   <div class="two">
     <div>
       <h2>Works with any model.</h2>
-      <p class="lead">Plain commands, plain text, exit codes. If your agent can use a terminal, it can use Framotion. If it speaks MCP, run <code>framotion mcp</code>.</p>
-      <p class="lead">You need ffmpeg, and one renderer if you want to make videos too. <code>framotion doctor</code> says what is missing.</p>
+      <p class="lead">There is no model inside and no key to connect. Your agent is the model: Claude, GPT, Gemini or a local one. If your agent can use a terminal, it can use Framotion. If it speaks MCP, run <code>framotion mcp</code>.</p>
+      <p class="lead">You need ffmpeg. The installer can bring PostyFrames if you want to make videos too. <code>framotion doctor</code> says what is missing.</p>
     </div>
     <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh
 
 framotion check any-video.mp4
 
-framotion setup --approver ada --postyframes ./postyframes
-framotion new my-video
-framotion render my-video
-framotion qc my-video</code></pre>
+framotion setup --approver ada
+framotion new my-post any-video.mp4
+framotion render my-post
+framotion qc my-post</code></pre>
   </div>
 </section>
 

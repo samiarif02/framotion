@@ -1,5 +1,5 @@
 //! `framotion check`: the same checks for any finished video, whoever made it. No pack, spec or renderer needed.
-use crate::{pack::{self, Limits, Pack}, qc::{inspect, missing, Want}, setup::flags, Res};
+use crate::{pack::{self, Limits, Pack}, qc::{cure, inspect, missing, Want}, setup::flags, Res};
 use std::path::Path;
 use std::process::Command;
 
@@ -37,9 +37,9 @@ fn sheet(file: &Path, seconds: f64, to: &str) -> Res<()> {
 }
 
 pub fn check(file: &str, args: &[&str]) -> Res<String> {
-    let silent = args.contains(&"--silent");
-    let rest: Vec<&str> = args.iter().copied().filter(|a| *a != "--silent").collect();
-    let f = flags(&rest, &["--size", "--fps", "--seconds", "--limit", "--sheet", "--silent"])?;
+    let (silent, json) = (args.contains(&"--silent"), args.contains(&"--json"));
+    let rest: Vec<&str> = args.iter().copied().filter(|a| !["--silent", "--json"].contains(a)).collect();
+    let f = flags(&rest, &["--size", "--fps", "--seconds", "--limit", "--sheet", "--silent", "--json"])?;
     let get = |k: &str| f.iter().rev().find(|x| x.0 == k).map(|x| x.1);
     let number = |k: &str| get(k).map(|v| v.parse::<f64>().map_err(|_| format!("{k}: '{v}' is not a number"))).transpose();
     let size = get("--size").map(|v| v.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)))
@@ -54,7 +54,14 @@ pub fn check(file: &str, args: &[&str]) -> Res<String> {
     let mut text = crate::qc::lines(&checks);
     if let Some(to) = get("--sheet") {
         sheet(path, seconds, to)?;
-        text += &format!("\n12 moments, left to right: {to}. Look at it: these checks don't know if the film is good");
+        text += &format!("\n12 moments, one every {:.1}s, left to right: {to}. Look at it: these checks don't know if the film is good", seconds / 12.0);
     }
-    if checks.iter().all(|c| c.pass) { Ok(format!("{text}\nall passed")) } else { Err(format!("{text}\nchecks failed")) }
+    let pass = checks.iter().all(|c| c.pass);
+    if json {
+        let list: Vec<_> = checks.iter().map(|c| serde_json::json!({"name": c.name, "pass": c.pass, "detail": c.detail,
+            "cure": if c.pass { None } else { Some(cure(&c.name)) }})).collect();
+        text = serde_json::json!({"file": file, "pass": pass, "seconds": seconds, "checks": list, "sheet": get("--sheet")}).to_string();
+        return if pass { Ok(text) } else { Err(text) };
+    }
+    if pass { Ok(format!("{text}\nall passed")) } else { Err(format!("{text}\nchecks failed")) }
 }

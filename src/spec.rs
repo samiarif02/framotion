@@ -87,6 +87,8 @@ pub enum Renderer {
     Postyframes { film: String },
     /// `composition` is an id in the Remotion project named by the pack.
     Remotion { composition: String },
+    /// `file` is a finished video inside the project folder, made with any other tool.
+    File { file: String },
 }
 
 impl Renderer {
@@ -94,6 +96,7 @@ impl Renderer {
         match self {
             Renderer::Postyframes { .. } => "postyframes",
             Renderer::Remotion { .. } => "remotion",
+            Renderer::File { .. } => "file",
         }
     }
 }
@@ -207,6 +210,12 @@ impl Spec {
         }
         match &self.renderer {
             Renderer::Postyframes { film } => self.need_file(dir, film, &mut e),
+            Renderer::File { file } => {
+                if !file.to_lowercase().ends_with(".mp4") {
+                    e.push(format!("renderer.file '{file}' has to be an .mp4"));
+                }
+                self.need_file(dir, file, &mut e);
+            }
             Renderer::Remotion { composition } => {
                 if composition.is_empty() || !composition.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
                     e.push("remotion composition id is invalid".into());
@@ -233,8 +242,10 @@ impl Spec {
                 e.push(format!("slide {}: at_ms {} is repeated", i + 1, s.at_ms));
             }
         }
-        if let Renderer::Remotion { .. } = self.renderer {
-            e.push("remotion can't make images or carousels yet; use postyframes".into());
+        match self.renderer {
+            Renderer::Postyframes { .. } => {}
+            Renderer::Remotion { .. } => e.push("remotion can't make images or carousels yet; use postyframes".into()),
+            Renderer::File { .. } => e.push("a finished file can only be a video for now; use postyframes for images and carousels".into()),
         }
     }
 

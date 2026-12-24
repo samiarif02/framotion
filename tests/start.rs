@@ -86,3 +86,33 @@ fn mcp_answers_each_request_and_cannot_approve() {
     assert!(v[3]["result"]["isError"] == true, "{}", v[3]);
     assert_eq!((&v[4]["error"]["code"], &v[5]["error"]["code"], &v[6]["error"]["code"]), (&(-32602).into(), &(-32602).into(), &(-32700).into()));
 }
+
+#[test]
+fn a_film_from_any_other_tool_can_be_checked_approved_and_released() {
+    let d = folder("bring");
+    assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=4,eq=brightness=0.4*sin(4*t):eval=frame",
+        "-f", "lavfi", "-i", "sine=f=440:d=4,volume=7dB", "-pix_fmt", "yuv420p", "theirs.mp4"]).current_dir(&d).status().unwrap().success());
+    let (ok, text) = run(&d, &["setup", "--approver", "ada"]);
+    assert!(ok, "{text}");
+    assert!(run(&d, &["new", "post", "nothing.mp4"]).1.contains("no such file"));
+    let (ok, text) = run(&d, &["new", "post", "theirs.mp4"]);
+    assert!(ok && text.contains("post.caption"), "{text}");
+    // Nobody has written the words yet, so it can't go on.
+    let (ok, text) = run(&d, &["render", "post"]);
+    assert!(!ok && text.contains("hook has 0 words") && text.contains("post.caption is empty"), "{text}");
+    let p = d.join("post/spec.json");
+    let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+    assert_eq!((v["width"].as_u64(), v["fps"].as_u64(), v["scenes"][0]["duration_ms"].as_u64()), (Some(640), Some(30), Some(4000)));
+    (v["hook"], v["post"]["caption"], v["post"]["channels"]) = ("Hello".into(), "Words".into(), serde_json::json!(["x"]));
+    std::fs::write(&p, v.to_string()).unwrap();
+    assert!(run(&d, &["render", "post"]).0);
+    let (ok, text) = run(&d, &["qc", "post"]);
+    assert!(ok, "{text}");
+    let code = text.trim().rsplit(' ').next().unwrap();
+    assert!(!run(&d, &["gate", "post"]).0);
+    assert!(run(&d, &["approve", "post", "ada", code, "msg 1"]).0);
+    // What was approved is a copy. The file it came from may change without a way into the gate.
+    std::fs::write(d.join("post/film.mp4"), "other").unwrap();
+    let (ok, out) = run(&d, &["gate", "post"]);
+    assert!(ok && std::fs::read(d.join(out.trim())).unwrap() == std::fs::read(d.join("theirs.mp4")).unwrap(), "{out}");
+}

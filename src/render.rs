@@ -35,7 +35,7 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
     let t = std::time::Instant::now();
     let version = match &spec.renderer {
         Renderer::Postyframes { film } => {
-            let bin = pack.postyframes_bin.as_ref().ok_or("this pack has no PostyFrames. Run `framotion setup --postyframes <file>`")?;
+            let bin = pack.postyframes_bin.as_ref().ok_or("this pack has no PostyFrames. Get it with `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes`, or run `framotion setup --postyframes <file>`")?;
             let sha = sha_file(bin)?;
             if pack.postyframes_sha256.as_ref() != Some(&sha) {
                 return Err("the postyframes program is not the pinned one. Check that the change is wanted, then run `framotion setup` to pin it".into());
@@ -50,6 +50,11 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
                     .arg(raw.join(format!("{:02}.png", i + 1))))?;
             }
             sha[..12].to_string()
+        }
+        // Made elsewhere: it is copied, so a later change of the original does not touch what was checked.
+        Renderer::File { file } => {
+            std::fs::copy(dir.join(file), &raw).map_err(|e| format!("{file}: {e}"))?;
+            "finished file".to_string()
         }
         Renderer::Remotion { composition } => {
             let bundle = dir.join(format!("artifacts/.bundle-{}", std::process::id()));

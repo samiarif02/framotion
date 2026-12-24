@@ -100,3 +100,67 @@ fn mistakes_are_explained() {
         assert!(!ok && text.contains(says), "{args:?}: {text}");
     }
 }
+
+fn fails(d: &Path, name: &str) -> Vec<String> {
+    run(d, &["check", name]).1.lines().filter(|l| l.starts_with("FAIL")).map(|l| l.split_whitespace().nth(1).unwrap().to_string()).collect()
+}
+
+#[test]
+fn sound_that_stops_early_or_starts_late_is_a_gap() {
+    let d = folder("short-sound");
+    film(&d, "ends.mp4", MOVING, Some("sine=f=440:d=2,volume=7dB"));
+    film(&d, "fades.mp4", MOVING, Some("sine=f=440:d=2,volume=7dB,apad=pad_dur=1"));
+    assert_eq!((fails(&d, "ends.mp4"), fails(&d, "fades.mp4")), (vec!["silence".to_string()], vec!["silence".to_string()]));
+    assert!(run(&d, &["check", "fades.mp4", "--limit", "max_silence_s=1.5"]).1.contains("FAIL silence"), "silence and no sound are one gap");
+    film(&d, "a.mp4", MOVING, Some(TONE));
+    assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-i", "a.mp4", "-itsoffset", "1", "-i", "a.mp4", "-map", "0:v", "-map", "1:a", "-c", "copy", "-t", "4", "late.mp4"])
+        .current_dir(&d).status().unwrap().success());
+    let text = run(&d, &["check", "late.mp4"]).1;
+    assert!(text.contains("FAIL silence") && text.contains("at 0.0s"), "{text}");
+}
+
+#[test]
+fn black_flashing_and_unplayable_films_are_caught() {
+    let d = folder("picture");
+    film(&d, "black.mp4", &format!("{MOVING},drawbox=enable='between(t,2,3)':color=black:t=fill"), Some(TONE));
+    film(&d, "flash.mp4", &format!("{MOVING},drawbox=enable='lt(mod(t,0.2),0.1)':color=white:t=fill"), Some(TONE));
+    // Three hard cuts a second between light and dark are fast, but not over the limit.
+    film(&d, "cuts.mp4", "color=c=white:s=640x360:r=30:d=4,drawbox=enable='lt(mod(t,0.66),0.33)':color=0x202020:t=fill", Some(TONE));
+    assert_eq!((fails(&d, "black.mp4"), fails(&d, "flash.mp4"), fails(&d, "cuts.mp4")), (vec!["black".to_string()], vec!["flashes".to_string()], vec![]));
+    assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", MOVING, "-f", "lavfi", "-i", TONE, "-pix_fmt", "yuv444p", "odd.mp4"])
+        .current_dir(&d).status().unwrap().success());
+    assert_eq!(fails(&d, "odd.mp4"), ["playable"]);
+}
+
+#[test]
+fn json_is_the_answer_whether_it_passes_or_not() {
+    let d = folder("json");
+    film(&d, "a.mp4", MOVING, Some(TONE));
+    for (name, args) in [(true, vec!["check", "a.mp4", "--json"]), (false, vec!["check", "a.mp4", "--json", "--seconds", "9"])] {
+        let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env_remove("FRAMOTION_PACK").args(&args).output().unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+        assert_eq!((v["pass"] == true, o.status.success()), (name, name));
+        let length = v["checks"].as_array().unwrap().iter().find(|c| c["name"] == "duration").unwrap();
+        assert_eq!(length["cure"].is_string(), !name);
+    }
+}
+
+#[test]
+fn over_mcp_the_agent_gets_the_picture_itself() {
+    use std::io::Write;
+    let d = folder("mcp-picture");
+    film(&d, "a.mp4", MOVING, Some(TONE));
+    let mut c = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env_remove("FRAMOTION_PACK").arg("mcp")
+        .stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
+    let call = |a: serde_json::Value| format!("{}\n", serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "check", "arguments": a}}));
+    let say = call(serde_json::json!({"file": "a.mp4"})) + &call(serde_json::json!({"file": "a.mp4", "size": "1x1", "limit": "max_freeze_s=3, max_silence_s=2", "picture": "no"})) + &call(serde_json::json!({}));
+    c.stdin.take().unwrap().write_all(say.as_bytes()).unwrap();
+    let out = String::from_utf8(c.wait_with_output().unwrap().stdout).unwrap();
+    let v: Vec<serde_json::Value> = out.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    let picture = &v[0]["result"]["content"][1];
+    // Every JPEG starts with these signs in base64.
+    assert!(picture["mimeType"] == "image/jpeg" && picture["data"].as_str().unwrap().starts_with("/9j/"), "{}", v[0]["result"]["content"][0]);
+    let second = &v[1]["result"];
+    assert!(second["isError"] == true && second["content"].as_array().unwrap().len() == 1 && second["content"][0]["text"].as_str().unwrap().contains("(max 3.0)"), "{second}");
+    assert_eq!(v[2]["error"]["code"], -32602);
+}

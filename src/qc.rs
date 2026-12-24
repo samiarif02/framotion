@@ -1,6 +1,7 @@
 //! Automatic checks on the finished file itself, not on what the renderer claims.
 use crate::{pack::Limits, spec::{Kind, Spec}, store::*, Res};
 use serde::{Deserialize, Serialize};
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -56,10 +57,89 @@ fn longest(log: &str, start: &str, end: &str, total: f64) -> (f64, f64) {
     open.map_or(max, |s| longer(max, s, total))
 }
 
+/// A silence that lasts until the sound ends is not over there when the picture goes on.
+fn trailing(log: &str, ends: f64, total: f64) -> String {
+    let last = log.lines().filter(|l| l.contains("silence_end:")).next_back();
+    let open = last.and_then(|l| after(l, "silence_end:")).is_some_and(|e| total > ends && (ends - e).abs() < 0.1);
+    if !open { return log.into() }
+    let cut = last.unwrap_or_default();
+    log.lines().filter(|l| *l != cut).collect::<Vec<_>>().join("\n")
+}
+
+/// Longest stretch reported by blackdetect, and where it starts.
+fn black(log: &str) -> (f64, f64) {
+    log.lines().filter_map(|l| {
+        let part = |k: &str| l.split(k).nth(1)?.split_whitespace().next()?.parse::<f64>().ok();
+        Some((part("black_duration:")?, part("black_start:")?))
+    }).fold((0.0, 0.0), |m, x| if x.0 > m.0 { x } else { m })
+}
+
+/// Most flashes in any one second, and where that second starts. Follows the idea of WCAG 2.3.1: a flash is a rise and
+/// a fall of at least a tenth of full brightness, over a quarter of the picture. `tiny` holds 16x16 grey pictures.
+fn flashes(tiny: &[u8], rate: f64) -> (f64, f64) {
+    const N: usize = 256;
+    let light: Vec<f64> = (0..256).map(|v| (v as f64 / 255.0).powf(2.2)).collect();
+    // Each part of the picture: its last turning point, the direction since then, and its turns in the last second.
+    let mut part: Vec<(f64, i8, VecDeque<f64>)> = vec![(0.0, 0, VecDeque::new()); N];
+    let mut most = (0, 0.0);
+    for (i, frame) in tiny.chunks_exact(N).enumerate() {
+        let t = i as f64 / rate.max(1.0);
+        let mut turned = false;
+        for (p, v) in part.iter_mut().zip(frame) {
+            let now = light[*v as usize];
+            if i == 0 {
+                p.0 = now;
+                continue;
+            }
+            let way = if now > p.0 { 1 } else { -1 };
+            if way == p.1 {
+                p.0 = now;
+            } else if (now - p.0).abs() >= 0.1 && now.min(p.0) < 0.8 {
+                (p.0, p.1) = (now, way);
+                p.2.push_back(t);
+                turned = true;
+            }
+            while p.2.front().is_some_and(|x| *x <= t - 1.0) {
+                p.2.pop_front();
+            }
+        }
+        if turned {
+            // What at least a quarter of the picture did.
+            let mut n: Vec<usize> = part.iter().map(|p| p.2.len() / 2).collect();
+            n.sort_unstable_by(|a, b| b.cmp(a));
+            if n[N / 4 - 1] > most.0 {
+                most = (n[N / 4 - 1], (t - 1.0).max(0.0));
+            }
+        }
+    }
+    (most.0 as f64, most.1)
+}
+
 fn probe(file: &Path, show: &[&str]) -> Res<serde_json::Value> {
     let o = Command::new("ffprobe").args(["-v", "error", "-show_streams", "-of", "json"]).args(show).arg(file)
         .output().map_err(|e| missing("ffprobe", e))?;
     serde_json::from_slice(&o.stdout).map_err(|_| "ffprobe could not read the file".to_string())
+}
+
+pub struct Facts {
+    pub width: u64,
+    pub height: u64,
+    pub fps: f64,
+    pub seconds: f64,
+}
+
+/// What a film says about itself.
+pub fn facts(file: &Path) -> Res<Facts> {
+    let j = probe(file, &["-show_format"])?;
+    let v = j["streams"].as_array().and_then(|s| s.iter().find(|s| s["codec_type"] == "video")).ok_or("there is no picture in this file")?;
+    let seconds = j["format"]["duration"].as_str().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
+    Ok(Facts { width: v["width"].as_u64().unwrap_or(0), height: v["height"].as_u64().unwrap_or(0), fps: speed(v), seconds })
+}
+
+/// Pictures per second, or 0 when the file does not say.
+fn speed(v: &serde_json::Value) -> f64 {
+    v["avg_frame_rate"].as_str().unwrap_or("0/1").split_once('/')
+        .and_then(|(a, b)| Some(a.parse::<f64>().ok()? / b.parse::<f64>().ok()?)).filter(|r| r.is_finite()).unwrap_or(0.0)
 }
 
 /// What the file should be. None: anything goes, the reading is only shown.
@@ -71,11 +151,14 @@ pub struct Want {
 }
 
 /// What usually cures a failed check.
-fn cure(name: &str) -> &'static str {
+pub fn cure(name: &str) -> &'static str {
     match name {
         "size" | "fps" => "render again with the size and speed that were asked for",
         "duration" => "make the scenes and the sound add up to the asked length",
         "freeze" => "shorten the hold, or keep something moving there",
+        "playable" => "encode it as H.264 with -pix_fmt yuv420p; many phones and browsers cannot show this kind",
+        "black" => "find out why nothing is shown there: a picture that did not load, a gap between scenes or a fade that is too long",
+        "flashes" => "slow the flashing down or make it smaller or weaker; fast flashing can cause seizures",
         "opening-motion" => "start with movement you can see, not with a title card",
         "audio" => "add the sound, or say that the film is silent on purpose",
         "loudness" => "change the level of the whole mix, for example with ffmpeg's loudnorm",
@@ -106,14 +189,22 @@ pub fn inspect(file: &Path, want: &Want, l: &Limits) -> Res<(Vec<Check>, f64)> {
     };
     let (w, h) = (v["width"].as_u64().unwrap_or(0), v["height"].as_u64().unwrap_or(0));
     add("size", want.size.is_none_or(|s| s == (w, h)), format!("{w}x{h}{}", want.size.map_or(String::new(), |s| format!(", wanted {}x{}", s.0, s.1))));
-    let rate = v["avg_frame_rate"].as_str().unwrap_or("0/1").split_once('/')
-        .and_then(|(a, b)| Some(a.parse::<f64>().ok()? / b.parse::<f64>().ok()?)).unwrap_or(0.0);
-    add("fps", rate.is_finite() && rate > 0.0 && want.fps.is_none_or(|f| (rate - f).abs() < 0.1), format!("{rate:.2}{}", want.fps.map_or(String::new(), |f| format!(", wanted {f}"))));
+    let rate = speed(&v);
+    add("fps", rate > 0.0 && want.fps.is_none_or(|f| (rate - f).abs() < 0.1), format!("{rate:.2}{}", want.fps.map_or(String::new(), |f| format!(", wanted {f}"))));
     let dur = j["format"]["duration"].as_str().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
     add("duration", dur > 0.0 && want.seconds.is_none_or(|s| (dur - s).abs() <= l.duration_tolerance_s),
         format!("{dur:.2}s{}", want.seconds.map_or(String::new(), |s| format!(", wanted {s:.2}s"))));
 
-    let (_, log) = ff(&[], file, &["-an", "-vf", "scale=270:-2,freezedetect=n=-60dB:d=0.2", "-f", "null", "-"])?;
+    // Known to stay dark on common players. Other codecs are the maker's choice and are only shown.
+    let (codec, pix) = (v["codec_name"].as_str().unwrap_or("nothing"), v["pix_fmt"].as_str().unwrap_or("unknown"));
+    add("playable", codec != "h264" || ["yuv420p", "yuvj420p"].contains(&pix), format!("{codec} {pix}"));
+
+    // One pass over the whole film: ffmpeg reports still and black stretches, and hands over tiny pictures to count flashes.
+    let (tiny, log) = ff(&[], file, &["-an", "-vf", "scale=270:-2,freezedetect=n=-60dB:d=0.2,blackdetect=d=0.1:pic_th=0.999:pix_th=0.03,scale=16:16:flags=area,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-"])?;
+    let (b, at) = black(&log);
+    add("black", b <= l.max_black_s, format!("longest black {b:.2}s at {at:.1}s (max {:.1})", l.max_black_s));
+    let (n, at) = flashes(&tiny, rate);
+    add("flashes", n <= l.max_flashes_per_s, format!("{n:.0} in one second at {at:.1}s (max {:.0})", l.max_flashes_per_s));
     let (f, at) = longest(&log, "freeze_start:", "freeze_end:", dur);
     add("freeze", f <= l.max_freeze_s, format!("longest still {f:.2}s at {at:.1}s (max {:.1})", l.max_freeze_s));
 
@@ -137,7 +228,18 @@ pub fn inspect(file: &Path, want: &Want, l: &Limits) -> Res<(Vec<Check>, f64)> {
     let p = val("Peak:").unwrap_or(f64::INFINITY);
     add("loudness", i >= l.lufs_min && i <= l.lufs_max, format!("{i:.1} LUFS ({} to {})", l.lufs_min, l.lufs_max));
     add("true-peak", p.is_finite() && p <= l.true_peak_max, format!("{p:.1} dBTP (max {})", l.true_peak_max));
-    let (s, at) = longest(&log, "silence_start:", "silence_end:", dur);
+    // The sound can be shorter than the picture. ffmpeg says nothing about the part where there is none.
+    let number = |k: &str| find("audio").and_then(|a| a[k].as_str().and_then(|s| s.parse::<f64>().ok()));
+    let begins = number("start_time").unwrap_or(0.0).max(0.0);
+    let ends = number("duration").map_or(dur, |d| begins + d);
+    // Times in ffmpeg's log start with the sound. A gap at its end goes on until the film ends.
+    let (mut s, mut at) = longest(&trailing(&log, ends, dur), "silence_start:", "silence_end:", dur);
+    if begins > s {
+        (s, at) = (begins, 0.0);
+    }
+    if dur - ends > s {
+        (s, at) = (dur - ends, ends);
+    }
     add("silence", s <= l.max_silence_s, format!("longest gap {s:.2}s at {at:.1}s (max {:.1})", l.max_silence_s));
     Ok((c, dur))
 }

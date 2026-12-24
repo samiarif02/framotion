@@ -8,17 +8,30 @@ spec.json -> render -> qc -> a person's yes -> gate -> publish
 
 ## Only checking a video that is already made
 
-`framotion check film.mp4 --sheet look.png` works for any video file, made with anything. No setup, no spec, no renderer, only ffmpeg. Each `FAIL` says the second and the usual cure; `look.png` shows 12 moments, so look at it. Add what was asked for: `--size 1080x1920`, `--fps 30`, `--seconds 15`, `--silent` for a film without sound. `--limit max_freeze_s=5` changes one limit for this check. The rest of this guide is for making videos and for approval.
+`framotion check film.mp4 --sheet look.png` works for any video file, made with anything. No setup, no spec, no renderer, only ffmpeg. Each `FAIL` says the second and the usual cure; `look.png` shows 12 moments, so look at it. Add what was asked for: `--size 1080x1920`, `--fps 30`, `--seconds 15`, `--silent` for a film without sound. `--limit max_freeze_s=5` changes one limit for this check. `--json` gives the answer as JSON for a script. Over MCP the tool `check` hands you the 12 moments as a picture. The rest of this guide is for making videos and for approval.
+
+## Whose model, whose tool
+
+Framotion has no model inside and asks for no key. **You** are the model: Claude, GPT, Gemini, a local one, it makes no difference. You write the film with the tool your person likes, and Framotion checks the result.
+
+| Your person has | Do this |
+|---|---|
+| A finished film from any tool: HyperFrames, Remotion, an editor, an AI video model | `framotion check film.mp4` |
+| The same, and a person has to approve it before it goes out | `framotion new my-post film.mp4`, fill in the words, then `render`, `qc`, `approve`, `gate` |
+| A Remotion project, and Framotion should start the render | `framotion setup --remotion <folder>`, then `framotion new my-clip remotion` |
+| Nothing yet | install with `--postyframes`, then `framotion new my-video` |
 
 ## Once on each computer
 
 ```
-framotion setup --approver ada --postyframes ./postyframes
+curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes
+framotion setup --approver ada
 framotion doctor
 ```
 
 - Ask your person whose name goes behind `--approver`. It is never you.
-- You need `ffmpeg` and one renderer. `doctor` names what is missing and where to get it.
+- `--postyframes` also installs that renderer. Leave it out when your films come from another tool. `setup` finds it by itself.
+- You need `ffmpeg`. A renderer is only needed to make films here. `doctor` names what is missing and where to get it.
 - This makes the folder `pack` with `pack.json` (approvers, limits, renderers) and `lessons.json`. Run later commands from the same place, or set `FRAMOTION_PACK` to that folder.
 
 ## Which renderer
@@ -31,6 +44,7 @@ framotion doctor
 | Licence | Apache-2.0 | its own. Free for individuals and companies of up to 3 people; larger ones pay: https://www.remotion.dev/license |
 
 No Remotion project yet and no wish for one? Take PostyFrames. `postyframes guide` teaches the film format.
+Any other tool: render there, then `framotion new my-post film.mp4`. It makes a spec with the size, speed and length of that film and a copy of it. When you change the film, copy the new one over `film.mp4` in the project and render again.
 For Remotion: `framotion setup --remotion <project folder>`. The folder needs its packages installed. `remotion_entry` and `remotion_public_dir` in `pack.json` say where its entry file and public folder are.
 
 ## Make one
@@ -74,7 +88,7 @@ Any change after step 4 (one frame, one word of the caption, the report) blocks 
 - `captions` and `assets` may be left out. Caption times start at 0 in each scene.
 - `audio`: a finished mix that replaces the film's own sound. Leave it out to keep the sound of the film.
 - `silent: true`: no sound, on purpose. Without it a video with no sound fails.
-- `renderer`: `{ "kind": "postyframes", "film": "film.html" }` or `{ "kind": "remotion", "composition": "Tea" }`.
+- `renderer`: `{ "kind": "postyframes", "film": "film.html" }`, `{ "kind": "remotion", "composition": "Tea" }`, or `{ "kind": "file", "file": "film.mp4" }` for a video that is already finished.
 - Unknown fields are errors. Paths stay inside the project folder.
 
 An image or carousel has `slides` in place of `fps`, `scenes` and `audio`. Each slide is the film at one moment, in publishing order:
@@ -90,11 +104,14 @@ An image or carousel has `slides` in place of `fps`, `scenes` and `audio`. Each 
 |---|---|---|
 | size, fps | the file differs from the spec | make film and spec the same |
 | duration | more than 0.1 s off | subtract overlapping transitions |
+| playable | H.264 that many phones and browsers show as black, such as yuv444p | encode with `-pix_fmt yuv420p` |
+| black | nothing is shown for more than 0.5 s | a picture did not load, a gap between scenes, a long fade |
+| flashes | more than 3 in one second over a quarter of the picture | flash slower, smaller or weaker. It can cause seizures. A warning sign, not a medical test |
 | freeze | the picture stands still too long | shorten the hold, or keep something moving |
 | opening-motion | almost nothing moves in the first 1.6 s | start with movement, not with a title card |
 | audio | sound is missing, or there although `silent` | add sound or say `silent` |
 | loudness, true-peak | outside -16 to -12 LUFS, or over -1 dBTP | change the level of the mix |
-| silence | a gap longer than 0.6 s | let a room tone or the voice go on |
+| silence | a gap longer than 0.6 s, also when the sound ends before the picture | let a room tone or the voice go on |
 | slide-count, readable, same-size, file-size | slides are missing, damaged, uneven or too big | render again, simplify the picture |
 | srgb, opaque, not-blank | wrong colours, see-through, or nearly empty | give the slide a solid ground |
 
