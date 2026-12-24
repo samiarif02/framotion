@@ -17,5 +17,8 @@
   {"name": "film-title", "group": "Story", "about": "A 3D title in fog: cold steel first, then the light turns it to gold", "width": 1920, "height": 1080, "fps": 30, "ms": 9000, "silent": false, "hook": "The Long Quiet"},
   {"name": "planet-reveal", "group": "Story", "about": "A planet comes out of the dark, gets its name and one fact", "width": 1920, "height": 1080, "fps": 30, "ms": 10600, "silent": false, "hook": "A planet in the dark"},
   {"name": "night-event", "group": "Story", "about": "A telescope turns up to a ringed planet while date and name come in", "width": 1920, "height": 1080, "fps": 30, "ms": 10000, "silent": true, "hook": "Look a little further"},
-  {"name": "outdoor-opening", "group": "Story", "about": "A tent goes up, the fire catches, then the date and the name", "width": 1080, "height": 1080, "fps": 30, "ms": 10000, "silent": true, "hook": "The season opens"}
+  {"name": "outdoor-opening", "group": "Story", "about": "A tent goes up, the fire catches, then the date and the name", "width": 1080, "height": 1080, "fps": 30, "ms": 10000, "silent": true, "hook": "The season opens"},
+  {"name": "remotion-launch", "group": "Remotion", "about": "A box drops on a doorstep, the camera dives into its label, the label is the app, and the box brings the name", "width": 1920, "height": 1080, "fps": 30, "ms": 11000, "silent": false, "hook": "Your parcel is here", "composition": "Launch"},
+  {"name": "remotion-keyboard", "group": "Remotion", "about": "A 3D keyboard types its own name, one key comes apart, then all keys move like water", "width": 1920, "height": 1080, "fps": 30, "ms": 9333, "silent": false, "hook": "The keyboard you hear first", "composition": "Keyboard"},
+  {"name": "remotion-reel", "group": "Remotion", "about": "Three tips, three pictures, and transitions to reuse: an iris, a pull and slats", "width": 1080, "height": 1920, "fps": 30, "ms": 12000, "silent": false, "hook": "Before you post", "composition": "Reel"}
 ]

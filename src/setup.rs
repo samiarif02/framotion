@@ -70,6 +70,15 @@ fn version(program: &str, args: &[&str]) -> Option<String> {
     Some(String::from_utf8_lossy(&o.stdout).lines().next()?.split(" Copyright").next()?.trim().to_string())
 }
 
+/// Whether Remotion's own browser is there. A download that was cut off leaves folders behind, so only the program counts.
+fn has_browser(d: &Path, deep: u8) -> bool {
+    std::fs::read_dir(d).into_iter().flatten().flatten().any(|f| {
+        let name = f.file_name().to_string_lossy().to_string();
+        let folder = f.path().is_dir();
+        (!folder && (name.starts_with("chrome-headless-shell") || name == "headless_shell" || name == "headless_shell.exe") && !name.ends_with(".zip")) || (folder && deep > 0 && has_browser(&f.path(), deep - 1))
+    })
+}
+
 /// What works on this computer and how to get the rest. True when it can be used; a renderer is optional.
 pub fn doctor(pack: Res<PathBuf>) -> (String, bool) {
     let mut out = vec![];
@@ -108,7 +117,8 @@ pub fn doctor(pack: Res<PathBuf>) -> (String, bool) {
         None => say(false, "remotion", "optional: `framotion setup --remotion <project folder>`. Companies of more than 3 people need a Remotion licence".into()),
         Some(d) if !d.join("node_modules/.bin/remotion").exists() => say(false, "remotion", format!("run your package manager's install in {}", d.display())),
         Some(d) => match version("node", &["-v"]) {
-            Some(v) => say(true, "remotion", format!("{} (node {v})", d.display())),
+            Some(v) => say(true, "remotion", format!("{} (node {v}){}", d.display(), if has_browser(&d.join("node_modules/.remotion"), 5) { "" } else {
+                ". The first render may fetch a browser of about 140 MB; `npx remotion browser ensure` there does it now and shows how far it is" })),
             None => say(false, "remotion", "install Node.js".into()),
         },
     };
@@ -126,6 +136,9 @@ const REMOTION: [(&str, &str); 1] = [("spec.json", include_str!("../examples/rem
 
 /// A small project that renders and passes, to be changed.
 pub fn new(dir: &str, kind: &str) -> Res<String> {
+    if kind == "remotion-project" {
+        return remotion_project(dir);
+    }
     let files: &[(&str, &str)] = match kind {
         "video" => &VIDEO,
         "carousel" => &CAROUSEL,
@@ -188,6 +201,9 @@ struct Template {
     ms: u64,
     silent: bool,
     hook: String,
+    /// Set for a film made with Remotion: its composition in the project that `new <dir> remotion-project` copies.
+    #[serde(default)]
+    composition: Option<String>,
 }
 
 fn templates() -> Vec<Template> {
@@ -204,7 +220,8 @@ pub fn list_templates() -> String {
         }
         out.push(format!("  {:19} {}x{}, {:.1}s{}. {}", t.name, t.width, t.height, t.ms as f64 / 1000.0, if t.silent { ", no sound" } else { "" }, t.about));
     }
-    out.push("\nStart one: `framotion new my-launch app-launch`. They need PostyFrames. See them move: https://framotion.vercel.app/#templates".into());
+    out.push("\nThe Remotion films live in one project. Get it once: `framotion new films remotion-project`".into());
+    out.push("Start one: `framotion new my-launch app-launch`. All others need PostyFrames. See them move: https://framotion.vercel.app/#templates".into());
     out.join("\n")
 }
 
@@ -224,14 +241,37 @@ fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn from_template(d: &Path, id: &str, t: &Template) -> Res<String> {
-    let dir = d.display();
-    copy_all(&templates_dir()?.join(&t.name), d).map_err(|e| format!("{dir}: {e}"))?;
-    write_json(&d.join("spec.json"), &serde_json::json!({
+fn spec_for(id: &str, t: &Template, renderer: serde_json::Value) -> serde_json::Value {
+    serde_json::json!({
         "version": 1, "kind": "video", "id": id, "hook": t.hook, "content_type": "video", "template": t.name,
         "width": t.width, "height": t.height, "fps": t.fps, "scenes": [{"id": "film", "duration_ms": t.ms}], "silent": t.silent,
-        "renderer": {"kind": "postyframes", "film": "film.html"},
+        "renderer": renderer,
         "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}
-    }))?;
+    })
+}
+
+/// The Remotion films as a project of their own, to be changed like any other.
+fn remotion_project(dir: &str) -> Res<String> {
+    let d = Path::new(dir);
+    if d.exists() {
+        return Err(format!("{dir} is there already"));
+    }
+    copy_all(&templates_dir()?.join("remotion-project"), d).map_err(|e| format!("{dir}: {e}"))?;
+    Ok(format!("made {dir}, a Remotion project with a launch film, a 3D keyboard and a reel. Remotion has its own licence, free for companies of up to 3 people: https://www.remotion.dev/license\nnext: cd {dir} && npm install && npx remotion browser ensure && cd .. && framotion setup --remotion {dir}\nthen: framotion new my-launch remotion-launch"))
+}
+
+fn from_template(d: &Path, id: &str, t: &Template) -> Res<String> {
+    let dir = d.display();
+    if let Some(c) = &t.composition {
+        let there = crate::pack::dir().and_then(|p| Pack::load(&p)).ok().and_then(|p| p.remotion_dir).map(|r| r.join("src").join(format!("{c}.tsx")));
+        let Some(source) = there.filter(|s| s.is_file()) else {
+            return Err(format!("{} is part of our Remotion project, which is not set up yet:\n  framotion new films remotion-project\n  cd films && npm install && npx remotion browser ensure && cd ..\n  framotion setup --remotion films\nthen this command again", t.name));
+        };
+        std::fs::create_dir_all(d).map_err(|e| format!("{dir}: {e}"))?;
+        write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "remotion", "composition": c})))?;
+        return Ok(format!("made {dir} from {}. It renders as it is. The names in it are invented: put yours at the top of {}, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name, source.display()));
+    }
+    copy_all(&templates_dir()?.join(&t.name), d).map_err(|e| format!("{dir}: {e}"))?;
+    write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "postyframes", "film": "film.html"})))?;
     Ok(format!("made {dir} from {}. It renders as it is. The names and numbers in it are invented: put yours at the top of {dir}/film.html, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name))
 }

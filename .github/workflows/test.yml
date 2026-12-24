@@ -53,6 +53,24 @@ jobs:
           for n in app-launch logo-sting; do $fm new "my-$n" "$n" && $fm render "my-$n" && $fm qc "my-$n"; done
           $fm approve my-app-launch ci "$($fm qc my-app-launch | sed -n 's/.*approval code //p' | tr -d '\r')" "test run"
           $fm gate my-app-launch
+  # The three Remotion films, the way a new user gets them.
+  remotion:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    env: { FRAMOTION_TEMPLATES: "${{ github.workspace }}/t/templates" }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -yq ffmpeg; else choco install ffmpeg -y --no-progress; fi
+      - run: cargo build --release --locked && mkdir t && sh tools/templates.sh t/t.tar.gz && tar -xzf t/t.tar.gz -C t
+      - run: |
+          fm=target/release/framotion
+          $fm setup --approver ci
+          $fm new films remotion-project && (cd films && npm ci --no-audit --no-fund && npx remotion browser ensure >/dev/null)
+          $fm setup --remotion films
+          for n in reel launch keyboard; do $fm new "my-$n" "remotion-$n" && $fm render "my-$n" && $fm qc "my-$n"; done
   container:
     runs-on: ubuntu-latest
     steps:

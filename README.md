@@ -39,6 +39,16 @@ There is no model inside and no key to connect. Your agent is the model: Claude 
 | A Remotion project | `framotion setup --remotion ./my-project` |
 | Nothing yet | the installer below with `--postyframes`, then `framotion new my-video` |
 
+Connect it once, and your agent knows it is there:
+
+```
+framotion connect                # what is on this computer
+framotion connect claude-code    # or codex, gemini, cursor, copilot, claude-desktop
+framotion connect other          # LM Studio with a local model, OpenCode, your own
+```
+
+An agent with a terminal needs none of this. Tell it: *run `framotion guide` and make me a launch video*.
+
 ## Get it
 
 It needs [ffmpeg](https://ffmpeg.org/download.html). On macOS and Linux this puts one program in `~/.framotion/bin`:
@@ -76,14 +86,23 @@ framotion qc my-video
 
 ### Start from a finished film
 
-19 templates: app launch, web app demo, 3D product, 3D logo, kinetic type, charts, maps, titles. [See them move](https://framotion.vercel.app/#templates).
+22 templates: app launch, web app demo, 3D products, 3D logo, kinetic type, reels, charts, maps, titles. [See them move](https://framotion.vercel.app/#templates).
 
 ```
 framotion templates
 framotion new my-launch app-launch
 ```
 
-They come with `--postyframes` and are made by the PostyFrames project (Apache-2.0). Every one passes `framotion qc` as it is.
+They come with `--postyframes`. 19 are made by the PostyFrames project (Apache-2.0) and drawn by its Rust engine. Three are ours and made with Remotion: a launch film, a 3D keyboard and a reel, with 3D and transitions to reuse. Get them with:
+
+```
+framotion new films remotion-project
+cd films && npm install && npx remotion browser ensure && cd ..
+framotion setup --remotion films
+framotion new my-launch remotion-launch
+```
+
+Every template passes `framotion qc` as it is.
 
 `framotion doctor` says what is missing and where to get it.
 
@@ -103,7 +122,7 @@ Agents that speak MCP run `framotion mcp`. The same engine is offered as tools: 
 
 ## It caught us first
 
-The first cut of [our own film](examples/launch) failed:
+The first cut of [our first film](examples/launch) failed:
 
 ```
 FAIL opening-motion  4.9 in first 1.6s (min 5.0)

@@ -1,6 +1,10 @@
 import React from "react";
 import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
+import { Keyboard } from "./Keyboard";
+import { Launch } from "./Launch";
+import { Reel } from "./Reel";
+
 const Tea: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -19,5 +23,10 @@ const Tea: React.FC = () => {
 };
 
 export const Root: React.FC = () => (
-  <Composition id="Tea" component={Tea} durationInFrames={120} fps={30} width={1080} height={1920} />
+  <>
+    <Composition id="Tea" component={Tea} durationInFrames={120} fps={30} width={1080} height={1920} />
+    <Composition id="Keyboard" component={Keyboard} durationInFrames={280} fps={30} width={1920} height={1080} />
+    <Composition id="Launch" component={Launch} durationInFrames={330} fps={30} width={1920} height={1080} />
+    <Composition id="Reel" component={Reel} durationInFrames={360} fps={30} width={1080} height={1920} />
+  </>
 );

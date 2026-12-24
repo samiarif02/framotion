@@ -24,8 +24,10 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `src/gate.rs` | approval and the gate |
 | `src/store.rs` | hashes and the manifest |
 | `src/pack.rs` | a brand's settings and lessons |
+| `src/connect.rs` | adds Framotion to the agents on a computer |
 | `src/mcp.rs` | the MCP server |
 | `GUIDE.md` | what `framotion guide` prints. A copy lies in `site/guide.md` |
+| `examples/remotion/` | our Remotion films, the script that makes their sound, and `showreel/`, the film on the website |
 | `examples/` | what `framotion new` writes, and our own film |
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |

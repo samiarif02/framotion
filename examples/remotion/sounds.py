@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Makes the sound of the three Remotion films from nothing: python3 sounds.py (needs numpy and ffmpeg).
+Every sound sits on a frame of its film. No recordings, no music from anyone else: these files are Apache-2.0 like the rest."""
+import pathlib, subprocess
+import numpy as np
+R, FPS = 48000, 30
+rng = np.random.default_rng(7)
+pub = pathlib.Path(__file__).parent / "project/public"
+T = lambda s: np.arange(int(s * R)) / R
+decay = lambda t, k: np.exp(-t * k)
+def low(x, hz):
+    f = np.fft.rfft(x); q = np.fft.rfftfreq(len(x), 1 / R); return np.fft.irfft(f / (1 + (q / hz) ** 4), len(x))
+def high(x, hz):
+    return x - low(x, hz)
+class Film:
+    def __init__(s, frames): s.n = int(frames / FPS * R); s.a = np.zeros((s.n + R * 4, 2))
+    def put(s, frame, x, vol=1.0, pan=0.0):
+        i = max(0, int(frame / FPS * R)); x = x[: len(s.a) - i]
+        s.a[i:i + len(x), 0] += x * vol * min(1, 1 - pan); s.a[i:i + len(x), 1] += x * vol * min(1, 1 + pan)
+    def save(s, name, lufs=-14):
+        a = s.a[: s.n].copy(); f = int(.25 * R); a[-f:] *= np.linspace(1, .12, f)[:, None]
+        a = np.tanh(a / np.abs(a).max() * 3.4)
+        p = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(R), "-ac", "2", "-i", "-", "-af",
+            f"loudnorm=I={lufs}:TP=-2:LRA=9,aresample=192000,alimiter=limit=0.66:level=0,aresample={R},lowpass=f=15000", "-c:a", "aac", "-b:a", "160k", str(pub / name)], input=a.astype("<f8").tobytes())
+        assert p.returncode == 0
+def thock(deep=1.0, bright=1.0):
+    t = T(.22); body = np.sin(2 * np.pi * (165 * deep * t + 9 * (1 - decay(t, 60)))) * decay(t, 34)
+    return body + .55 * np.sin(2 * np.pi * 410 * deep * t) * decay(t, 60) + bright * .5 * high(rng.normal(size=len(t)), 1800) * decay(t, 190)
+def boom(hz=52, k=5):
+    t = T(1.0); return np.sin(2 * np.pi * (hz * t + 2.6 * (1 - decay(t, 28)))) * decay(t, k) + .35 * low(rng.normal(size=len(t)), 900) * decay(t, 32)
+def whoosh(sec, lo=300, hi=3800, peak=.75):
+    t = T(sec); u = t / sec; n = rng.normal(size=len(t)); m = u ** 1.6
+    x = low(n, lo) * (1 - m) * 2.2 + (low(n, hi) - low(n, lo)) * m
+    return x * np.where(u < peak, (u / peak) ** 2.2, ((1 - u) / (1 - peak)) ** 1.4)
+def bell(hz, k=5, sec=1.4):
+    t = T(sec); return sum(v * np.sin(2 * np.pi * hz * h * t) * decay(t, k * d) for h, v, d in [(1, 1, 1), (2.0, .42, 1.6), (3.01, .2, 2.6), (5.4, .1, 5)]) * np.minimum(1, t * 500)
+def pop(hz=520): t = T(.13); return np.sin(2 * np.pi * (hz * t + 14 * t * t * 60 * .5)) * decay(t, 32) * np.minimum(1, t * 900)
+def tick(): t = T(.04); return high(rng.normal(size=len(t)), 2500) * decay(t, 170) + .5 * np.sin(2 * np.pi * 1900 * t) * decay(t, 130)
+def hat(k=70): t = T(.09); return high(rng.normal(size=len(t)), 7000) * decay(t, k)
+def kick(): t = T(.34); return np.sin(2 * np.pi * (48 * t + 3.4 * (1 - decay(t, 32)))) * decay(t, 11) + .25 * tick_pad(len(t))
+def tick_pad(n): x = np.zeros(n); k = tick(); x[: len(k)] = k; return x
+def bass(hz, sec=.22): t = T(sec); return np.tanh(2 * np.sin(2 * np.pi * hz * t) + .5 * np.sin(4 * np.pi * hz * t)) * decay(t, 7) * np.minimum(1, t * 300) * np.minimum(1, (sec - t) * 80)
+def room(frames, vol=.012):
+    n = rng.normal(size=int(frames / FPS * R)); return low(n, 700) * 2.2 * vol + n * vol * .12
+def pad(notes, sec, vol=.1):
+    t = T(sec); return vol * sum(np.sin(2 * np.pi * h * t + i) + .5 * np.sin(2 * np.pi * h * 1.003 * t) + .3 * np.sin(4 * np.pi * h * t) for i, h in enumerate(notes)) * np.minimum(1, t / .6) * np.minimum(1, (sec - t) / .5)
+
+def keyboard():
+    f = Film(280); f.put(0, room(280), 1.6)
+    for i in range(5):
+        f.put(13.4 + i * 11, thock(1 - .05 * (i % 3)), 1.0, (i - 2) * .16); f.put(18 + i * 11, tick(), .16, (i - 2) * .16)
+    f.put(80, whoosh(1.0, peak=.7), .16)
+    t = T(.9); f.put(92, np.sin(2 * np.pi * (300 * t + 5 * np.sin(2 * np.pi * 17 * t) * decay(t, 5))) * decay(t, 6), .34, .1)
+    for i in range(4): f.put(100 + i * 4, bell(520 + i * 130, 11, .6), .24, .25); f.put(121 + i * 13, tick(), .1, -.3 + i * .2)
+    f.put(158, whoosh(.75, peak=.94), .3); f.put(179, thock(.8), 1.3); f.put(179, boom(50, 8), .75)
+    # The wave runs outwards, so the keys sound in the order in which they move.
+    for r in range(4):
+        for c in range(12):
+            far = np.hypot(c + [0, .32, .55, .95][r] - 7.55, (r - 2) * 1.02); f.put(182 + far * 2.9 + rng.uniform(0, .8), thock(rng.uniform(.85, 1.45), .7), .34 * np.exp(-far * .07), np.clip((c - 7) / 9, -.6, .6))
+    f.put(213, thock(.62), 1.0); f.put(213, boom(44, 4), .8)
+    for h in (196, 294, 392): f.put(214, bell(h, 3, 2.2), .2)
+    f.save("keyboard.m4a")
+
+def launch():
+    f = Film(330); f.put(0, room(330), 1.4); f.put(0, pad([98, 146.8, 196], 4.0, .035)); f.put(0, whoosh(.44, peak=.95), .3, .3)
+    f.put(13, boom(58, 7), 1.1, .15); f.put(13, thock(.7), .6, .15); f.put(29, boom(66, 13), .5, .15)
+    for i in range(4): f.put(18 + i * 3, tick(), .12, -.4)
+    for i, h in enumerate((294, 247, 220)): f.put(64 + i * 5, bell(h, 4), .26, -.3)
+    f.put(52, whoosh(1.0, peak=.6), .16); f.put(86, whoosh(.95, 300, 5200, .9), .62); f.put(112, boom(62, 7), .7)
+    notes = [392, 494, 587, 784, 587, 494, 440, 587]
+    for b in range(17): f.put(114 + b * 7.5, bell(notes[b % 8], 7, .7), .17, -.35 + .1 * (b % 8)); (b % 2 == 0) and f.put(114 + b * 7.5, bass([98, 98, 73.4, 82.4][(b // 4) % 4], .3), .24)
+    for i in range(12): f.put(112 + i * 1.5, pop(420 + i * 38), .1, -.5 + i * .05)
+    for i in range(3): f.put(138 + i * 6, bell(880 + i * 110, 7, .8), .17, -.2 + i * .2)
+    f.put(168, tick(), .7, .3); f.put(168, thock(1.3), .4, .3)
+    for i, h in enumerate((784, 988, 1175)): f.put(177 + i * 3, bell(h, 4, 1.6), .28, .25)
+    f.put(218, whoosh(.8, 250, 4200, .86), .55); f.put(240, boom(55, 6), .7); f.put(243, whoosh(.8, 300, 2500, .4), .16); f.put(254, whoosh(.7, 900, 7000, .5), .13)
+    for i, h in enumerate((196, 294, 392, 494, 784)): f.put(264 + i * 1.6, bell(h, 2.2, 2.6), .3, -.3 + i * .15)
+    f.put(262, pad([98, 146.8, 196, 247], 2.4, .06)); f.put(266, boom(49, 5), .6); f.save("launch.m4a")
+
+def reel():
+    f = Film(360); f.put(0, room(360), 1.6)
+    line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
+    for h in range(48):
+        at = h * 7.5; hush = 77 <= at < 117
+        if hush: continue
+        if h % 2 == 0: f.put(at, kick(), .8)
+        f.put(at, hat(48 if h % 4 == 3 else 80), .11 if h % 2 else .06, .2); f.put(at + (3.75 if h % 4 == 1 else 0), bass(line[h % 8]), .34)
+        if h % 8 == 4: t = T(.2); f.put(at, high(rng.normal(size=len(t)), 1200) * decay(t, 26), .22)
+    for a in (0, 5, 15): f.put(a, boom(70, 14), .4)
+    f.put(46, whoosh(.65, 400, 6000, .92), .5); f.put(124, whoosh(.65, 300, 4000, .6), .42)
+    for i in range(6): f.put(200 + i * 1.8, tick(), .5, -.5 + i * .2); f.put(200 + i * 1.8, pop(300 + i * 70), .16, -.5 + i * .2)
+    f.put(77, pop(160), .5); f.put(116, boom(80, 12), .5)
+    for i in range(10): f.put(133 + 41 * (1 - (1 - i / 10) ** 2) ** .9, tick(), .26, .35)
+    f.put(172, bell(784, 5), .34, .3); f.put(178, bell(1175, 5), .26, .3)
+    for i in range(6): f.put(221 + i * 2, tick(), .16)
+    f.put(250, whoosh(.42, 400, 5000, .95), .4); f.put(262, thock(.7), 1.0); f.put(262, boom(60, 9), .7); f.put(279, whoosh(.62, 400, 6000, .92), .5)
+    f.put(291, pop(300), .4); f.put(313, thock(1.1), .9)
+    for i, h in enumerate((587, 880, 1175)): f.put(314 + i * 2, bell(h, 4, 1.5), .26, -.2 + i * .2)
+    f.save("reel.m4a")
+
+def showreel():
+    """The film on the website: one flight along a wall of films. The camera's stops are in project/showreel/index.tsx."""
+    f = Film(570); f.put(0, room(570), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
+    for i in range(5): f.put(9.4 + i * 9, thock(1 - .05 * (i % 3)), .8, (i - 2) * .16)
+    for h in range(56):
+        at = 52 + h * 7.5
+        if at > 478: break
+        if h % 2 == 0: f.put(at, kick(), .75)
+        f.put(at, hat(48 if h % 4 == 3 else 80), .11 if h % 2 else .06, .2); f.put(at + (3.75 if h % 4 == 1 else 0), bass(line[h % 8]), .32)
+        if h % 8 == 4: t = T(.2); f.put(at, high(rng.normal(size=len(t)), 1200) * decay(t, 26), .2)
+        if h % 2: f.put(at, bell([392, 494, 587, 784, 587, 494, 440, 587][(h // 2) % 8], 7, .7), .1, -.3 + .08 * (h % 8))
+    for a in (50, 116, 176, 232, 288, 344, 400): f.put(a, whoosh(.95, 300, 5200, .62), .34)
+    for i in range(22): f.put(446 + i * 1.6, pop(520 + i * 34), .2, -.6 + i * .055)
+    f.put(484, boom(50, 4), .9); f.put(484, pad([98, 146.8, 196, 247], 2.8, .06))
+    for i, h in enumerate((196, 294, 392, 494, 784)): f.put(486 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
+    f.save("../showreel/showreel.m4a")
+
+keyboard(); launch(); reel(); showreel()

@@ -1,5 +1,5 @@
 //! Every command as words in, text out. The terminal and the MCP server both use this.
-use crate::{check, gate, mcp, pack, qc, render, setup, spec::Spec, store::*, Res};
+use crate::{check, connect, gate, mcp, pack, qc, render, setup, spec::Spec, store::*, Res};
 use std::path::PathBuf;
 
 pub const GUIDE: &str = include_str!("../GUIDE.md");
@@ -12,9 +12,11 @@ Any video, made with anything
 Start
   guide                                     how to use this, written for agents. Read it first
   setup    --approver <name> [--postyframes <file>] [--remotion <folder>] [--pack <folder>] [--name <brand>]
+  connect  [claude-code|codex|gemini|cursor|copilot|claude-desktop|other]
+                                            tell your own agent that Framotion is here. Alone: what it finds
   doctor                                    what is installed, what is missing, how to get it
   new      <dir> [video|carousel|remotion]  a small project that renders and passes
-  templates                                 19 finished films to start from: launch, product, 3D, reels, numbers
+  templates                                 22 finished films to start from: launch, product, 3D, reels, numbers
   new      <dir> <template>                 a project from one of them
   new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
 
@@ -47,6 +49,8 @@ pub fn run(a: &[&str]) -> Res<String> {
         ["guide"] => Ok(GUIDE.trim_end().into()),
         ["check", file, rest @ ..] => check::check(file, rest),
         ["setup", rest @ ..] => setup::setup(rest),
+        ["connect"] => connect::connect(None),
+        ["connect", who] => connect::connect(Some(who)),
         ["doctor"] => match setup::doctor(pack::dir()) {
             (text, true) => Ok(text),
             (text, false) => Err(text),

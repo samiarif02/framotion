@@ -11,7 +11,7 @@
 <meta name="google-site-verification" content="-LotYeZRuSiFxZIIR3IES774OnTuSc5HQt9MjGvP-ew">
 <link rel="alternate" type="text/markdown" href="guide.md" title="Guide for agents">
 <link rel="alternate" type="text/plain" href="llms.txt" title="Short form for agents">
-<meta property="og:image" content="https://framotion.vercel.app/launch.jpg">
+<meta property="og:image" content="https://framotion.vercel.app/showreel.jpg">
 <meta property="og:url" content="https://framotion.vercel.app/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0c0c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff4d2e'/%3E%3C/svg%3E">
 <style>
@@ -35,8 +35,9 @@ header { background: var(--ink); color: #fff; padding-top: 24px }
 header .btn { background: #fff; color: var(--ink) }
 nav { display: flex; gap: 28px; align-items: baseline; margin-bottom: clamp(36px, 5vw, 64px); font-weight: 600 }
 nav b { font-stretch: 125%; font-weight: 800; font-size: 22px; letter-spacing: -.03em; margin-right: auto }
-header .two { grid-template-columns: 1.45fr 1fr; align-items: center }
-header video { display: block; width: 100%; height: auto; max-height: 78vh; aspect-ratio: 4/5; object-fit: contain; object-position: right }
+.top { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: end }
+.top .lead { margin-top: 0 }
+header video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; margin-top: clamp(32px, 4vw, 56px) }
 .go { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 36px; font-weight: 700 }
 .btn { background: var(--ink); color: #fff; text-decoration: none; padding: 16px 26px; border-radius: 99px }
 
@@ -75,9 +76,8 @@ footer { background: var(--green); padding-block: 48px; display: flex; flex-wrap
 footer span { margin-right: auto }
 
 @media (max-width: 820px) {
-  .two, header .two { grid-template-columns: 1fr }
+  .two, .top { grid-template-columns: 1fr }
   pre { font-size: 12px; padding: 18px }
-  header video { max-height: none }
   nav { gap: 6px 18px; flex-wrap: wrap }
   nav b { flex-basis: 100% }
   .strip { grid-template-columns: repeat(6, 1fr) }
@@ -99,19 +99,19 @@ footer span { margin-right: auto }
 
 <header>
   <nav><b>Framotion</b><a href="#templates">Templates</a><a href="/blog">Blog</a><a href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
-  <div class="two">
+  <div class="top">
+    <h1>Agents make the&nbsp;video.<br>This proves it's&nbsp;ready.</h1>
     <div>
-      <h1>Agents make the&nbsp;video.<br>This proves it's&nbsp;ready.</h1>
-      <p class="lead">Framotion is an open-source command-line engine for AI agents. It renders the film, measures the finished file, and holds it until a person says yes to that exact version.</p>
-      <div class="go"><a class="btn" href="#templates">See the templates</a><a href="#check">Check a video</a><a href="guide.md">I'm an agent, give me the guide</a></div>
+      <p class="lead">Free and open source. Your agent starts from a finished film or brings its own, Framotion measures the result, and nothing goes out until you say yes to that exact version.</p>
+      <div class="go"><a class="btn" href="#templates">See the templates</a><a href="#check">Check a video</a></div>
     </div>
-    <video src="launch.mp4" poster="launch.jpg" width="1080" height="1350" controls muted playsinline loop preload="metadata" aria-label="A 13 second film made by an agent: a film is checked, one frame is swapped, it is blocked, and a person says yes"></video>
   </div>
+  <video id="reel" src="showreel.mp4" poster="showreel.jpg" width="1280" height="720" controls muted playsinline loop preload="metadata" aria-label="A flight along a wall of 22 films: a 3D keyboard, a parcel, a lamp that comes apart, a golden logo, an island. At the end each film gets a green tick"></video>
 </header>
 
 <section id="templates">
   <h2>Start from a finished&nbsp;film.</h2>
-  <p class="lead">19 templates: launches, product demos, 3D, reels, charts and titles. Your agent changes the words, colours and pictures. Every one passes the checks as it is.</p>
+  <p class="lead">22 templates: launches, product demos, 3D, reels, charts and titles. Your agent changes the words, colours and pictures. Every one passes the checks as it is.</p>
   <pre tabindex="0"><code>framotion new my-launch app-launch
 framotion render my-launch</code></pre>
   <button id="play" class="light">Stop the films</button>
@@ -119,27 +119,32 @@ framotion render my-launch</code></pre>
   <div class="row">
     <figure class="wide" style="--r:1.7778;--m:1"><video src="films/product-demo-3d.mp4" poster="films/product-demo-3d.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A thing comes apart in the air with every part named, gets a new part and works again"></video><figcaption>3D product, taken apart<code>product-demo-3d</code></figcaption></figure>
     <figure class="tall" style="--r:0.5625;--m:2"><video src="films/app-launch.mp4" poster="films/app-launch.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A new app on a phone that is really used: three taps, three screens, then the name"></video><figcaption>App launch<code>app-launch</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:4"><video src="films/film-title.mp4" poster="films/film-title.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D title in fog: cold steel first, then the light turns it to gold"></video><figcaption>3D title<code>film-title</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:5"><video src="films/film-title.mp4" poster="films/film-title.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D title in fog: cold steel first, then the light turns it to gold"></video><figcaption>3D title<code>film-title</code></figcaption></figure>
   </div>
   <div class="row">
-    <figure class="tall" style="--r:0.5625;--m:3"><video src="films/kinetic-type.mp4" poster="films/kinetic-type.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A sentence that does what it says: heavy falls, small shrinks, tall grows"></video><figcaption>Kinetic type<code>kinetic-type</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:7"><video src="films/logo-sting.mp4" poster="films/logo-sting.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A flat logo becomes a solid body that swings round and catches the light"></video><figcaption>3D logo<code>logo-sting</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:5"><video src="films/event-invite.mp4" poster="films/event-invite.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Rings of colour run out of the big letters to the beat and end as a poster"></video><figcaption>Event invitation<code>event-invite</code></figcaption></figure>
-    <figure class="square" style="--r:1.0000;--m:9"><video src="films/product-turntable.mp4" poster="films/product-turntable.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A product turning in studio light on a mirror floor, with three facts"></video><figcaption>Product turntable<code>product-turntable</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:4"><video src="films/remotion-launch.mp4" poster="films/remotion-launch.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A box drops on a doorstep, the camera dives into its label, the label is the app, and the box brings the name"></video><figcaption>Launch film, Remotion<code>remotion-launch</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:3"><video src="films/remotion-reel.mp4" poster="films/remotion-reel.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Three tips, three pictures, and transitions to reuse: an iris, a pull and slats"></video><figcaption>Tips reel, Remotion<code>remotion-reel</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:7"><video src="films/remotion-keyboard.mp4" poster="films/remotion-keyboard.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A 3D keyboard types its own name, one key comes apart, then all keys move like water"></video><figcaption>3D product, Remotion<code>remotion-keyboard</code></figcaption></figure>
   </div>
   <div class="row">
-    <figure class="wide" style="--r:1.7778;--m:11"><video src="films/data-chart.mp4" poster="films/data-chart.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A table as bars, line and ring: the bars turn to water and a ferry sails on it"></video><figcaption>Data chart<code>data-chart</code></figcaption></figure>
-    <figure class="tall" style="--r:0.5625;--m:6"><video src="films/travel-product.mp4" poster="films/travel-product.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A suitcase rolls in, the handle comes up, it slides into a cabin frame"></video><figcaption>Travel product<code>travel-product</code></figcaption></figure>
-    <figure class="wide" style="--r:1.7778;--m:8"><video src="films/map-route.mp4" poster="films/map-route.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A line travels over a 3D island from stop to stop, then the whole trip from above"></video><figcaption>Map route<code>map-route</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:6"><video src="films/kinetic-type.mp4" poster="films/kinetic-type.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A sentence that does what it says: heavy falls, small shrinks, tall grows"></video><figcaption>Kinetic type<code>kinetic-type</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:8"><video src="films/logo-sting.mp4" poster="films/logo-sting.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A flat logo becomes a solid body that swings round and catches the light"></video><figcaption>3D logo<code>logo-sting</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:6"><video src="films/event-invite.mp4" poster="films/event-invite.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Rings of colour run out of the big letters to the beat and end as a poster"></video><figcaption>Event invitation<code>event-invite</code></figcaption></figure>
+    <figure class="square" style="--r:1.0000;--m:11"><video src="films/product-turntable.mp4" poster="films/product-turntable.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A product turning in studio light on a mirror floor, with three facts"></video><figcaption>Product turntable<code>product-turntable</code></figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="wide" style="--r:1.7778;--m:10"><video src="films/data-chart.mp4" poster="films/data-chart.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A table as bars, line and ring: the bars turn to water and a ferry sails on it"></video><figcaption>Data chart<code>data-chart</code></figcaption></figure>
+    <figure class="tall" style="--r:0.5625;--m:9"><video src="films/travel-product.mp4" poster="films/travel-product.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="A suitcase rolls in, the handle comes up, it slides into a cabin frame"></video><figcaption>Travel product<code>travel-product</code></figcaption></figure>
+    <figure class="wide" style="--r:1.7778;--m:12"><video src="films/map-route.mp4" poster="films/map-route.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A line travels over a 3D island from stop to stop, then the whole trip from above"></video><figcaption>Map route<code>map-route</code></figcaption></figure>
   </div>
   <div class="row">
     <figure class="wide" style="--r:1.7778;--m:14"><video src="films/release-notes.mp4" poster="films/release-notes.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="The version number turns over, then three changes are shown by what they do"></video><figcaption>Release notes<code>release-notes</code></figcaption></figure>
-    <figure class="square" style="--r:1.0000;--m:10"><video src="films/number-of-the-week.mp4" poster="films/number-of-the-week.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="Seven days from a CSV file pile up as dots and become one number"></video><figcaption>Number of the week<code>number-of-the-week</code></figcaption></figure>
+    <figure class="square" style="--r:1.0000;--m:11"><video src="films/number-of-the-week.mp4" poster="films/number-of-the-week.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="Seven days from a CSV file pile up as dots and become one number"></video><figcaption>Number of the week<code>number-of-the-week</code></figcaption></figure>
     <figure class="wide" style="--r:1.7778;--m:0"><video src="films/product-demo.mp4" poster="films/product-demo.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="One task in a web app from problem to solved: the cursor clicks, drags and the colour turns"></video><figcaption>Web app demo<code>product-demo</code></figcaption></figure>
   </div>
   <div class="row">
     <figure class="wide" style="--r:1.7778;--m:17"><video src="films/planet-reveal.mp4" poster="films/planet-reveal.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A planet comes out of the dark, gets its name and one fact"></video><figcaption>Planet reveal<code>planet-reveal</code></figcaption></figure>
-    <figure class="square" style="--r:1.0000;--m:12"><video src="films/price-of-the-day.mp4" poster="films/price-of-the-day.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A cup fills, the price from a small file gets a hand-drawn ring"></video><figcaption>Price of the day<code>price-of-the-day</code></figcaption></figure>
+    <figure class="square" style="--r:1.0000;--m:13"><video src="films/price-of-the-day.mp4" poster="films/price-of-the-day.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A cup fills, the price from a small file gets a hand-drawn ring"></video><figcaption>Price of the day<code>price-of-the-day</code></figcaption></figure>
     <figure class="wide" style="--r:1.7778;--m:18"><video src="films/article-highlight.mp4" poster="films/article-highlight.jpg" width="768" height="432" muted loop playsinline preload="none" aria-label="A newspaper page: a marker draws over the sentence that counts and it ends large"></video><figcaption>Article highlight<code>article-highlight</code></figcaption></figure>
   </div>
   <div class="row">
@@ -148,7 +153,7 @@ framotion render my-launch</code></pre>
     <figure class="square" style="--r:1.0000;--m:15"><video src="films/outdoor-opening.mp4" poster="films/outdoor-opening.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A tent goes up, the fire catches, then the date and the name"></video><figcaption>Outdoor opening<code>outdoor-opening</code></figcaption></figure>
   </div>
   <!-- /films -->
-  <p class="note">The films are made by the open-source <a href="https://github.com/xhusnain/postyframes">PostyFrames</a> project and drawn by its Rust engine, on your computer. The companies in them are invented.</p>
+  <p class="note">The three marked Remotion are ours. The others are made by the open-source <a href="https://github.com/xhusnain/postyframes">PostyFrames</a> project and drawn by its Rust engine. All of them render on your computer. The companies in them are invented.</p>
 </section>
 
 <section id="gate">
@@ -196,7 +201,7 @@ checks failed</code></pre>
     <tr><td>Size, speed and length</td><td>Exactly what the spec asked for</td></tr>
     <tr><td>Slides</td><td>Not damaged, see-through, blank or in the wrong colours</td></tr>
   </table>
-  <p class="lead">It caught us first. The first cut of the film at the top got <span class="fail">FAIL opening-motion 4.9 (min 5.0)</span>. The ball was too small to notice, so we made it larger. The limits are yours to change.</p>
+  <p class="lead">It caught us first. The first cut of our first film got <span class="fail">FAIL opening-motion 4.9 (min 5.0)</span>. The ball was too small to notice, so we made it larger. The limits are yours to change.</p>
 </section>
 
 <section id="made">
@@ -216,7 +221,7 @@ checks failed</code></pre>
   <div class="two">
     <div>
       <h2>Works with any model.</h2>
-      <p class="lead">There is no model inside and no key to connect. Your agent is the model: Claude, GPT, Gemini or a local one. If your agent can use a terminal, it can use Framotion. If it speaks MCP, run <code>framotion mcp</code>.</p>
+      <p class="lead">There is no model inside and no key to connect. Your agent is the model: Claude, GPT, Gemini or a local one. If your agent can use a terminal, it can use Framotion. If not, <code>framotion connect</code> finds Claude, Codex, Cursor, Gemini or Copilot on your computer and connects them.</p>
       <p class="lead">You need ffmpeg. <code>--postyframes</code> also brings the renderer and the templates. On Windows, <a href="https://github.com/samiarif02/framotion#get-it">use PowerShell</a>. <code>framotion doctor</code> says what is missing.</p>
     </div>
     <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --postyframes
@@ -286,7 +291,7 @@ const film = document.querySelector('video')
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {})
 
 // Films play only while they can be seen, and not for people who asked for less movement.
-const films = [...document.querySelectorAll(".row video")], stop = document.getElementById("play");
+const films = [...document.querySelectorAll(".row video, #reel")], stop = document.getElementById("play");
 let moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen = new Set();
 const run = v => moving && seen.has(v) ? v.play().catch(() => {}) : v.pause();

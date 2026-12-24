@@ -16,7 +16,7 @@ const TOOLS: [Tool; 11] = [
         ("seconds", "The length it should have"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
-    ("templates", "19 finished films to start from: app launch, product demo, 3D product, logo, reels, charts, maps, titles. Pass a name to new.", &[], 0, true),
+    ("templates", "22 finished films to start from: app launch, product demo, 3D product, logo, reels, charts, maps, titles. Pass a name to new.", &[], 0, true),
     ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion, a name from templates, or the path of a finished .mp4 made with any other tool. Without it: video")], 1, false),
     ("validate", "Check spec.json and list every problem at once.", &[DIR], 1, true),
     ("render", "Make the video or the slides. Clears an earlier approval. Can take minutes.", &[DIR], 1, false),
