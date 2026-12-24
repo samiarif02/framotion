@@ -4,9 +4,9 @@ import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 films = {t["name"]: t for t in json.loads((root / "templates/index.json").read_text())}
 # Only films we made ourselves are shown here.
-title = {"remotion-launch": "Launch film", "remotion-keyboard": "3D product", "remotion-reel": "Tips reel"}
+title = {"remotion-launch": "Launch film", "remotion-keyboard": "3D product", "remotion-reel": "Tips reel", "remotion-dominoes": "Web app demo", "remotion-balloon": "3D logo"}
 # Films in a row share one height, so shapes are mixed on purpose. The number is the place on a phone, two columns wide.
-rows = [[("remotion-launch", 0), ("remotion-reel", 1), ("remotion-keyboard", 2)]]
+rows = [[("remotion-dominoes", 0), ("remotion-reel", 2), ("remotion-balloon", 1)], [("remotion-launch", 3), ("remotion-keyboard", 4)]]
 out = []
 for row in rows:
     out.append('  <div class="row">')

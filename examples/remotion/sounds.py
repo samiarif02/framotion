@@ -98,6 +98,42 @@ def reel():
     for i, h in enumerate((587, 880, 1175)): f.put(314 + i * 2, bell(h, 4, 1.5), .26, -.2 + i * .2)
     f.save("reel.m4a")
 
+def balloon():
+    f = Film(165); f.put(0, room(165), 1.7)
+    # Five breaths, each one higher because the balloon gets tighter, and rubber that squeaks at every loop.
+    for i, at in enumerate((0, 15, 30, 45, 59)):
+        t = T(.5); n = rng.normal(size=len(t)); u = t / .5
+        f.put(at, (low(n, 700 + 260 * i) - low(n, 180)) * np.sin(np.pi * u ** .6) ** 1.5, 1.0, -.4 + .2 * i)
+        f.put(at, np.sin(2 * np.pi * np.cumsum(70 + 22 * i + 60 * u) / R) * np.sin(np.pi * u) ** 1.2, .42, -.4 + .2 * i)
+    for i, at in enumerate((18, 34, 52, 66)):
+        t = T(.2); hz = 520 + 130 * i + 260 * np.sin(2 * np.pi * 3.2 * t) + 30 * np.sin(2 * np.pi * 61 * t)
+        f.put(at, np.tanh(2.4 * np.sin(2 * np.pi * np.cumsum(hz) / R)) * np.sin(np.pi * t / .2) ** 2, .13, -.3 + .2 * i)
+    t = T(1.1); f.put(74, np.sin(2 * np.pi * (118 * t + 3.4 * np.sin(2 * np.pi * 3.1 * t) * decay(t, 3.2))) * decay(t, 4), .95); f.put(74, boom(58, 6), .7); f.put(74, pop(330), .5)
+    for i, h in enumerate((349, 440, 523, 698, 880)): f.put(75 + i * 2, bell(h, 2.4, 2.4), .27, -.3 + i * .15)
+    f.put(76, pad([87.3, 174.6, 220, 261.6], 2.95, .07))
+    for i in range(6): f.put(90 + i * 4, pop(420 + 50 * (i % 3)), .13, -.3 + i * .1)
+    for i, h in enumerate((523, 587, 698, 587, 523, 440)): f.put(100 + i * 9, bell(h, 5, .9), .13, .3 - i * .1)
+    f.save("balloon.m4a")
+
+def dominoes():
+    f = Film(330); f.put(0, room(330), 1.6)
+    # A dry little waiting tune, then every invoice is a note of a rising scale.
+    wait = [294, 0, 294, 0, 277, 0, 294, 0, 330, 0, 294, 0, 277, 0]
+    for i, h in enumerate(wait):
+        f.put(i * 7.5, thock(1.5, .5), .16, -.2)
+        if h: f.put(i * 7.5, bell(h, 9, .6), .22, .1)
+    f.put(0, boom(66, 12), .5); f.put(40, whoosh(1.2, 250, 2400, .5), .2); f.put(76, pop(260), .24)
+    f.put(112, tick(), .9); f.put(112, thock(1.2), .7); f.put(116, whoosh(.7, 300, 3000, .8), .22)
+    scale = [294, 330, 370, 440, 494, 587, 659, 740, 880, 988, 1175, 1319]
+    for i in range(24):
+        at = 117 + i * 3.3 + 12; pan = -.35 + .7 * (i / 23)
+        f.put(at, thock(1.15 - .012 * i, .9), .62, pan); f.put(at, bell(scale[i // 2] * (1 if i % 2 else .5), 6, .9), .2 + .006 * i, pan)
+    for b in range(12): f.put(129 + b * 7.5, kick(), .42); f.put(132.75 + b * 7.5, hat(70), .08, .2)
+    f.put(206, whoosh(1.5, 250, 3600, .72), .34)
+    for i, h in enumerate((294, 440, 587, 740, 880)): f.put(251 + i * 1.6, bell(h, 2.2, 2.6), .32, -.3 + i * .15)
+    f.put(250, boom(49, 5), .85); f.put(251, pad([147, 220, 294, 370], 2.5, .055)); f.put(262, thock(.7), .7)
+    f.save("dominoes.m4a")
+
 def showreel():
     """The film on the website: one flight along a wall of films. The camera's stops are in project/showreel/index.tsx."""
     f = Film(570); f.put(0, room(570), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -115,4 +151,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(486 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a")
 
-keyboard(); launch(); reel(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); showreel()

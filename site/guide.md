@@ -48,13 +48,13 @@ framotion doctor
 
 No Remotion project yet and no wish for one? Take PostyFrames. `postyframes guide` teaches the film format.
 Any other tool: render there, then `framotion new my-post film.mp4`. It makes a spec with the size, speed and length of that film and a copy of it. When you change the film, copy the new one over `film.mp4` in the project and render again.
-No Remotion project yet, but React is what your person wants? `framotion new films remotion-project` gives one with three films: a launch, a 3D product and a reel. Their words and colours stand at the top of each file in `src`; `kit.tsx` holds the typeface, the curves and words that rise, and `Reel.tsx` three transitions to reuse.
+No Remotion project yet, but React is what your person wants? `framotion new films remotion-project` gives one with our films: a launch, a web app demo, a 3D product and a reel. Their words and colours stand at the top of each file in `src`; `kit.tsx` holds the typeface, the curves and words that rise, and `Reel.tsx` three transitions to reuse.
 For Remotion: `framotion setup --remotion <project folder>`. The folder needs its packages installed. `remotion_entry` and `remotion_public_dir` in `pack.json` say where its entry file and public folder are.
 
 ## Make one
 
 1. `framotion new my-video` (or `framotion new my-post carousel`, `framotion new my-clip remotion`). It renders and passes as it is.
-   Or start from one of 22 finished films: `framotion templates` lists them, `framotion new my-launch app-launch` takes one. Its words, colours and pictures stand at the top of `film.html`. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
+   Or start from one of 24 finished films: `framotion templates` lists them, `framotion new my-launch app-launch` takes one. Its words, colours and pictures stand at the top of `film.html`. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
 2. `framotion lessons` prints rules this brand has already learned. Follow them.
 3. Change `spec.json` and the film. `framotion validate my-video` lists every problem at once.
 4. `framotion render my-video`. The result lies in `my-video/artifacts/` under its own hash and is read-only.

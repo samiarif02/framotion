@@ -86,14 +86,14 @@ framotion qc my-video
 
 ### Start from a finished film
 
-22 templates: app launch, web app demo, 3D products, 3D logo, kinetic type, reels, charts, maps, titles. [See our own move](https://framotion.vercel.app/#templates).
+24 templates: app launch, web app demo, 3D products, 3D logo, kinetic type, reels, charts, maps, titles. [See our own move](https://framotion.vercel.app/#templates).
 
 ```
 framotion templates
 framotion new my-launch app-launch
 ```
 
-They come with `--postyframes`. 19 are made by the PostyFrames project (Apache-2.0) and drawn by its Rust engine. Three are ours and made with Remotion: a launch film, a 3D keyboard and a reel, with 3D and transitions to reuse. Get them with:
+They come with `--postyframes`. 19 are made by the PostyFrames project (Apache-2.0) and drawn by its Rust engine. Four are ours and made with Remotion: a launch film, a web app as falling dominoes, a 3D keyboard and a reel, with 3D and transitions to reuse. Get them with:
 
 ```
 framotion new films remotion-project

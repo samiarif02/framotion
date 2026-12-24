@@ -122,7 +122,7 @@ fn a_template_becomes_a_project_or_says_where_to_get_it() {
     let d = folder("template");
     let (ok, list) = run(&d, &["templates"]);
     let names: Vec<&str> = list.lines().filter_map(|l| l.strip_prefix("  ")?.split_whitespace().next()).collect();
-    assert!(ok && names.len() == 22 && framotion::commands::HELP.contains("22 finished films"), "{list}");
+    assert!(ok && names.len() == 24 && framotion::commands::HELP.contains("24 finished films"), "{list}");
     assert!(run(&d, &["new", "clip", "app-launch"]).1.contains("install.sh"));
     assert!(!d.join("clip").exists());
     std::fs::create_dir_all(d.join("t/app-launch/screens")).unwrap();

@@ -20,7 +20,7 @@ Start
                                             tell your own agent that Framotion is here. Alone: what it finds
   doctor                                    what is installed, what is missing, how to get it
   new      <dir> [video|carousel|remotion]  a small project that renders and passes
-  templates                                 22 finished films to start from: launch, product, 3D, reels, numbers
+  templates                                 24 finished films to start from: launch, product, 3D, reels, numbers
   new      <dir> <template>                 a project from one of them
   new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
   new      <dir> <1.png> [2.png ...]        the same for a picture, or a carousel of up to 10

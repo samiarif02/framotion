@@ -1,6 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
+import { Balloon3D } from "./Balloon";
+import { Dominoes } from "./Dominoes";
 import { Keyboard } from "./Keyboard";
 import { Launch } from "./Launch";
 import { Reel } from "./Reel";
@@ -28,5 +30,7 @@ export const Root: React.FC = () => (
     <Composition id="Keyboard" component={Keyboard} durationInFrames={280} fps={30} width={1920} height={1080} />
     <Composition id="Launch" component={Launch} durationInFrames={330} fps={30} width={1920} height={1080} />
     <Composition id="Reel" component={Reel} durationInFrames={360} fps={30} width={1080} height={1920} />
+    <Composition id="Dominoes" component={Dominoes} durationInFrames={330} fps={30} width={1920} height={1080} />
+    <Composition id="Balloon" component={Balloon3D} durationInFrames={165} fps={30} width={1920} height={1080} />
   </>
 );
