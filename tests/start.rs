@@ -173,3 +173,29 @@ fn connecting_an_agent_keeps_what_is_there() {
     assert!(go(&["connect", "codex"]).1.contains("not on this computer"));
     assert!(go(&["connect", "other"]).1.contains("mcpServers"));
 }
+
+#[test]
+fn pictures_from_any_other_tool_become_a_carousel() {
+    let d = folder("pictures");
+    for (n, c) in [("a.png", "red"), ("b.jpg", "blue")] {
+        assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", &format!("testsrc2=s=400x500,drawbox=c={c}:w=90:h=90:t=fill"), "-frames:v", "1", "-pix_fmt", if n.ends_with("png") { "rgb24" } else { "yuvj420p" }]).arg(d.join(n)).status().unwrap().success());
+    }
+    assert!(run(&d, &["setup", "--approver", "ada"]).0);
+    assert!(run(&d, &["new", "post", "a.png", "none.png"]).1.contains("no such picture"));
+    let (ok, text) = run(&d, &["new", "post", "a.png", "b.jpg"]);
+    assert!(ok, "{text}");
+    assert!(run(&d, &["render", "post"]).1.contains("alt text is empty"));
+    let p = d.join("post/spec.json");
+    let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+    for s in v["slides"].as_array_mut().unwrap() {
+        s["alt"] = "Coloured bars".into();
+    }
+    (v["hook"], v["post"]["caption"], v["post"]["channels"]) = ("Hello".into(), "Words".into(), serde_json::json!(["x"]));
+    std::fs::write(&p, v.to_string()).unwrap();
+    assert!(run(&d, &["render", "post"]).0);
+    let (ok, text) = run(&d, &["qc", "post"]);
+    assert!(ok, "{text}");
+    assert!(run(&d, &["approve", "post", "ada", text.trim().rsplit(' ').next().unwrap(), "msg 1"]).0);
+    let out = run(&d, &["gate", "post"]).1;
+    assert!(out.lines().count() == 2 && out.lines().next().unwrap().ends_with("01.png") && out.trim().ends_with("02.jpg"), "{out}");
+}

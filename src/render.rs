@@ -40,6 +40,11 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
             if pack.postyframes_sha256.as_ref() != Some(&sha) {
                 return Err("the postyframes program is not the pinned one. Check that the change is wanted, then run `framotion setup` to pin it".into());
             }
+            // What the engine can see without drawing costs a second. A render costs minutes.
+            let (errors, _) = film_check(bin, dir, film)?;
+            if !errors.is_empty() {
+                return Err(format!("PostyFrames found mistakes in {film}:\n- {}", errors.join("\n- ")));
+            }
             if is_video {
                 run(Command::new(bin).current_dir(dir).args(["render", film, "-o"]).arg(&raw))?;
             }
@@ -55,6 +60,13 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
         Renderer::File { file } => {
             std::fs::copy(dir.join(file), &raw).map_err(|e| format!("{file}: {e}"))?;
             "finished file".to_string()
+        }
+        Renderer::Files { files } => {
+            for (i, f) in files.iter().enumerate() {
+                let end = if f.ends_with(".png") { "png" } else { "jpg" };
+                std::fs::copy(dir.join(f), raw.join(format!("{:02}.{end}", i + 1))).map_err(|e| format!("{f}: {e}"))?;
+            }
+            "finished pictures".to_string()
         }
         Renderer::Remotion { composition } => {
             let bundle = dir.join(format!("artifacts/.bundle-{}", std::process::id()));
@@ -98,6 +110,20 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
     };
     m.save(dir)?;
     Ok(m)
+}
+
+/// PostyFrames looks at every frame of the film without drawing it: words that are cut off, covered or too small,
+/// words under an app's buttons, things that do not load. Mistakes first, then advice.
+pub fn film_check(bin: &Path, dir: &Path, film: &str) -> Res<(Vec<String>, Vec<String>)> {
+    let o = Command::new(bin).current_dir(dir).args(["check", film, "--json"]).output().map_err(|e| format!("{}: {e}", bin.display()))?;
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).map_err(|_| {
+        let said = String::from_utf8_lossy(if o.stderr.is_empty() { &o.stdout } else { &o.stderr }).to_string();
+        format!("postyframes could not read {film}: {}", said.lines().next().unwrap_or("it said nothing"))
+    })?;
+    let all = v["problems"].as_array().cloned().unwrap_or_default();
+    let of = |wanted: bool| all.iter().filter(|p| (p["level"] == "error") == wanted)
+        .map(|p| format!("{:.1}s {}", p["from"].as_f64().unwrap_or(0.0), p["message"].as_str().unwrap_or("no message"))).collect();
+    Ok((of(true), of(false)))
 }
 
 /// Bundled as its own process, so webpack's memory is not held while frames are drawn.

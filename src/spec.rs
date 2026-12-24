@@ -54,7 +54,8 @@ pub struct Slide {
     pub text: String,
     /// Description for people who can't see the picture.
     pub alt: String,
-    /// The moment of the film that is this slide.
+    /// The moment of the film that is this slide. Not used for finished pictures.
+    #[serde(default)]
     pub at_ms: u64,
 }
 
@@ -89,6 +90,8 @@ pub enum Renderer {
     Remotion { composition: String },
     /// `file` is a finished video inside the project folder, made with any other tool.
     File { file: String },
+    /// Finished pictures inside the project folder, one for each slide and in the same order.
+    Files { files: Vec<String> },
 }
 
 impl Renderer {
@@ -96,7 +99,7 @@ impl Renderer {
         match self {
             Renderer::Postyframes { .. } => "postyframes",
             Renderer::Remotion { .. } => "remotion",
-            Renderer::File { .. } => "file",
+            Renderer::File { .. } | Renderer::Files { .. } => "file",
         }
     }
 }
@@ -170,6 +173,9 @@ impl Spec {
             if self.scenes.is_empty() {
                 e.push("no scenes".into());
             }
+            if let Renderer::Files { .. } = self.renderer {
+                e.push("files are for images and carousels; for a finished video write \"kind\": \"file\"".into());
+            }
             if !self.slides.is_empty() {
                 e.push("a video has no slides; set kind to image or carousel".into());
             }
@@ -216,6 +222,17 @@ impl Spec {
                 }
                 self.need_file(dir, file, &mut e);
             }
+            Renderer::Files { files } => {
+                for f in files {
+                    if ![".png", ".jpg"].iter().any(|x| f.ends_with(x)) {
+                        e.push(format!("renderer.files '{f}' has to be a .png or .jpg"));
+                    }
+                    self.need_file(dir, f, &mut e);
+                }
+                if files.len() != self.slides.len() {
+                    e.push(format!("{} finished pictures for {} slides", files.len(), self.slides.len()));
+                }
+            }
             Renderer::Remotion { composition } => {
                 if composition.is_empty() || !composition.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
                     e.push("remotion composition id is invalid".into());
@@ -238,14 +255,14 @@ impl Spec {
             if s.alt.trim().is_empty() {
                 e.push(format!("slide {}: alt text is empty", i + 1));
             }
-            if !times.insert(s.at_ms) {
+            if !times.insert(s.at_ms) && !matches!(self.renderer, Renderer::Files { .. }) {
                 e.push(format!("slide {}: at_ms {} is repeated", i + 1, s.at_ms));
             }
         }
         match self.renderer {
-            Renderer::Postyframes { .. } => {}
+            Renderer::Postyframes { .. } | Renderer::Files { .. } => {}
             Renderer::Remotion { .. } => e.push("remotion can't make images or carousels yet; use postyframes".into()),
-            Renderer::File { .. } => e.push("a finished file can only be a video for now; use postyframes for images and carousels".into()),
+            Renderer::File { .. } => e.push("file is for one video. For finished pictures write \"renderer\": {\"kind\": \"files\", \"files\": [\"1.png\"]}".into()),
         }
     }
 

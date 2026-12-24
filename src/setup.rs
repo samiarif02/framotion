@@ -275,3 +275,35 @@ fn from_template(d: &Path, id: &str, t: &Template) -> Res<String> {
     write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "postyframes", "film": "film.html"})))?;
     Ok(format!("made {dir} from {}. It renders as it is. The names and numbers in it are invented: put yours at the top of {dir}/film.html, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name))
 }
+
+/// A post of finished pictures. The words for people who can't see them have to come from someone who looked.
+pub fn bring_pictures(dir: &str, first: &str, more: &[&str]) -> Res<String> {
+    let d = Path::new(dir);
+    let id = d.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    if !safe_name(&id) {
+        return Err(format!("the folder name becomes the id, so use lowercase letters, digits, - or _ (got '{id}')"));
+    }
+    if d.join("spec.json").exists() {
+        return Err(format!("{dir} already has a spec.json"));
+    }
+    let all: Vec<&str> = std::iter::once(first).chain(more.iter().copied()).collect();
+    if let Some(f) = all.iter().find(|f| !Path::new(f).is_file() || !crate::check::is_picture(f)) {
+        return Err(format!("{f}: there is no such picture. It has to be .png or .jpg"));
+    }
+    let f = facts(Path::new(first))?;
+    std::fs::create_dir_all(d).map_err(|e| format!("{dir}: {e}"))?;
+    let mut names = vec![];
+    for (i, p) in all.iter().enumerate() {
+        let name = format!("{:02}.{}", i + 1, if p.to_lowercase().ends_with(".png") { "png" } else { "jpg" });
+        std::fs::copy(p, d.join(&name)).map_err(|e| format!("{p}: {e}"))?;
+        names.push(name);
+    }
+    write_json(&d.join("spec.json"), &serde_json::json!({
+        "version": 1, "kind": if all.len() == 1 { "image" } else { "carousel" }, "id": id, "hook": "", "content_type": "picture", "template": "custom",
+        "width": f.width, "height": f.height,
+        "slides": names.iter().map(|_| serde_json::json!({"text": "", "alt": ""})).collect::<Vec<_>>(),
+        "renderer": {"kind": "files", "files": names},
+        "post": {"caption": "", "link": "", "channels": []}
+    }))?;
+    Ok(format!("made {dir} with spec.json and {} of your pictures\nnext: fill in hook, the text and alt of each slide, post.caption and post.channels in {dir}/spec.json, then framotion render {dir} && framotion qc {dir}", all.len()))
+}

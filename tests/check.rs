@@ -129,7 +129,7 @@ fn black_flashing_and_unplayable_films_are_caught() {
     // Bars that slide past make every place light and dark four times a second, but never a quarter of the picture at once.
     film(&d, "slide.mp4", "color=c=gray:s=640x360:r=30:d=4,geq=lum='if(lt(mod(X+N*92,640),320),235,16)':cb=128:cr=128", Some(TONE));
     assert!(!fails(&d, "slide.mp4").contains(&"flashes".to_string()));
-    assert_eq!((fails(&d, "black.mp4"), fails(&d, "flash.mp4"), fails(&d, "cuts.mp4")), (vec!["black".to_string()], vec!["flashes".to_string()], vec![]));
+    assert_eq!((fails(&d, "black.mp4"), fails(&d, "flash.mp4"), fails(&d, "cuts.mp4")), (vec!["black".to_string()], vec!["flashes".to_string()], vec!["blank".to_string()]));
     assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", MOVING, "-f", "lavfi", "-i", TONE, "-pix_fmt", "yuv444p", "odd.mp4"])
         .current_dir(&d).status().unwrap().success());
     assert_eq!(fails(&d, "odd.mp4"), ["playable"]);
@@ -166,4 +166,40 @@ fn over_mcp_the_agent_gets_the_picture_itself() {
     let second = &v[1]["result"];
     assert!(second["isError"] == true && second["content"].as_array().unwrap().len() == 1 && second["content"][0]["text"].as_str().unwrap().contains("(max 3.0)"), "{second}");
     assert_eq!(v[2]["error"]["code"], -32602);
+}
+
+#[test]
+fn a_scene_that_opens_empty_is_caught() {
+    let d = folder("blank");
+    film(&d, "empty.mp4", &format!("{MOVING},drawbox=enable='between(t,1,2)':color=0x3366cc:t=fill"), Some(TONE));
+    film(&d, "short.mp4", &format!("{MOVING},drawbox=enable='between(t,1,1.3)':color=0x3366cc:t=fill"), Some(TONE));
+    // A small word on a plain ground is not empty.
+    film(&d, "word.mp4", &format!("{MOVING},drawbox=enable='between(t,1,2)':color=0x3366cc:t=fill,drawbox=x=300:y=170:w=40:h=14:color=white:t=fill:enable='between(t,1,2)'"), Some(TONE));
+    assert_eq!((fails(&d, "empty.mp4"), fails(&d, "short.mp4"), fails(&d, "word.mp4")), (vec!["blank".to_string()], vec![], vec![]));
+}
+
+#[test]
+fn an_app_decides_the_shape_and_darkens_what_it_covers() {
+    let d = folder("apps");
+    film(&d, "wide.mp4", MOVING, Some(TONE));
+    film(&d, "tall.mp4", "color=c=white:s=360x640:r=30:d=4,geq=lum='if(gt(Y,320)*lt(mod(X+N*8,360),180),60,235)':cb=128:cr=128", Some(TONE));
+    assert!(run(&d, &["check", "wide.mp4", "--for", "reels"]).1.contains("FAIL shape"));
+    assert!(run(&d, &["check", "wide.mp4", "--for", "youtube"]).0);
+    let (ok, text) = run(&d, &["check", "tall.mp4", "--for", "tiktok,reels", "--sheet", "look.png"]);
+    assert!(ok && text.contains("PASS shape") && text.contains("tiktok, reels"), "{text}");
+    // First picture of the sheet: 180x320 in a 320 wide place. Its top lies under the app, its middle does not.
+    let px = |x: u32, y: u32| Command::new("ffmpeg").args(["-v", "error", "-i"]).arg(d.join("look.png")).args(["-vf", &format!("crop=1:1:{x}:{y}"), "-f", "rawvideo", "-pix_fmt", "gray", "-"]).output().unwrap().stdout[0];
+    assert!(px(90, 10) < 140 && px(90, 120) > 200, "{} {}", px(90, 10), px(90, 120));
+    assert!(run(&d, &["check", "tall.mp4", "--for", "myspace"]).1.contains("tiktok, reels"));
+}
+
+#[test]
+fn a_finished_picture_can_be_checked_too() {
+    let d = folder("picture-file");
+    let make = |from: &str, to: &str| assert!(Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", from, "-frames:v", "1"]).arg(d.join(to)).status().unwrap().success());
+    make("testsrc2=s=400x500", "good.png");
+    make("color=c=white:s=400x500", "empty.png");
+    assert!(run(&d, &["check", "good.png", "--size", "400x500"]).0);
+    assert!(run(&d, &["check", "good.png", "--size", "1080x1350"]).1.contains("FAIL size"));
+    assert!(run(&d, &["check", "empty.png"]).1.contains("FAIL not-blank"));
 }

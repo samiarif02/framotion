@@ -74,6 +74,29 @@ fn black(log: &str) -> (f64, f64) {
     }).fold((0.0, 0.0), |m, x| if x.0 > m.0 { x } else { m })
 }
 
+/// Longest stretch of one flat colour, and where it starts. Black has its own check.
+fn blank(tiny: &[u8], rate: f64) -> (f64, f64) {
+    let (mut since, mut most) = (None, (0usize, 0usize));
+    let n = tiny.len() / 256;
+    for i in 0..=n {
+        let flat = i < n && {
+            let (lo, hi) = tiny[i * 256..(i + 1) * 256].iter().fold((255, 0), |(l, h), v| (v.min(&l).to_owned(), v.max(&h).to_owned()));
+            hi - lo <= 1 && hi > 20
+        };
+        match (flat, since) {
+            (true, None) => since = Some(i),
+            (false, Some(s)) => {
+                if i - s > most.0 {
+                    most = (i - s, s);
+                }
+                since = None;
+            }
+            _ => {}
+        }
+    }
+    (most.0 as f64 / rate.max(1.0), most.1 as f64 / rate.max(1.0))
+}
+
 /// Most flashes in any one second, and where that second starts. Follows the idea of WCAG 2.3.1: a flash is a rise and
 /// a fall of at least a tenth of full brightness, over a quarter of the picture at the same instant. Large words that move
 /// also make each place light and dark, but one place after the other. `tiny` holds 16x16 grey pictures.
@@ -162,6 +185,8 @@ pub fn cure(name: &str) -> &'static str {
         "freeze" => "shorten the hold, or keep something moving there",
         "playable" => "encode it as H.264 with -pix_fmt yuv420p; many phones and browsers cannot show this kind",
         "black" => "find out why nothing is shown there: a picture that did not load, a gap between scenes or a fade that is too long",
+        "blank" => "let the next thing start before the last one is gone, or move its entrance forward",
+        "shape" => "render it in the shape of that app: 1080x1920 for tiktok, reels, shorts and stories, 1920x1080 for youtube",
         "flashes" => "slow the flashing down or make it smaller or weaker; fast flashing can cause seizures",
         "opening-motion" => "start with movement you can see, not with a title card",
         "audio" => "add the sound, or say that the film is silent on purpose",
@@ -207,6 +232,8 @@ pub fn inspect(file: &Path, want: &Want, l: &Limits) -> Res<(Vec<Check>, f64)> {
     let (tiny, log) = ff(&[], file, &["-an", "-vf", "scale=270:-2,freezedetect=n=-60dB:d=0.2,blackdetect=d=0.1:pic_th=0.999:pix_th=0.03,scale=16:16:flags=area,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-"])?;
     let (b, at) = black(&log);
     add("black", b <= l.max_black_s, format!("longest black {b:.2}s at {at:.1}s (max {:.1})", l.max_black_s));
+    let (e, at) = blank(&tiny, rate);
+    add("blank", e <= l.max_blank_s, format!("longest empty picture {e:.2}s at {at:.1}s (max {:.1})", l.max_blank_s));
     let (n, at) = flashes(&tiny, rate);
     add("flashes", n <= l.max_flashes_per_s, format!("{n:.0} in one second at {at:.1}s (max {:.0})", l.max_flashes_per_s));
     let (f, at) = longest(&log, "freeze_start:", "freeze_end:", dur);
@@ -264,9 +291,15 @@ fn ink(px: &[u8]) -> (f64, bool) {
 }
 
 pub fn inspect_slides(files: &[PathBuf], spec: &Spec, l: &Limits) -> Res<Vec<Check>> {
+    let mut c = vec![Check { name: "slide-count".into(), pass: files.len() == spec.slides.len() && !files.is_empty(), detail: format!("{}, spec {}", files.len(), spec.slides.len()) }];
+    c.extend(inspect_pictures(files, Some((spec.width as u64, spec.height as u64)), l)?);
+    Ok(c)
+}
+
+/// The checks for finished pictures, whoever made them.
+pub fn inspect_pictures(files: &[PathBuf], want: Option<(u64, u64)>, l: &Limits) -> Res<Vec<Check>> {
     let mut c = vec![];
     let mut add = |name: &str, pass: bool, detail: String| c.push(Check { name: name.into(), pass, detail });
-    add("slide-count", files.len() == spec.slides.len() && !files.is_empty(), format!("{}, spec {}", files.len(), spec.slides.len()));
     let mut sizes = vec![];
     for f in files {
         let n = f.file_name().unwrap_or_default().to_string_lossy();
@@ -280,9 +313,9 @@ pub fn inspect_slides(files: &[PathBuf], spec: &Spec, l: &Limits) -> Res<Vec<Che
         // Decode every pixel; a cut-off or damaged file must not pass on its header.
         let px = ff(&["-v", "error", "-xerror", "-err_detect", "explode"], f, &["-f", "rawvideo", "-pix_fmt", "rgba", "-"]).map(|x| x.0).unwrap_or_default();
         let whole = !px.is_empty() && px.len() as u64 == w * h * 4;
-        let named = codec == if n.ends_with(".png") { "png" } else { "mjpeg" };
+        let named = codec == if n.to_lowercase().ends_with(".png") { "png" } else { "mjpeg" };
         add("readable", whole && named, format!("{n} {codec}{}", if whole { "" } else { ", damaged" }));
-        add("size", (w, h) == (spec.width as u64, spec.height as u64), format!("{n} {w}x{h}"));
+        add("size", want.is_none_or(|s| s == (w, h)), format!("{n} {w}x{h}"));
         sizes.push((w, h));
 
         // No colour tag means sRGB. ffprobe turns an sRGB profile into tags, so a
@@ -311,10 +344,34 @@ pub fn qc(dir: &Path, l: &Limits) -> Res<Report> {
     let files = verified(dir, spec.kind, &m.artifact_sha256).map_err(|e| format!("{e}; render again"))?;
     let checks = if spec.kind == Kind::Video { inspect(&files[0], &Want { size: Some((spec.width as u64, spec.height as u64)), fps: Some(spec.fps as f64),
         seconds: Some(spec.duration_ms() as f64 / 1000.0), silent: spec.silent }, l)?.0 } else { inspect_slides(&files, &spec, l)? };
+    let look = dir.join("look.jpg");
+    if spec.kind == Kind::Video {
+        std::fs::remove_file(&look).ok();
+        crate::check::sheet(&files[0], &moments(&spec), &look.display().to_string(), &[])?;
+    }
     let r = Report { artifact_sha256: m.artifact_sha256.clone(), pass: checks.iter().all(|c| c.pass), checks };
     write_json(&dir.join("qc.json"), &r)?;
     m.qc_sha256 = Some(sha_file(&dir.join("qc.json"))?);
     m.approval = None;
     m.save(dir)?;
     Ok(r)
+}
+
+/// The moments worth a look: how each scene opens and its middle, or twelve over the film when it has few scenes.
+pub fn moments(spec: &Spec) -> Vec<f64> {
+    let all = spec.duration_ms() as f64 / 1000.0;
+    if !(4..=12).contains(&spec.scenes.len()) {
+        return evenly(all);
+    }
+    let mut at = 0.0;
+    spec.scenes.iter().flat_map(|s| {
+        let long = s.duration_ms as f64 / 1000.0;
+        let two = [at + (long * 0.1).min(0.2), at + long / 2.0];
+        at += long;
+        two
+    }).collect()
+}
+
+pub fn evenly(seconds: f64) -> Vec<f64> {
+    (0..12).map(|i| seconds * i as f64 / 12.0).collect()
 }

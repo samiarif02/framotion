@@ -11,9 +11,9 @@ type Tool = (&'static str, &'static str, &'static [(&'static str, &'static str)]
 
 const DIR: (&str, &str) = ("dir", "The project folder that holds spec.json");
 const TOOLS: [Tool; 11] = [
-    ("check", "Check any finished video file, whoever made it: frozen or black picture, flashing, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure, and returns one picture with 12 moments of the film for you to look at. Needs only ffmpeg.", &[("file", "The full path of the video file"),
+    ("check", "Check any finished video or picture file, whoever made it: frozen, black or empty picture, flashing, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure, and returns one picture with 12 moments of the film for you to look at. Needs only ffmpeg.", &[("file", "The full path of the video or picture"),
         ("silent", "yes if the film has no sound on purpose"), ("size", "The size it should have, like 1080x1920"), ("fps", "The pictures per second it should have, like 30"),
-        ("seconds", "The length it should have"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
+        ("seconds", "The length it should have"), ("for", "Where it goes: tiktok, reels, shorts, stories or youtube, with commas between them. Checks the shape and darkens what the buttons of the app cover"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
     ("templates", "22 finished films to start from: app launch, product demo, 3D product, logo, reels, charts, maps, titles. Pass a name to new.", &[], 0, true),
@@ -60,7 +60,7 @@ fn check(a: &Value) -> Result<Value, (i64, String)> {
     if get("silent") == Some("yes") {
         words.push("--silent".into());
     }
-    for k in ["size", "fps", "seconds"] {
+    for k in ["size", "fps", "seconds", "for"] {
         if let Some(v) = get(k) {
             words.extend([format!("--{k}"), v.into()]);
         }
@@ -70,7 +70,7 @@ fn check(a: &Value) -> Result<Value, (i64, String)> {
     }
     let to = std::env::temp_dir().join(format!("framotion-look-{}-{}.jpg", std::process::id(), crate::store::now()));
     let shown = to.display().to_string();
-    if get("picture") != Some("no") {
+    if get("picture") != Some("no") && !crate::check::is_picture(&words[1]) {
         words.extend(["--sheet".into(), shown.clone()]);
     }
     let (text, bad) = commands::run(&words.iter().map(String::as_str).collect::<Vec<_>>()).map_or_else(|e| (e, true), |t| (t, false));

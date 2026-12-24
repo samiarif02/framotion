@@ -1,13 +1,15 @@
 //! Every command as words in, text out. The terminal and the MCP server both use this.
-use crate::{check, connect, gate, mcp, pack, qc, render, setup, spec::Spec, store::*, Res};
+use crate::{check, connect, gate, mcp, pack, qc, render, setup, spec::{Renderer, Spec}, store::*, Res};
 use std::path::PathBuf;
 
 pub const GUIDE: &str = include_str!("../GUIDE.md");
 pub const HELP: &str = "framotion: agents make the video, framotion proves it is ready.
 
 Any video, made with anything
-  check    <video> [--silent] [--size 1080x1920] [--fps 30] [--seconds 12] [--limit max_freeze_s=3] [--sheet look.png] [--json]
-                                            frozen or black picture, flashing, weak opening, loudness, gaps in the sound. Needs only ffmpeg
+  check    <video> [--silent] [--size 1080x1920] [--fps 30] [--seconds 12] [--limit max_freeze_s=3] [--for reels] [--sheet look.png] [--json]
+                                            frozen, black or empty picture, flashing, weak opening, loudness, gaps in the sound. Needs only ffmpeg
+                                            --for tiktok, reels, shorts, stories, youtube: its shape, and what its buttons cover
+  check    <picture>                        damaged, see-through, blank or in the wrong colours
 
 Start
   guide                                     how to use this, written for agents. Read it first
@@ -19,6 +21,7 @@ Start
   templates                                 22 finished films to start from: launch, product, 3D, reels, numbers
   new      <dir> <template>                 a project from one of them
   new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
+  new      <dir> <1.png> [2.png ...]        the same for a picture, or a carousel of up to 10
 
 Make
   validate <dir>                            check spec.json and list every problem
@@ -57,11 +60,27 @@ pub fn run(a: &[&str]) -> Res<String> {
         },
         ["templates"] => Ok(setup::list_templates()),
         ["new", d] => setup::new(d, "video"),
+        ["new", d, first, more @ ..] if check::is_picture(first) => setup::bring_pictures(d, first, more),
         ["new", d, kind] => setup::new(d, kind),
         ["validate", d] => {
-            let (d, l) = (PathBuf::from(d), pk()?.limits);
-            let bad = Spec::load(&d)?.problems(&d, &l);
-            if bad.is_empty() { Ok("spec ok".into()) } else { Err(format!("- {}", bad.join("\n- "))) }
+            let (d, p) = (PathBuf::from(d), pk()?);
+            let spec = Spec::load(&d)?;
+            let bad = spec.problems(&d, &p.limits);
+            if !bad.is_empty() {
+                return Err(format!("- {}", bad.join("\n- ")));
+            }
+            let (Renderer::Postyframes { film }, Some(bin)) = (&spec.renderer, &p.postyframes_bin) else { return Ok("spec ok".into()) };
+            let (errors, advice) = render::film_check(bin, &d, film)?;
+            let mut text = if errors.is_empty() { "spec ok, film ok".to_string() } else { format!("mistakes in {film}:\n- {}", errors.join("\n- ")) };
+            let tall = spec.height as f64 >= spec.width as f64 * 1.5;
+            let apps: Vec<&str> = [("tiktok", "tiktok"), ("instagram", "reels"), ("youtube", "shorts")].iter().filter(|a| spec.post.channels.iter().any(|c| c == a.0)).map(|a| a.1).collect();
+            if tall && !apps.is_empty() && !std::fs::read_to_string(d.join(film)).unwrap_or_default().contains(" for=\"") {
+                text += &format!("\nadvice: this goes to apps that lay buttons over it. Write <film for=\"{}\" ...> and validate again: it names each word that lies under them", apps.join(" "));
+            }
+            for a in &advice {
+                text += &format!("\nadvice: {a}");
+            }
+            if errors.is_empty() { Ok(text) } else { Err(text) }
         }
         ["render", d] => {
             let d = PathBuf::from(d);
@@ -73,7 +92,8 @@ pub fn run(a: &[&str]) -> Res<String> {
             let r = qc::qc(&PathBuf::from(d), &pk()?.limits)?;
             let lines = qc::lines(&r.checks);
             if r.pass {
-                Ok(format!("{lines}\nall passed. approval code {}", &r.artifact_sha256[..8]))
+                let look = if PathBuf::from(d).join("look.jpg").is_file() { format!("\nLook at {d}/look.jpg: how each scene opens. These checks don't know if the film is good") } else { String::new() };
+                Ok(format!("{lines}{look}\nall passed. approval code {}", &r.artifact_sha256[..8]))
             } else {
                 Err(format!("{lines}\nchecks failed"))
             }
