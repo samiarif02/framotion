@@ -1,0 +1,32 @@
+# After a release: install it the way a new user does, on every system GitHub lends us.
+name: installers
+on:
+  release: { types: [published] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: choco install ffmpeg -y --no-progress
+      - shell: powershell
+        run: |
+          $env:FRAMOTION_WITH = "postyframes"
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          $fm = "$HOME\.framotion\bin\framotion.exe"
+          & $fm check site\launch.mp4; if ($LASTEXITCODE) { exit 1 }
+          & $fm setup --approver ci; if ($LASTEXITCODE) { exit 1 }
+          & $fm new my-title logo-sting; if ($LASTEXITCODE) { exit 1 }
+          & $fm validate my-title; if ($LASTEXITCODE) { exit 1 }
+  linux:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, ubuntu-24.04-arm] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: |
+          if [ "$(uname -m)" = x86_64 ]; then sh install.sh --postyframes; else sh install.sh; fi
+          ~/.framotion/bin/framotion check site/launch.mp4
+      - if: matrix.os == 'ubuntu-latest'
+        run: ~/.framotion/bin/framotion setup --approver ci && ~/.framotion/bin/framotion new my-title logo-sting && ~/.framotion/bin/framotion validate my-title
