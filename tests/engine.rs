@@ -356,6 +356,10 @@ mod page {
         assert!(head.starts_with("HTTP/1.1 206") && head.contains(&format!("bytes 10-19/{}", film.len())) && part == film[10..20]);
         assert!(send(&a.link, "GET", "file/0", "", "").1 == film);
         assert!(send(&a.link, "GET", "file/0", "Range: bytes=99999999-\r\n", "").0.contains("416"));
+        // An answer arrives whole, also when the page had no use for all that was sent.
+        for _ in 0..20 {
+            assert!(send(&a.link, "POST", "nothing", "", &"x".repeat(60_000)).0.contains("404"));
+        }
         // Another key, another path or an older version gets nothing.
         let wrong = format!("{}0/", a.link.trim_end_matches('/').rsplit_once('/').unwrap().0.to_string() + "/");
         assert!(send(&wrong, "GET", "", "", "").0.contains("404"));

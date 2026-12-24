@@ -132,7 +132,17 @@ fn answer(p: &Post, from: IpAddr, body: &[u8]) -> Res<Answer> {
 }
 
 /// True when the person has decided.
-fn serve(p: &Post, mut s: TcpStream, tell: &mpsc::Sender<Answer>) -> std::io::Result<bool> {
+fn serve(p: &Post, s: TcpStream, tell: &mpsc::Sender<Answer>) -> std::io::Result<bool> {
+    let decided = respond(p, s.try_clone()?, tell);
+    // A connection that is dropped while something is still unread is torn down at once, and the phone loses the answer.
+    // So say that we are done, and give the other side a moment to be done too.
+    s.shutdown(std::net::Shutdown::Write).ok();
+    s.set_read_timeout(Some(Duration::from_millis(500))).ok();
+    std::io::copy(&mut s.take(256 * 1024), &mut std::io::sink()).ok();
+    decided
+}
+
+fn respond(p: &Post, mut s: TcpStream, tell: &mpsc::Sender<Answer>) -> std::io::Result<bool> {
     s.set_read_timeout(Some(Duration::from_secs(20)))?;
     s.set_write_timeout(Some(Duration::from_secs(60)))?;
     let from = s.peer_addr()?.ip();
