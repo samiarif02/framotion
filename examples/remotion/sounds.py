@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the sound of the three Remotion films from nothing: python3 sounds.py (needs numpy and ffmpeg).
+"""Makes the sound of the Remotion films from nothing: python3 sounds.py (needs numpy and ffmpeg).
 Every sound sits on a frame of its film. No recordings, no music from anyone else: these files are Apache-2.0 like the rest."""
 import pathlib, subprocess
 import numpy as np
@@ -241,6 +241,31 @@ def dominoes():
     f.put(250, boom(49, 5), .85); f.put(251, pad([147, 220, 294, 370], 2.5, .055)); f.put(262, thock(.7), .7)
     f.save("dominoes.m4a")
 
+def lull():
+    f = Film(500)
+    def air(a, b, dark, vol, slow, deep=.5):
+        t = T((b - a) / FPS); n = rng.normal(size=len(t)); swell = 1 - deep + deep * np.sin(2 * np.pi * slow * t - 1.2) ** 2
+        for side in (-.5, .5): f.put(a, low(np.roll(n, int(side * 900)), dark) * swell * np.minimum(1, t / .5) * np.minimum(1, (t[-1] - t) / .5), vol, side)
+    air(0, 226, 420, 1.0, .17); f.put(0, pad([55, 82.4, 110], 7.0, .06))
+    # Every slab near the road lands on its own frame; the far ones are only a rumble.
+    for row in range(3, 14):
+        for c in (0, 1):
+            at = 4 + (row - 3) * 7.5 + c * 4
+            if at < 98: d = np.exp(-(row - 3) * .16); f.put(at, boom(58 - row, 6), .9 * d + .1, (c - .5) * .8); f.put(at, thock(.62, .5), .7 * d, (c - .5) * .8)
+    for i in range(26): f.put(rng.uniform(4, 96), low(boom(46, 7), 260), .22, rng.uniform(-.8, .8))
+    f.put(100, boom(41, 3), .9); f.put(100, pad([55, 58.3, 82.4, 116.5], 2.5, .07)); f.put(140, whoosh(1.0, 200, 1500, .97), .4)
+    f.put(170, thock(.7), .5); f.put(200, tick(), 1.1); f.put(200, thock(1.25), 1.0); f.put(203, bell(659, 5), .3)
+    f.put(212, boom(44, 4), .8); f.put(214, whoosh(1.85, 200, 5200, .93), 1.0)
+    for i in range(24): f.put(219 + 34 * (i / 24) ** .8, low(thock(.7 + .03 * i, .4), 1600), .34 * np.exp(-i * .05), rng.uniform(-.7, .7))
+    # The sea: two waves, and the first warm chord of the film.
+    air(262, 392, 1500, .5, .23, .8); air(262, 392, 380, .7, .23, .6); f.put(268, pad([146.8, 220, 293.7, 370], 4.6, .075))
+    for i, h in enumerate((587, 740, 880)): f.put(290 + i * 7, bell(h, 2.6, 2.4), .26, -.4 + i * .4)
+    f.put(346, bell(1175, 2.4, 2.4), .16, .2); air(380, 500, 520, .5, .2)
+    f.put(384, pad([98, 146.8, 196, 293.7], 4.2, .07)); f.put(394, low(whoosh(1.1, 200, 1400, .8), 1100), .5)
+    f.put(428, thock(.72), .8, -.2); f.put(428, boom(52, 7), .5); f.put(438, thock(.6), .7); f.put(445, boom(49, 4), .7)
+    for i, h in enumerate((294, 392, 494, 587, 784)): f.put(445 + i * 2, bell(h, 1.8, 2.6), .26, -.4 + i * .2)
+    f.save("lull.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -271,4 +296,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); lull(); showreel()
