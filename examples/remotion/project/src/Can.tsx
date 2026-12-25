@@ -208,7 +208,7 @@ export const CanFilm: React.FC = () => {
         {film.flavours.map((_, i) => <Fruit key={i} n={i} />)}
       </ThreeCanvas>
       <Rise text={film.name} from={ALL + 14} style={{ position: "absolute", width: "100%", textAlign: "center", top: 350, fontSize: 340, fontStretch: "125%", color: film.ink }} />
-      <Rise text={film.line} from={ALL + 26} step={2} style={{ position: "absolute", width: "100%", textAlign: "center", top: 1310, fontSize: 88, fontWeight: 750, color: film.ink }} />
+      <Rise text={film.line} from={ALL + 26} step={2} style={{ position: "absolute", width: "100%", textAlign: "center", top: 1352, fontSize: 88, fontWeight: 750, color: film.ink }} />
     </AbsoluteFill>
   );
 };

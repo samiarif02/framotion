@@ -155,6 +155,26 @@ def can():
     for i, h in enumerate((262, 330, 392, 523, 784)): f.put(248 + i * 1.6, bell(h, 2.3, 2.3), .27, -.3 + i * .15)
     f.put(246, boom(52, 5), .8); fizz(252, 1.7, .34); f.put(248, pad([130.8, 196, 262, 330], 1.95, .05)); f.save("can.m4a", -14.5, .5)
 
+def liftoff():
+    f = Film(312); f.put(0, room(312), 1.5)
+    for n, at in enumerate((7, 68, 126)):
+        f.put(at - 14, whoosh(.52, 300, 4200, .97), .34 + .06 * n); f.put(at, boom(56 - 4 * n, 6), 1.1); f.put(at, thock(.6), .9); f.put(at, low(rng.normal(size=int(.4 * R)), 1200) * decay(T(.4), 13), .6)
+        if n:
+            t = T(.3); f.put(at, high(rng.normal(size=len(t)), 1500) * decay(t, 18), .34)
+            for i in range(16): f.put(at + 2 + i * 1.5, pop(rng.uniform(340, 900)), .2, rng.uniform(-.7, .7))
+        f.put(at + 2, bell((392, 440, 523)[n], 4, 1.2), .3); f.put(at + 2, bell((392, 440, 523)[n] / 2, 4, 1.2), .22)
+        for b in range(7 if n < 2 else 2):
+            f.put(at + 10 + b * 7.5, tick(), .22, .2 if b % 2 else -.2); f.put(at + 10 + b * 7.5, bass((98, 110, 130.8)[n] / (1 if b % 2 else 2), .18), .3)
+    for i, at in enumerate((146, 150, 154)): f.put(at, pop(420 + 140 * i), .5, -.3 + .3 * i); f.put(at, thock(1.4), .3)
+    # Fire: first a rumble, then it roars away and leaves the air quiet.
+    t = T(3.3); n = rng.normal(size=len(t)); e = np.minimum(1, t / .5) ** 2 * np.where(t < 1.5, 1, np.exp(-(t - 1.5) * 1.5))
+    f.put(168, (low(n, 320) * 2.6 + .5 * (low(n, 2400) - low(n, 320))) * e, .92); f.put(180, boom(40, 2.6), 1.0); f.put(180, whoosh(1.5, 200, 5200, .35), .5)
+    k = T(1.55); f.put(180, np.sin(2 * np.pi * np.cumsum(180 + 620 * (k / 1.55) ** 1.6) / R) * np.sin(np.pi * k / 1.55) ** 1.5, .1)
+    for i, h in enumerate((392, 494, 587, 784, 988, 1175)): f.put(226 + i * 2, bell(h, 2, 2.6), .27, -.4 + i * .16)
+    f.put(225, boom(50, 4.4), .6); f.put(224, pad([98, 196, 246.9, 293.7], 2.9, .07))
+    for i, h in enumerate((784, 988, 1175, 1568)): f.put(252 + i * 11, bell(h, 4, 1.2), .1, .4 - i * .25)
+    f.save("liftoff.m4a", -14.5, .5)
+
 def trailer():
     f = Film(348); f.put(0, room(348), 1.5)
     # A low tone all the way, the wheels on the rails, and one hit on every cut.
@@ -226,4 +246,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(520 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .55)
 
-keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); showreel()

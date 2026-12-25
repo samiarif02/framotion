@@ -7,6 +7,7 @@ import { Dominoes } from "./Dominoes";
 import { Keyboard } from "./Keyboard";
 import { Launch } from "./Launch";
 import { PhoneFilm } from "./Phone";
+import { Liftoff } from "./Liftoff";
 import { Reel } from "./Reel";
 import { Trailer } from "./Trailer";
 
@@ -38,5 +39,6 @@ export const Root: React.FC = () => (
     <Composition id="Phone" component={PhoneFilm} durationInFrames={300} fps={30} width={1080} height={1920} />
     <Composition id="Trailer" component={Trailer} durationInFrames={348} fps={30} width={1920} height={1080} />
     <Composition id="Can" component={CanFilm} durationInFrames={306} fps={30} width={1080} height={1920} />
+    <Composition id="Liftoff" component={Liftoff} durationInFrames={312} fps={30} width={1080} height={1920} />
   </>
 );
