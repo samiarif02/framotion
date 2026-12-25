@@ -295,6 +295,41 @@ def linger():
     glow(500, (329.6, 415.3, 493.9, 659.3, 987.8), .28, 1.8); f.put(500, boom(41, 3), .6); air(448, 550, 380, .4, .2)
     f.save("linger.m4a")
 
+def knock():
+    f = Film(510)
+    def air(a, b, dark, vol, slow, deep=.5):
+        t = T((b - a) / FPS); n = rng.normal(size=len(t)); swell = 1 - deep + deep * np.sin(2 * np.pi * slow * t - 1.2) ** 2
+        for side in (-.5, .5): f.put(a, low(np.roll(n, int(side * 900)), dark) * swell * np.minimum(1, t / .12) * np.minimum(1, (t[-1] - t) / .12), vol, side)
+    def wood(at, vol=1.0, hall=.0):
+        t = T(.4); x = np.sin(2 * np.pi * (112 * t + 2.2 * (1 - decay(t, 70)))) * decay(t, 20) + .7 * np.sin(2 * np.pi * 231 * t) * decay(t, 34) + .4 * np.sin(2 * np.pi * 397 * t) * decay(t, 50) + .5 * low(rng.normal(size=len(t)), 2600) * decay(t, 110)
+        f.put(at, x, vol)
+        for i in range(1, 9): f.put(at + i * 3.1, low(x, 1500 / i ** .5), vol * hall * .72 ** i, (-1) ** i * .5)
+    def creak(a, b, vol):
+        t = T((b - a) / FPS); u = t / t[-1]; hz = 170 + 130 * np.sin(2.6 * u * np.pi) * (1 - u) + 60 * u; ph = np.cumsum(hz) / R
+        x = np.tanh(3 * np.sin(2 * np.pi * ph) * np.maximum(0, np.sin(2 * np.pi * ph * .125)) ** 3); f.put(a, high(low(x, 2600), 260) * np.sin(np.pi * u) ** .7, vol, -.15)
+    def drone(a, sec, notes, vol): f.put(a, pad(notes, sec, vol))
+    air(0, 116, 1500, .4, .23, .8); air(0, 116, 380, .55, .23, .6); drone(0, 3.9, [55, 82.4, 110], .05)
+    wood(24, 1.1, .16); wood(36, 1.1, .16); creak(46, 80, .28)
+    # Through each door the sound of the next place is there at once.
+    f.put(82, whoosh(1.2, 200, 3200, .94), .75); f.put(116, boom(50, 5), 1.0); air(116, 204, 620, .75, .31, .7); drone(116, 2.95, [61.7, 92.5, 123.5], .06)
+    wood(130, 1.15, .2); wood(140, 1.15, .2); creak(150, 175, .26); f.put(172, whoosh(1.12, 200, 3600, .94), .85); f.put(204, boom(52, 5), 1.1)
+    air(204, 286, 2600, .24, .4, .4); drone(204, 2.8, [69.3, 103.8, 138.6], .07)
+    for i in range(16):
+        at = 208 + rng.uniform(0, 74); hz = rng.uniform(2300, 3900); t = T(.09); f.put(at, np.sin(2 * np.pi * (hz * t + 900 * t * t * rng.choice([-6, 6]))) * np.sin(np.pi * t / t[-1]) ** 2, .07, rng.uniform(-.8, .8))
+    wood(218, 1.2, .22); wood(228, 1.2, .22); creak(237, 259, .24); f.put(255, whoosh(1.08, 200, 4200, .95), .95); f.put(286, boom(44, 3), 1.2)
+    # The night: two knocks for all the doors, and then every one of them opens.
+    air(286, 398, 300, .7, .2); drone(286, 3.8, [36.7, 55, 73.4, 77.8], .1); wood(318, 1.7, .55); wood(328, 1.7, .55); f.put(318, boom(40, 4), .8); f.put(328, boom(40, 4), .9)
+    for i in range(34): f.put(337 + 24 * (i / 34) ** .7, low(thock(.6 + .02 * i, .6), 2200), .4 * np.exp(-i * .03), rng.uniform(-.8, .8))
+    for i in range(6): creak(338 + i * 4, 362 + i * 4, .1)
+    drone(342, 1.9, [110, 164.8, 220, 277.2, 329.6, 440], .1); f.put(350, whoosh(1.6, 200, 5200, .985), 1.0)
+    f.put(398, boom(34, 2.4), 2.0); f.put(398, thock(.42, 1.2), 1.6)
+    for i in range(9): f.put(398 + i * .55, thock(.5 + .04 * i, 1), .9 * np.exp(-i * .3), (-1) ** i * .4)
+    x = boom(40, 3)
+    for i in range(1, 7): f.put(398 + i * 6, low(x, 500), .5 * .6 ** i, (-1) ** i * .5)
+    air(410, 500, 260, .3, .2); drone(410, 2.95, [55, 82.4, 110, 164.8], .05); f.put(412, bell(220, 1.2, 3.0), .25); f.put(414, bell(329.6, 1.4, 2.8), .16, .2)
+    wood(476, 1.5, .3); wood(488, 1.7, .3)
+    f.save("knock.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -325,4 +360,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); lull(); linger(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); lull(); linger(); knock(); showreel()

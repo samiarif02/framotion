@@ -8,6 +8,7 @@ import { Keyboard } from "./Keyboard";
 import { Launch } from "./Launch";
 import { PhoneFilm } from "./Phone";
 import { Liftoff } from "./Liftoff";
+import { Knock } from "./Knock";
 import { Linger } from "./Linger";
 import { Lull } from "./Lull";
 import { Reel } from "./Reel";
@@ -44,5 +45,6 @@ export const Root: React.FC = () => (
     <Composition id="Liftoff" component={Liftoff} durationInFrames={312} fps={30} width={1080} height={1920} />
     <Composition id="Lull" component={Lull} durationInFrames={500} fps={30} width={1920} height={1080} />
     <Composition id="Linger" component={Linger} durationInFrames={550} fps={30} width={1080} height={1920} />
+    <Composition id="Knock" component={Knock} durationInFrames={510} fps={30} width={1080} height={1920} />
   </>
 );
