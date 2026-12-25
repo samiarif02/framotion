@@ -266,6 +266,35 @@ def lull():
     for i, h in enumerate((294, 392, 494, 587, 784)): f.put(445 + i * 2, bell(h, 1.8, 2.6), .26, -.4 + i * .2)
     f.save("lull.m4a")
 
+def linger():
+    f = Film(550)
+    def air(a, b, dark, vol, slow, deep=.5):
+        t = T((b - a) / FPS); n = rng.normal(size=len(t)); swell = 1 - deep + deep * np.sin(2 * np.pi * slow * t - 1.2) ** 2
+        for side in (-.5, .5): f.put(a, low(np.roll(n, int(side * 900)), dark) * swell * np.minimum(1, t / .3) * np.minimum(1, (t[-1] - t) / .3), vol, side)
+    def crickets(a, b, vol):
+        t = T((b - a) / FPS)
+        for hz, beat, side in ((4100, 2.3, -.6), (4480, 1.9, .55), (3850, 2.7, .1)): f.put(a, np.sin(2 * np.pi * hz * t) * np.maximum(0, np.sin(2 * np.pi * 31 * t)) * (np.sin(2 * np.pi * beat * t + side) > .35) * np.minimum(1, t / .6) * np.minimum(1, (t[-1] - t) / .3), vol, side)
+    def glow(at, notes, vol=.2, k=2.2):
+        for i, h in enumerate(notes): f.put(at + i * 1.4, bell(h, k, 2.6), vol, -.3 + .6 * i / max(1, len(notes) - 1))
+    air(0, 120, 700, .5, .3); f.put(0, pad([110, 164.8, 220, 277.2], 4.2, .07))
+    f.put(62, whoosh(1.15, 200, 2200, .9), .4)
+    # The day goes out, and the ball does not.
+    f.put(96, boom(47, 3), .9); f.put(97, pad([82.4, 123.5, 164.8, 246.9], 3.7, .09)); glow(98, (329.6, 493.9, 659.3, 987.8), .28); crickets(122, 262, .035); air(110, 268, 380, .5, .2)
+    # The dial: one tick for every few teeth, quicker while the hand is quick.
+    ease = lambda u: u * u * (3 - 2 * u)
+    for a, b, up in ((204, 228, 1), (238, 260, 0)):
+        for i in range(22):
+            u = np.interp(i / 22, ease(np.linspace(0, 1, 99)), np.linspace(0, 1, 99)); f.put(a + (b - a) * u, tick(), .3 + .1 * (i % 3 == 0)); f.put(a + (b - a) * u, bell((523 + 24 * i) if up else (1050 - 24 * i), 14, .3), .07)
+    f.put(204, pad([110, 164.8, 220], 2.1, .08))
+    for i, (at, dark, notes) in enumerate(((268, 300, (440, 659.3)), (298, 1300, (493.9, 740)), (328, 2400, (554.4, 830.6)))):
+        f.put(at, thock(.7 + .1 * i), .8); f.put(at, boom(54 + 4 * i, 7), .6); glow(at, notes, .24, 3); air(at, at + 30, dark, .5, .5, .2)
+    # The valley: every lamp is a note, near to far.
+    f.put(354, boom(44, 3), .7); f.put(356, pad([110, 164.8, 220, 277.2, 329.6], 3.4, .08)); crickets(358, 448, .025); scale = [440, 493.9, 554.4, 659.3, 740, 880, 987.8, 1108.7, 1318.5, 1480]
+    for i in range(46): f.put(363 + 56 * (i / 46) ** .8, bell(scale[(i * 3) % 10] * (1 if i < 30 else 2), 6, .8), .17 * np.exp(-i * .035), rng.uniform(-.7, .7))
+    f.put(424, whoosh(.85, 200, 2600, .93), .45); f.put(448, boom(46, 3), .8); f.put(448, pad([82.4, 123.5, 164.8, 207.7], 3.4, .08)); f.put(456, low(whoosh(1.7, 200, 900, .6), 900), .3)
+    glow(500, (329.6, 415.3, 493.9, 659.3, 987.8), .28, 1.8); f.put(500, boom(41, 3), .6); air(448, 550, 380, .4, .2)
+    f.save("linger.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -296,4 +325,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); lull(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); lull(); linger(); showreel()
