@@ -18,7 +18,7 @@ jobs:
           & $fm check site\launch.mp4; if ($LASTEXITCODE) { exit 1 }
           & $fm setup --approver ci; if ($LASTEXITCODE) { exit 1 }
           & $fm films; if ($LASTEXITCODE) { exit 1 }
-          & $fm new my-film eel; if ($LASTEXITCODE) { exit 1 }
+          & $fm new my-film thock; if ($LASTEXITCODE) { exit 1 }
           & $fm render my-film; if ($LASTEXITCODE) { exit 1 }
           & $fm qc my-film; if ($LASTEXITCODE) { exit 1 }
   linux:
@@ -31,4 +31,4 @@ jobs:
           if [ "$(uname -m)" = x86_64 ]; then sh install.sh --films --postyframes; else sh install.sh --films; fi
           ~/.framotion/bin/framotion check site/launch.mp4
       - if: matrix.os == 'ubuntu-latest'
-        run: cd "$(mktemp -d)" && fm=~/.framotion/bin/framotion && $fm setup --approver ci && $fm films && $fm new my-film eel && $fm render my-film && $fm qc my-film
+        run: cd "$(mktemp -d)" && fm=~/.framotion/bin/framotion && $fm setup --approver ci && $fm films && $fm new my-film thock && $fm render my-film && $fm qc my-film

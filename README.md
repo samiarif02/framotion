@@ -30,21 +30,21 @@ Read [GUIDE.md](GUIDE.md), or run `framotion guide`. It is written for you. Want
 
 ## Films by Framotion
 
-[![Six of the ten films by Framotion: Last Train Out, Pow, Open, Topple, Liftoff and eel](.github/media/films.jpg)](https://framotion.vercel.app/#films)
+[![Six of the ten films by Framotion: Lull, Linger, Open, Last Train Out, Knock Twice and Topple](.github/media/films.jpg)](https://framotion.vercel.app/#films)
 
 Ten films we made ourselves, 3D and sound included. [See and hear them](https://framotion.vercel.app/#films). Your agent puts in your words, names and colours.
 
 | | Style | Shape | |
 |---|---|---|---|
+| `lull` | launch | landscape | Meetings stand on a foggy road, one tap and they fly, and three are left by the sea |
+| `linger` | product | portrait | The sun sets behind a glass lamp, night falls, and the lamp has kept the sun |
+| `knock-twice` | director | portrait | A trailer: a red door on a beach, and every door leads to another real place |
 | `last-train` | director | landscape | A cinema trailer in five shots: a night train crosses red dunes under a huge sun |
 | `pow` | product | portrait | A can in three flavours, and with each of them the whole world changes |
-| `liftoff` | launch | portrait | Three, two, one, and the one is the rocket |
 | `open` | film | landscape | Forty tiles that only turn, pattern after pattern, until they spell a word |
 | `topple` | product | landscape | Unpaid invoices stand like dominoes, one click, and they fall into Paid and form a tick |
-| `hush` | launch | portrait | Messages burst out of a 3D phone as balls, one tap, and it is night |
 | `porchlight` | launch | landscape | A box drops on a doorstep, the camera dives into its label, and the label is the app |
 | `thock` | product | landscape | A keyboard types its own name, one key comes apart, then all move like water |
-| `eel` | film | landscape | One long balloon fills with air and writes the name in a single line |
 | `three-tips` | reel | portrait | Three tips, three pictures, and transitions to reuse |
 
 ```
@@ -165,7 +165,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.9.0
+- uses: samiarif02/framotion@v0.10.0
   with:
     files: out/*.mp4
     options: --for reels

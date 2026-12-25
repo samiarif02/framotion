@@ -3,13 +3,13 @@
   "name": "io.github.samiarif02/framotion",
   "title": "Framotion",
   "description": "Check any finished video: frozen picture, weak opening, loudness, silence, size. Needs ffmpeg.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "websiteUrl": "https://framotion.vercel.app",
   "repository": { "url": "https://github.com/samiarif02/framotion", "source": "github" },
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/samiarif02/framotion/releases/download/v0.9.0/framotion.mcpb",
+      "identifier": "https://github.com/samiarif02/framotion/releases/download/v0.10.0/framotion.mcpb",
       "fileSha256": "filled in by .github/workflows/registry.yml",
       "transport": { "type": "stdio" }
     }

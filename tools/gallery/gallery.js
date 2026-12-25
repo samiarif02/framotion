@@ -8,11 +8,11 @@ import {
 const walk = document.getElementById("walk"), stage = document.getElementById("hall"), notes = [...document.querySelectorAll("#walk .note")], intro = document.getElementById("intro");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, WHITE = "#f6f7f9";
 
-// Where the films stand: three in every room, and the last one alone at the end of the hall.
+// Where the films stand: three in every room, and the last one alone at the end of the hall. The first film stands in the middle.
 const ROOM = 15;
 const place = (k, slot) => ({ left: { x: -4.7, z: -k * ROOM + 0.4, turn: 0.72 }, middle: { x: 0, z: -k * ROOM - 1.3, turn: 0 }, right: { x: 4.6, z: -k * ROOM + 0.2, turn: -0.7 } })[slot];
 const films = notes.map((el, i) => {
-  const tall = el.dataset.shape === "portrait", last = i === notes.length - 1, k = Math.floor(i / 3), at = last ? { x: 0, z: -3 * ROOM - 3.4, turn: 0 } : place(k, ["left", "middle", "right"][i % 3]);
+  const tall = el.dataset.shape === "portrait", last = i === notes.length - 1, k = Math.floor(i / 3), at = last ? { x: 0, z: -3 * ROOM - 3.4, turn: 0 } : place(k, (k ? ["left", "middle", "right"] : ["middle", "left", "right"])[i % 3]);
   const w = last ? 9.6 : tall ? 2.2 : 4.5, h = last ? 5.4 : tall ? 3.911 : 2.531;
   return { i, el, name: el.dataset.film, tall, w, h, ...at, foot: 0.02 };
 });
