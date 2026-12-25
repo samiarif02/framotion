@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "open",
+  "hook": "Every night until late",
+  "content_type": "video",
+  "template": "open",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "scenes": [{ "id": "film", "duration_ms": 10000 }],
+  "renderer": { "kind": "postyframes", "film": "film.html" },
+  "post": { "caption": "Write your own words here", "channels": ["website"] }
+}

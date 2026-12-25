@@ -33,7 +33,7 @@ framotion doctor
 
 - Ask your person whose name goes behind `--approver`. It is never you.
 - On Windows, in PowerShell: `$env:FRAMOTION_WITH = "films"; irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex`
-- `--films` brings six films by Framotion, `--postyframes` a renderer for films in one HTML file. Leave it out when your films come from another tool. `setup` finds it by itself.
+- `--films` brings ten films by Framotion, `--postyframes` a renderer for films in one HTML file. Leave it out when your films come from another tool. `setup` finds it by itself.
 - You need `ffmpeg`. A renderer is only needed to make films here. `doctor` names what is missing and where to get it.
 - This makes the folder `pack` with `pack.json` (approvers, limits, renderers) and `lessons.json`. Run later commands from the same place, or set `FRAMOTION_PACK` to that folder.
 
@@ -48,13 +48,13 @@ framotion doctor
 
 No Remotion project yet and no wish for one? Take PostyFrames. `postyframes guide` teaches the film format.
 Any other tool: render there, then `framotion new my-post film.mp4`. It makes a spec with the size, speed and length of that film and a copy of it. When you change the film, copy the new one over `film.mp4` in the project and render again.
-Six films by Framotion, ready to change: `framotion films` sets them up in the folder `films`. Their words and colours stand at the top of each file in `films/src`; `kit.tsx` holds the typeface, the curves and words that rise, and `Reel.tsx` three transitions to reuse.
+Ten films by Framotion, ready to change: `framotion films` sets them up in the folder `films`. Their words and colours stand at the top of each file in `films/src`; `kit.tsx` holds the typeface, the curves and words that rise, and `Reel.tsx` three transitions to reuse.
 For Remotion: `framotion setup --remotion <project folder>`. The folder needs its packages installed. `remotion_entry` and `remotion_public_dir` in `pack.json` say where its entry file and public folder are.
 
 ## Make one
 
 1. `framotion new my-video` (or `framotion new my-post carousel`, `framotion new my-clip remotion`). It renders and passes as it is.
-   Or start from a film by Framotion: `framotion templates` lists them, `framotion new my-film topple` takes one. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
+   Or start from a film by Framotion: `framotion templates` lists them with their style (product, launch, director, film, reel) and shape, `framotion new my-film topple` takes one. `open` runs on PostyFrames, the others on Remotion. The names and numbers in it are invented, so replace all of them, and use it as a base: change its look until it belongs to your person.
 2. `framotion lessons` prints rules this brand has already learned. Follow them.
 3. Change `spec.json` and the film. `framotion validate my-video` lists every problem at once.
 4. `framotion render my-video`. The result lies in `my-video/artifacts/` under its own hash and is read-only.

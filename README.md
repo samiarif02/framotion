@@ -30,29 +30,33 @@ Read [GUIDE.md](GUIDE.md), or run `framotion guide`. It is written for you. Want
 
 ## Films by Framotion
 
-[![Four films by Framotion: Topple, eel, Thock and Porchlight](.github/media/films.jpg)](https://framotion.vercel.app/#films)
+[![Six of the ten films by Framotion: Last Train Out, Pow, Open, Topple, Liftoff and eel](.github/media/films.jpg)](https://framotion.vercel.app/#films)
 
-Six films we made ourselves, 3D and sound included. [See and hear them](https://framotion.vercel.app/#films). Your agent puts in your words, names and colours.
+Ten films we made ourselves, 3D and sound included. [See and hear them](https://framotion.vercel.app/#films). Your agent puts in your words, names and colours.
 
-| | |
-|---|---|
-| `topple` | a web app demo: invoices fall like dominoes into *Paid* |
-| `hush` | a phone app for Reels: messages burst out as balls, one tap, and it is night |
-| `porchlight` | a launch film: a parcel, its label, the app |
-| `eel` | a 3D logo: one long balloon writes the name |
-| `thock` | a product in 3D: a keyboard types its name and comes apart |
-| `three-tips` | a reel with transitions to take with you |
+| | Style | Shape | |
+|---|---|---|---|
+| `last-train` | director | landscape | A cinema trailer in five shots: a night train crosses red dunes under a huge sun |
+| `pow` | product | portrait | A can in three flavours, and with each of them the whole world changes |
+| `liftoff` | launch | portrait | Three, two, one, and the one is the rocket |
+| `open` | film | landscape | Forty tiles that only turn, pattern after pattern, until they spell a word |
+| `topple` | product | landscape | Unpaid invoices stand like dominoes, one click, and they fall into Paid and form a tick |
+| `hush` | launch | portrait | Messages burst out of a 3D phone as balls, one tap, and it is night |
+| `porchlight` | launch | landscape | A box drops on a doorstep, the camera dives into its label, and the label is the app |
+| `thock` | product | landscape | A keyboard types its own name, one key comes apart, then all move like water |
+| `eel` | film | landscape | One long balloon fills with air and writes the name in a single line |
+| `three-tips` | reel | portrait | Three tips, three pictures, and transitions to reuse |
 
 ```
 curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --films
 framotion setup --approver ada
 framotion films                   # once: gets them ready, needs Node.js
-framotion new my-film topple
+framotion new my-film pow
 framotion render my-film
 framotion ask my-film             # a link for you: watch it, say yes
 ```
 
-Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. They run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license).
+Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. Nine of them run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license). `open` is one HTML file, needs no Node.js and runs on [PostyFrames](https://github.com/xhusnain/postyframes): install that with `--films --postyframes`.
 
 ## How people use it
 
@@ -161,7 +165,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.8.0
+- uses: samiarif02/framotion@v0.9.0
   with:
     files: out/*.mp4
     options: --for reels

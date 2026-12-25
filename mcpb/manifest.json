@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "framotion",
   "display_name": "Framotion",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Check any finished video before it goes out: frozen or black picture, flashing, weak opening, loudness, silence, size.",
   "long_description": "Works on any video file, whichever tool made it. Says what fails, at which second and the usual cure. Can also render from a spec with PostyFrames or Remotion and hold the file until a person approves it. Runs on your computer and needs ffmpeg.",
   "author": { "name": "samiarif02", "url": "https://github.com/samiarif02" },

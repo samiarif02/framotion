@@ -133,6 +133,95 @@ def phone():
     for i, h in enumerate((880, 740, 587, 740)): f.put(236 + i * 15, bell(h, 3, 1.6), .13, .3 - i * .2)
     f.save("phone.m4a", -14.5, 0.42)
 
+def can():
+    f = Film(306); f.put(0, room(306), 1.6)
+    def fizz(at, sec, vol):
+        n = int(sec * R); x = high(rng.normal(size=n), 5200) * (rng.random(n) > .965) * 2.6; f.put(at, low(x, 13000) * decay(T(sec)[:n], 1.6 / sec), vol)
+    # The can opens: a click, a crack and the gas.
+    f.put(1, tick(), .8); f.put(3, thock(1.6, 1.6), .7); t = T(.7); f.put(4, high(rng.normal(size=len(t)), 2600) * decay(t, 7), .34); fizz(8, 2.2, .5)
+    roots = [98, 116.5, 130.8]
+    for n, at0 in enumerate((0, 78, 156)):
+        end = (78, 156, 232)[n]; r = roots[n]
+        for b in range(0, end - at0, 15):
+            at = at0 + b
+            if at < 14: continue
+            f.put(at, kick(), .7); f.put(at + 7.5, hat(60), .13, .2); f.put(at + 11.2, bass(r, .16), .3); f.put(at, bass(r / 2, .2), .34); f.put(at + 5.6, bass(r * 1.5, .12), .22)
+            if (b // 15) % 2: t = T(.2); f.put(at, high(rng.normal(size=len(t)), 1300) * decay(t, 24), .26)
+        for i, m in enumerate((1, 1.26, 1.5, 2, 1.5, 1.26, 2.52, 2)): f.put(at0 + 20 + i * 7.5, bell(r * 4 * m, 9, .5), .15, -.35 + .1 * i)
+        for i in range(8): f.put(at0 + 3 + i * 1.7, pop(380 + 55 * i), .22, -.5 + i * .14)
+        if n: f.put(at0 - 9, whoosh(.62, 300, 6000, .55), .5); f.put(at0 + 17, thock(.8), .8); f.put(at0 + 17, boom(64, 10), .7); fizz(at0 + 2, 1.4, .42)
+    f.put(224, whoosh(.7, 300, 6000, .5), .45)
+    for i in range(2): f.put(249 + i * 5, thock(1.0 - .15 * i), .9, -.5 + i); f.put(249 + i * 5, boom(70, 11), .55, -.4 + .8 * i)
+    for i, h in enumerate((262, 330, 392, 523, 784)): f.put(248 + i * 1.6, bell(h, 2.3, 2.3), .27, -.3 + i * .15)
+    f.put(246, boom(52, 5), .8); fizz(252, 1.7, .34); f.put(248, pad([130.8, 196, 262, 330], 1.95, .05)); f.save("can.m4a", -14.5, .5)
+
+def liftoff():
+    f = Film(312); f.put(0, room(312), 1.5)
+    for n, at in enumerate((7, 68, 126)):
+        f.put(at - 14, whoosh(.52, 300, 4200, .97), .34 + .06 * n); f.put(at, boom(56 - 4 * n, 6), 1.1); f.put(at, thock(.6), .9); f.put(at, low(rng.normal(size=int(.4 * R)), 1200) * decay(T(.4), 13), .6)
+        if n:
+            t = T(.3); f.put(at, high(rng.normal(size=len(t)), 1500) * decay(t, 18), .34)
+            for i in range(16): f.put(at + 2 + i * 1.5, pop(rng.uniform(340, 900)), .2, rng.uniform(-.7, .7))
+        f.put(at + 2, bell((392, 440, 523)[n], 4, 1.2), .3); f.put(at + 2, bell((392, 440, 523)[n] / 2, 4, 1.2), .22)
+        for b in range(7 if n < 2 else 2):
+            f.put(at + 10 + b * 7.5, tick(), .22, .2 if b % 2 else -.2); f.put(at + 10 + b * 7.5, bass((98, 110, 130.8)[n] / (1 if b % 2 else 2), .18), .3)
+    for i, at in enumerate((146, 150, 154)): f.put(at, pop(420 + 140 * i), .5, -.3 + .3 * i); f.put(at, thock(1.4), .3)
+    # Fire: first a rumble, then it roars away and leaves the air quiet.
+    t = T(3.3); n = rng.normal(size=len(t)); e = np.minimum(1, t / .5) ** 2 * np.where(t < 1.5, 1, np.exp(-(t - 1.5) * 1.5))
+    f.put(168, (low(n, 320) * 2.6 + .5 * (low(n, 2400) - low(n, 320))) * e, .92); f.put(180, boom(40, 2.6), 1.0); f.put(180, whoosh(1.5, 200, 5200, .35), .5)
+    k = T(1.55); f.put(180, np.sin(2 * np.pi * np.cumsum(180 + 620 * (k / 1.55) ** 1.6) / R) * np.sin(np.pi * k / 1.55) ** 1.5, .1)
+    for i, h in enumerate((392, 494, 587, 784, 988, 1175)): f.put(226 + i * 2, bell(h, 2, 2.6), .27, -.4 + i * .16)
+    f.put(225, boom(50, 4.4), .6); f.put(224, pad([98, 196, 246.9, 293.7], 2.9, .07))
+    for i, h in enumerate((784, 988, 1175, 1568)): f.put(252 + i * 11, bell(h, 4, 1.2), .1, .4 - i * .25)
+    f.save("liftoff.m4a", -14.5, .5)
+
+def tiles():
+    """Open, drawn by the other engine: wood on wood, on every beat of the turning tiles."""
+    f = Film(300); f.put(0, room(300), 1.5); done = 6.1 * 30
+    wood = lambda h: thock(h, .7) * .8 + thock(h * 1.9, .2) * .3
+    for n in range(11):
+        at = 18 + n * 15
+        for i in range(5 + n // 2): f.put(at + 3 + i * (1.1 if n % 7 in (2, 3, 4, 6) else .5), wood(.85 + .09 * i), .3, -.5 + i * .13)
+        f.put(at, kick(), .75)
+        if n % 2: t = T(.18); f.put(at, high(rng.normal(size=len(t)), 1400) * decay(t, 28), .24)
+        if n > 1: f.put(at + 7.5, hat(64), .13, .2)
+        f.put(at, bass((82.4, 82.4, 98, 73.4)[(n // 2) % 4], .22), .32); f.put(at + 11.2, bass((82.4, 82.4, 98, 73.4)[(n // 2) % 4] * 1.5, .12), .22)
+        f.put(at + 3, bell((330, 392, 494, 440, 587, 494, 659, 587, 740, 659, 784)[n], 8, .7), .2, (-1) ** n * .3)
+    for at in (18, 48, 78): f.put(at - 7, whoosh(.4, 300, 4000, .8), .24)
+    f.put(done - 4, whoosh(.5, 300, 5200, .75), .34); f.put(done + 2, boom(52, 5), 1.0); f.put(done + 2, thock(.6), .9)
+    for i, h in enumerate((165, 330, 415, 494, 659, 988)): f.put(done + 3 + i * 1.5, bell(h, 2.4, 2.2), .24, -.4 + i * .16)
+    for k in (1.2, 2.1):
+        for c in range(8): f.put(done + k * 30 + c * 2.1 + 3, wood(.8 + .11 * c), .5, -.6 + c * .17); f.put(done + k * 30 + c * 2.1 + 3, bell(330 * (1, 1.125, 1.25, 1.5, 1.667, 2, 2.25, 2.5)[c], 8, .6), .15, -.6 + c * .17)
+        f.put(done + k * 30, kick(), .7)
+    f.put(done + 2, pad([82.4, 165, 207.7, 247], 3.6, .045)); f.save("../../../open/open.m4a", -14.5, .55)
+
+def trailer():
+    f = Film(348); f.put(0, room(348), 1.5)
+    # A low tone all the way, the wheels on the rails, and one hit on every cut.
+    t = T(11.6); f.put(0, (np.sin(2 * np.pi * 41.2 * t) + .6 * np.sin(2 * np.pi * 61.7 * t + np.sin(t * .7)) + .3 * np.sin(2 * np.pi * 82.4 * t)) * np.minimum(1, t / 2) * np.minimum(1, (11.6 - t) / .6), .13)
+    def rails(a, b, loud, near):
+        x = a
+        while x < b:
+            for k, v in ((0, 1), (2.6, .7), (9, .9), (11.6, .6)):
+                if x + k < b: f.put(x + k, low(thock(.55, near), 700 + 2600 * near), loud * v, rng.uniform(-.2, .2))
+            x += 18
+    def horn(at, vol):
+        t = T(1.7); e = np.minimum(1, t / .12) * np.minimum(1, (1.7 - t) / .7); v = 1 + .004 * np.sin(2 * np.pi * 5 * t)
+        x = sum(np.tanh(1.6 * np.sin(2 * np.pi * h * v * t)) for h in (277.2, 329.6, 415.3, 554.4)) * e
+        y = low(x, 1500); f.put(at, y, vol, -.2); f.put(at + 9, low(y, 700), vol * .45, .4); f.put(at + 19, low(y, 500), vol * .25, -.4)
+    def hit(at, vol=1.0):
+        t = T(2.2); f.put(at, np.sin(2 * np.pi * (38 * t + 3 * (1 - decay(t, 16)))) * decay(t, 2.2), vol); f.put(at, low(rng.normal(size=len(t)), 420) * decay(t, 5), vol * 1.1)
+    hit(0, .8); rails(8, 84, .16, .1); horn(26, .05)
+    f.put(66, whoosh(.62, 200, 2600, .96), .34); hit(84); rails(86, 138, .62, .8); f.put(84, low(rng.normal(size=int(1.8 * R)), 420) * np.minimum(1, T(1.8) * 6), .3)
+    f.put(120, whoosh(.62, 200, 2600, .96), .34); hit(138); rails(140, 186, .4, .5); horn(142, .13)
+    t = T(1.6); f.put(138, low(rng.normal(size=len(t)), 900) * (t / 1.6) ** 2.4, 1.0)
+    hit(186, 1.2); rails(190, 246, .14, .1); f.put(190, pad([82.4, 123.5, 164.8], 1.9, .06))
+    f.put(222, whoosh(.84, 200, 4200, .97), .5)
+    hit(246, .9)
+    for i, h in enumerate((82.4, 98, 123.5)): hit(256 + i * 9, .95); f.put(256 + i * 9, pad([h, h * 1.5, h * 2, h * 3], 3.1 - i * .3, .055))
+    for i, h in enumerate((329.6, 392, 493.9, 659.3)): f.put(276 + i * 9, bell(h, 1.8, 2.4), .12, -.3 + i * .2)
+    rails(262, 340, .16, .1); f.save("trailer.m4a", -14.5, .55)
+
 def dominoes():
     f = Film(330); f.put(0, room(330), 1.6)
     # A dry little waiting tune, then every invoice is a note of a rising scale.
@@ -154,27 +243,32 @@ def dominoes():
 
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
-    f = Film(606); f.put(0, room(606), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
-    for i in range(5): f.put(9.4 + i * 11, thock(1 - .05 * (i % 3)), .85, (i - 2) * .16)
-    for h in range(62):
-        at = 52 + h * 7.5
-        if at > 508: break
+    f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
+    for i in range(4): f.put(9.4 + i * 11, thock(1 - .05 * (i % 3)), .85, (i - 2) * .16)
+    for h in range(70):
+        at = 45 + h * 7.5
+        if at > 552: break
         if h % 2 == 0: f.put(at, kick(), .72)
         f.put(at, hat(48 if h % 4 == 3 else 80), .11 if h % 2 else .06, .2); f.put(at + (3.75 if h % 4 == 1 else 0), bass(line[h % 8]), .3)
         if h % 8 == 4: t = T(.2); f.put(at, high(rng.normal(size=len(t)), 1200) * decay(t, 26), .2)
     # Every new film comes with air, and brings one sound of its own.
-    for a, v in ((50, .4), (174, .42), (244, .42), (343, .4), (420, .4), (462, .42)): f.put(a, whoosh(.72, 300, 5200, .62), v)
-    f.put(60, tick(), .6)
+    for a in (42, 135, 182, 248, 298, 382, 438, 500): f.put(a, whoosh(.66, 300, 5200, .62), .4)
     scale = [294, 330, 370, 440, 494, 587, 659, 740, 880, 988, 1175, 1319]
-    for i in range(24): f.put(77 + i * 3.3, thock(1.15 - .012 * i, .9), .4, -.35 + .7 * i / 23); f.put(77 + i * 3.3, bell(scale[i // 2] * (1 if i % 2 else .5), 7, .7), .14, -.35 + .7 * i / 23)
-    t = T(1.1); f.put(226, np.sin(2 * np.pi * (118 * t + 3.4 * np.sin(2 * np.pi * 3.1 * t) * decay(t, 3.2))) * decay(t, 4), .8); f.put(226, pop(330), .5)
-    for i in range(14): f.put(250 + i * 3.4, pop(rng.uniform(300, 620)), .24, rng.uniform(-.6, .6))
-    f.put(301, tick(), .3); f.put(301, boom(70, 10), .6); f.put(304, whoosh(1.3, 300, 5200, .9), .4)
-    f.put(376, boom(62, 7), .7)
-    for i in range(12): f.put(376 + i * 1.5, pop(420 + i * 38), .12, -.5 + i * .08)
-    for i in range(6): f.put(493 + i * 3.2, pop(560 + i * 70), .34, -.5 + i * .2); f.put(493 + i * 3.2, bell(587 * 2 ** (i / 6), 9, .5), .18, -.5 + i * .2)
-    f.put(518, boom(50, 4), .9); f.put(518, pad([98, 146.8, 196, 247], 2.9, .06))
-    for i, h in enumerate((196, 294, 392, 494, 784)): f.put(520 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
-    f.save("../showreel/showreel.m4a", -14.2, .55)
+    for i in range(22): f.put(59 + i * 3.3, thock(1.15 - .012 * i, .9), .4, -.35 + .7 * i / 23); f.put(59 + i * 3.3, bell(scale[i // 2] * (1 if i % 2 else .5), 7, .7), .14, -.35 + .7 * i / 23)
+    for k in range(5): f.put(146 + k * 9, low(thock(.55, .6), 2200), .5)
+    f.put(178, boom(42, 4), .8)
+    f.put(208, thock(.8), .7); f.put(208 + 17, boom(64, 10), .6)
+    for i in range(8): f.put(210 + i * 1.7, pop(380 + 55 * i), .22, -.5 + i * .14)
+    t = T(1.1); f.put(290, np.sin(2 * np.pi * (118 * t + 3.4 * np.sin(2 * np.pi * 3.1 * t) * decay(t, 3.2))) * decay(t, 4), .8); f.put(290, pop(330), .5)
+    f.put(318, boom(50, 6), 1.0); f.put(318, thock(.6), .8)
+    for i in range(12): f.put(320 + i * 1.5, pop(rng.uniform(340, 900)), .2, rng.uniform(-.7, .7))
+    t = T(1.7); n = rng.normal(size=len(t)); f.put(360, (low(n, 320) * 2.4 + .4 * low(n, 2400)) * np.minimum(1, t / .4) ** 2 * np.minimum(1, (1.7 - t) / .5), .6)
+    for k in range(4):
+        for i in range(7): f.put(392 + k * 15 + i * .9, thock(.85 + .09 * i, .7), .28, -.5 + i * .16)
+    f.put(468, tick(), .3); f.put(468, boom(70, 10), .6); f.put(472, whoosh(1.2, 300, 5200, .9), .36)
+    for i in range(10): f.put(533 + i * 2.4, pop(520 + i * 46), .3, -.6 + i * .13); f.put(533 + i * 2.4, bell(587 * 2 ** (i / 10), 9, .5), .16, -.6 + i * .13)
+    f.put(562, boom(50, 4), .9); f.put(562, pad([98, 146.8, 196, 247], 2.85, .06))
+    for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
+    f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); balloon(); phone(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); showreel()

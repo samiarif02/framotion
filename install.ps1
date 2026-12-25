@@ -1,6 +1,6 @@
 # Puts the framotion program in .framotion\bin in your user folder. Changes nothing else on this computer.
 #   irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
-# With the six films by Framotion ("postyframes" brings that renderer; both: "films postyframes"):
+# With the ten films by Framotion ("postyframes" brings that renderer; both: "films postyframes"):
 #   $env:FRAMOTION_WITH = "films"; irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
 & {
   $ErrorActionPreference = "Stop"

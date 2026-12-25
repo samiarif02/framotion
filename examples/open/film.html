@@ -1,0 +1,93 @@
+<!-- Film style, landscape: 40 tiles that can only turn. They make one pattern after the other, and then a word.
+     Change the words, the colours and the place in `film` below. The word itself is built from tiles in WORD. -->
+<film width="1920" height="1080" fps="30">
+  <script>
+  const film = {
+    place: "Halle 9",
+    what: "Forty rooms of moving things",
+    when: "Every night until late",
+    ink: "#14110f",
+    paper: "#fff6e6",
+    // The columns of the word: ground and letter.
+    letters: [["#ff4326", "#ffd21f"], ["#1f3dff", "#ff9ccb"], ["#ffd21f", "#ff4326"], ["#12b76a", "#fff6e6"]],
+    // The colours on the way there.
+    worlds: [["#1f3dff", "#ff9ccb", "#ffd21f", "#ff4326"], ["#ff4326", "#fff6e6", "#12b76a", "#ffd21f"], ["#ff9ccb", "#14110f", "#1f3dff", "#fff6e6"]]
+  };
+
+  // A tile is 240 wide. Each piece can stand in four ways; the number is its turn in the finished word.
+  const S = 240, H = S / 2;
+  const PIECE = {
+    ring: c => `<path d="M-45 121A166 166 0 0 1 121 -45" fill="none" stroke="${c}" stroke-width="150"/>`,
+    bar: c => `<rect x="-120.5" y="-120.5" width="151" height="241" fill="${c}"/>`,
+    corner: c => `<path d="M-120.5 -120.5H120.5V30H30V120.5H-120.5Z" fill="${c}"/>`,
+    fork: c => `<path d="M-120.5 -120.5H30V-75H120.5V75H30V120.5H-120.5Z" fill="${c}"/>`,
+    stub: c => `<rect x="-120.5" y="-75" width="196" height="150" fill="${c}"/>`,
+    dot: (c, k) => `<circle cx="0" cy="0" r="${84 * k}" fill="${c}"/>`
+  };
+  const WORD = [
+    [["ring", 0], ["ring", 90], ["corner", 0], ["ring", 90], ["corner", 0], ["bar", 90], ["corner", 0], ["ring", 90]],
+    [["bar", 0], ["bar", 180], ["corner", 270], ["ring", 180], ["fork", 0], ["stub", 0], ["bar", 0], ["bar", 180]],
+    [["ring", 270], ["ring", 180], ["bar", 0], ["dot", 0], ["corner", 270], ["bar", 270], ["bar", 0], ["bar", 180]]
+  ];
+  const EDGE = ["ring", "bar", "ring", "corner", "ring", "stub", "ring", "dot"];
+  const BEAT = 0.5, TURNS = 11, DONE = 0.6 + TURNS * BEAT;
+
+  const soft = x => x * x * (3 - 2 * x), hold = x => Math.min(1, Math.max(0, x));
+  const back = x => { x = hold(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const hex = c => c[0] === "#" ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.slice(4, -1).split(",").map(Number);
+  const blend = (a, b, k) => { const [p, q] = [hex(a), hex(b)]; return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * k)).join(",")})`; };
+
+  // In every beat some tiles turn by a quarter. Which ones, changes; how often in all, is the same for everyone, so the word always comes out.
+  const moves = (c, r) => {
+    const list = [];
+    for (let n = 0; n < TURNS; n++) {
+      const late = n === TURNS - 1;
+      const join = late || [(c + r) % 2 === 0, (c + r) % 2 === 1, c % 2 === 0, r % 2 === 0, true, (c * r) % 3 !== 1, c % 2 === 1][n % 7];
+      const wait = late ? 0.03 * (c + r) : [0, 0, 0.025 * c, 0.05 * r, 0.02 * Math.abs(c - 3.5), 0, 0.025 * (7 - c)][n % 7];
+      if (join) list.push([0.6 + n * BEAT + wait, late ? 2 : 1]);
+    }
+    // The finished word goes round once more, letter by letter.
+    for (const at of [DONE + 1.2, DONE + 2.1]) list.push([at + 0.07 * c + 0.05 * r, 4]);
+    return list;
+  };
+
+  function tiles(t) {
+    // From one tile, in jumps, to all of them.
+    const jumps = [[0.6, 4.5, 2.9], [1.6, 2.9, 1.75], [2.6, 1.75, 1]];
+    let zoom = 4.5;
+    for (const [at, a, b] of jumps) if (t > at) zoom = a + (b - a) * soft(hold((t - at) / 0.42));
+    const fx = 960 + 120 * (zoom - 1) / 3.5, fy = 540 + 0 * zoom, open = soft(hold((t - DONE - 0.35) / 0.5));
+    let out = `<g transform="translate(960 540) scale(${zoom}) translate(${-fx} ${-fy})">`;
+    for (let r = -1; r <= 3; r++) for (let c = 0; c < 8; c++) {
+      const edge = r < 0 || r > 2;
+      if (edge && open === 1) continue;
+      const [kind, stand] = edge ? [EDGE[(c + (r > 0 ? 3 : 0)) % 8], 0] : WORD[r][c], list = moves(c, r + 1);
+      const all = list.reduce((s, m) => s + m[1], 0);
+      const turn = stand - 90 * all + 90 * list.reduce((s, [at, n]) => s + n * back((t - at) / (n > 2 ? 0.75 : n > 1 ? 0.5 : 0.3)), 0);
+      // Colours change in the same waves.
+      const phase = hold((t - 2.6 - 0.05 * c) / 0.12) + hold((t - 4.6 - 0.05 * (7 - c)) / 0.12), w = film.worlds, p = Math.min(1, Math.floor(phase)), k = phase - p;
+      const pick = (n, i) => w[n][i % 4], a = (c + r + 1) * 1 + (r + 1), g1 = pick(p, a), g2 = pick(p + 1, a), f1 = pick(p, a + 1 + (c % 2) * 2), f2 = pick(p + 1, a + 1 + (c % 2) * 2);
+      let ground = blend(g1, g2, k), ink = blend(f1, f2, k);
+      const swap = soft(hold((t - DONE - 1.3 - 0.07 * c) / 0.25)), [a1, b1] = film.letters[c >> 1], lg = blend(a1, b1, swap), lf = blend(b1, a1, swap), end = hold((t - DONE + 0.42 - 0.03 * (c + r)) / 0.2);
+      if (end > 0 && !edge) { ground = blend(p ? g2 : g1, lg, end); ink = blend(p ? f2 : f1, lf, end); }
+      const x = c * S + H, y = 180 + r * S + H + (r < 0 ? -200 * open : r > 2 ? 200 * open : 0);
+      const press = 1 - 0.05 * list.reduce((s, [at]) => s + Math.max(0, 1 - Math.abs(t - at - 0.1) / 0.1), 0);
+      out += `<g transform="translate(${x} ${y})"><rect x="-120.5" y="-120.5" width="241" height="241" fill="${ground}"/><g transform="rotate(${turn}) scale(${press})">${PIECE[kind](ink, edge ? 1 : 1 - soft(end))}</g></g>`;
+    }
+    return out + "</g>";
+  }
+  </script>
+  <style>
+    film { background: #fff6e6; font-family: "Archivo Expanded"; color: #14110f }
+    p { position: absolute; margin: 0px; font-size: 76px; font-weight: 800; letter-spacing: -0.04em; line-height: 1 }
+  </style>
+  <audio src="open.m4a"/>
+  <scene id="open" duration="10s">
+    <script>
+    emit(`<p at="${DONE + 0.55}s" style="left: 60px; top: 52px; animation: rise 0.45s">${film.place}</p>`
+      + `<p at="${DONE + 0.7}s" style="right: 60px; top: 52px; animation: rise 0.45s">${film.what}</p>`
+      + `<p at="${DONE + 0.85}s" style="left: 60px; top: 952px; animation: rise 0.45s">${film.when}</p>`);
+    </script>
+    <svg viewBox="0 0 1920 1080" style="position: absolute; inset: 0px"><draw js="tiles"/></svg>
+  </scene>
+</film>

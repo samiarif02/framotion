@@ -122,7 +122,7 @@ fn a_film_becomes_a_project_or_says_how_to_get_ready() {
     let d = folder("template");
     let (ok, list) = run(&d, &["templates"]);
     let names: Vec<&str> = list.lines().filter_map(|l| l.strip_prefix("  ")?.split_whitespace().next()).collect();
-    assert!(ok && names.len() == 6 && framotion::commands::HELP.contains("6 films by Framotion"), "{list}");
+    assert!(ok && names.len() == 10 && framotion::commands::HELP.contains("10 films by Framotion"), "{list}");
     assert!(run(&d, &["setup", "--approver", "ada"]).0);
     let new = |args: &[&str]| {
         let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).env_remove("FRAMOTION_PACK").args(args).output().unwrap();
@@ -135,6 +135,10 @@ fn a_film_becomes_a_project_or_says_how_to_get_ready() {
         std::fs::write(d.join(f), text).unwrap();
     }
     assert!(new(&["new", "films", "remotion-project"]).0 && run(&d, &["setup", "--remotion", "films"]).0);
+    // One film is a single HTML file and needs no Node.js.
+    std::fs::create_dir_all(d.join("t/open")).unwrap();
+    std::fs::write(d.join("t/open/film.html"), "x").unwrap();
+    assert!(new(&["new", "poster", "open"]).0 && d.join("poster/film.html").is_file());
     // The names from before 0.8 still work.
     for (dir, name) in [("one", "topple"), ("two", "remotion-dominoes")] {
         let (ok, text) = new(&["new", dir, name]);
