@@ -10,6 +10,7 @@ import { Launch } from "./Launch";
 import { Knock } from "./Knock";
 import { Linger } from "./Linger";
 import { Lull } from "./Lull";
+import { Oomph } from "./Oomph";
 import { Reel } from "./Reel";
 import { Short } from "./Short";
 import { Trailer } from "./Trailer";
@@ -46,5 +47,6 @@ export const Root: React.FC = () => (
     <Composition id="Short" component={Short} durationInFrames={334} fps={30} width={1080} height={1920} />
     <Composition id="Board" component={DepartureBoard} durationInFrames={420} fps={30} width={1920} height={1080} />
     <Composition id="Again" component={Again} durationInFrames={500} fps={30} width={1920} height={1080} />
+    <Composition id="Oomph" component={Oomph} durationInFrames={420} fps={30} width={1920} height={1080} />
   </>
 );

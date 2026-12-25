@@ -18,3 +18,4 @@ Real places as 360 degree pictures from [Poly Haven](https://polyhaven.com), all
 | station | [Dresden Station Night](https://polyhaven.com/a/dresden_station_night) | Greg Zaal |
 | runway | [Nowhere Road](https://polyhaven.com/a/nowhere_road) | Dario Barresi, Jarod Guest |
 | dawn | [Citrus Orchard Road (Pure Sky)](https://polyhaven.com/a/citrus_orchard_road_puresky) | Dimitrios Savva, Jarod Guest |
+| pan | [Aarfontein Pan](https://polyhaven.com/a/aarfontein_pan) | Dario Barresi |

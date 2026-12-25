@@ -373,6 +373,35 @@ def again():
     f.put(440, paper(.1, 60, .1), .7, .2); f.put(440, thock(1.1), .6, .2); f.put(440, pad([98, 146.8, 220, 293.7, 370], 2.0, .06)); types("The writing app that keeps every draft", 444, 1.4, .26)
     f.put(473, bell(2637, 3, 1.6), .42, .25); f.save("again.m4a")
 
+def oomph():
+    f = Film(420); t = T(14.0); wind = low(rng.normal(size=len(t)), 500) * (.7 + .3 * np.sin(2 * np.pi * .21 * t)); quiet = np.where(t < 4, 1, .35)
+    for s in (-.5, .5): f.put(0, np.roll(wind, int(s * 1500)) * quiet, .3, s)
+    f.put(76, whoosh(.3, 400, 3000, .6), .12)
+    def grit(sec, n, attack=.15):
+        # Thousands of grains come down: many tiny ticks, and the hiss they make together.
+        x = np.zeros(int(sec * R)); env = lambda u: np.minimum(1, u / attack) * (1 - u) ** 1.7
+        for _ in range(n):
+            u = rng.random() ** 1.3; m = int(rng.uniform(.0008, .004) * R); i = int(u * (len(x) - m)); x[i:i + m] += np.sin(2 * np.pi * rng.uniform(2200, 7000) * np.arange(m) / R) * np.linspace(1, 0, m) ** 2 * env(u) * rng.uniform(.15, 1)
+        return x + high(low(rng.normal(size=len(x)), 8000), 2200) * env(np.linspace(0, 1, len(x))) * .3
+    def hit(hz, sec=.5): t = T(sec); return np.tanh(2.6 * np.sin(2 * np.pi * (hz * t + 3.0 * (1 - decay(t, 30))))) * decay(t, 4.2) * np.minimum(1, (sec - t) * 40) + .3 * tick_pad(len(t))
+    # "Now with sound": four small counts, and then it starts.
+    for i in range(4): f.put(90 + i * 7.5, hat(60), .16 + .05 * i, .2); f.put(90 + i * 7.5, thock(1.3, .5), .16 + .05 * i)
+    line = [55, 55, 65.4, 65.4, 49, 49, 58.3, 58.3, 73.4, 82.4, 98, 98]
+    for i, hz in enumerate(line):
+        at = 120 + i * 15; big = i % 2 == 0 or i in (9,); f.put(at, hit(hz * (1 if hz < 80 else .5)), 1.1 if big else .7); f.put(at, bass(hz * 2, .3), .3)
+        f.put(at + (9 if big else 5), grit(.5 if big else .28, 420 if big else 160), .34 if big else .2, -.15 + .3 * (i % 2)); f.put(at + 7.5, hat(55), .2, .25)
+        if i % 4 == 2: n = T(.2); f.put(at + 0, high(rng.normal(size=len(n)), 1200) * decay(n, 24), .26)
+        if i > 3:
+            for k, m in enumerate((4, 6, 8)): f.put(at + k * 3.75, bell(hz * m * (1 if hz < 80 else .5), 7, .7), .11, -.5 + .5 * k)
+    f.put(284, whoosh(.55, 300, 6000, .95), .5)
+    # Everything is in the air: one long low note, almost no other sound, and then the rain.
+    f.put(300, boom(36, 1.6), 1.2); f.put(300, hit(41, 1.4), 1.0); f.put(301, pad([82.4, 123.5, 164.8, 207.7, 246.9], 2.0, .07))
+    for i in range(12): f.put(304 + i * 1.9, bell(1319 * 2 ** (rng.integers(0, 12) / 12), 4, 1), .05, rng.uniform(-.8, .8))
+    f.put(322, grit(1.25, 2600, .55), .75); f.put(341, hit(41.2, .9), 1.0); f.put(341, boom(48, 4), .6); f.put(341, pad([82.4, 164.8, 207.7, 246.9, 329.6], 2.65, .085))
+    for i, h in enumerate((329.6, 415.3, 493.9, 659.3, 830.6)): f.put(341 + i * 1.6, bell(h, 2, 2.4), .24, -.4 + i * .2)
+    for at in (360, 390): f.put(at, hit(41.2, .6), .85); f.put(at + 3, grit(.25, 160), .24); f.put(at + 15, hat(50), .18, .25); f.put(at + 7.5, hat(70), .1, -.2)
+    f.save("oomph.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -405,4 +434,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); showreel()
+keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); oomph(); showreel()
