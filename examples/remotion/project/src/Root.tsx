@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
+import { DepartureBoard } from "./Board";
 import { CanFilm } from "./Can";
 import { Dominoes } from "./Dominoes";
 import { Keyboard } from "./Keyboard";
@@ -42,5 +43,6 @@ export const Root: React.FC = () => (
     <Composition id="Linger" component={Linger} durationInFrames={550} fps={30} width={1080} height={1920} />
     <Composition id="Knock" component={Knock} durationInFrames={510} fps={30} width={1080} height={1920} />
     <Composition id="Short" component={Short} durationInFrames={334} fps={30} width={1080} height={1920} />
+    <Composition id="Board" component={DepartureBoard} durationInFrames={420} fps={30} width={1920} height={1080} />
   </>
 );

@@ -303,6 +303,39 @@ def short():
     f.put(300, whoosh(1.13, 200, 2600, .97), .5); flap(331, .9)
     f.save("short.m4a")
 
+def board():
+    f = Film(420)
+    def air(a, b, dark, vol):
+        t = T((b - a) / FPS); n = rng.normal(size=len(t))
+        for side in (-.5, .5): f.put(a, low(np.roll(n, int(side * 900)), dark) * np.minimum(1, t / .05) * np.minimum(1, (t[-1] - t) / .05), vol, side)
+    def clack():
+        t = T(.05); hz = rng.uniform(900, 2100); return high(rng.normal(size=len(t)), 1500) * decay(t, rng.uniform(120, 210)) + .55 * np.sin(2 * np.pi * hz * t) * decay(t, 130) + .5 * np.sin(2 * np.pi * rng.uniform(260, 420) * t) * decay(t, 90)
+    some = [clack() for _ in range(40)]
+    def turn(at, flips, vol, pan):
+        for k in range(1, flips + 1):
+            if at + k * 2.5 > 0: f.put(at + k * 2.5 + rng.uniform(-.4, .4), some[rng.integers(40)], vol * rng.uniform(.5, 1.2) * (1.5 if k == flips else 1), pan)
+    air(0, 420, 260, .5); f.put(0, pad([55, 82.4, 110, 130.8], 5.6, .05))
+    for r in range(8):
+        for c in range(5): turn(-12 + r * 2.4 + c * .5, 7, .1, -.6)
+        for c in range(18): turn(-11 + r * 2.4 + c * .7, 8, .09, -.4 + c * .03)
+        at = 26 + r * 12 if r < 4 else 86 + (r - 4) * 11; near = 1 if r < 4 else 1.9
+        for c in range(8): turn(at + c * .6, 5, .2 * near, .2 + c * .05)
+        f.put(at + 17, boom(70 - 3 * r, 11), .42 * near); f.put(at + 17, thock(.8, .5), .3 * near)
+    # One click, and the bell says it to everybody.
+    f.put(136, whoosh(.7, 300, 2200, .7), .18); f.put(161, tick(), 1.0); f.put(162, thock(1.3, .8), .5)
+    for h, v, k in ((2093, .9, 1.5), (4186, .4, 2.6), (5588, .28, 3.4), (8372, .1, 6), (2101, .5, 1.5)): t = T(3.4); f.put(162, np.sin(2 * np.pi * h * t) * decay(t, k) * np.minimum(1, t * 900), v * .5, .05)
+    f.put(166, whoosh(.9, 200, 2600, .9), .4); f.put(190, boom(50, 5), .7); f.put(190, pad([98, 146.8, 196, 246.9], 3.4, .08)); scale = [392, 440, 493.9, 587.3, 659.3, 784, 880, 987.8]
+    for r in range(1, 9):
+        for c in range(0, 34): turn(194 + c * .75 + r * 1.9, 7 if c > 25 else 4, .15 if c > 25 else .085, -.8 + c * .047)
+        f.put(194 + 30 * .75 + r * 1.9 + 17, bell(scale[r - 1], 4, 1.2), .24, .3); f.put(194 + 30 * .75 + r * 1.9 + 17, thock(1.0 + .05 * r, .5), .28, .3)
+    f.put(248, whoosh(.75, 200, 3000, .93), .4)
+    for c in range(34):
+        for r in range(10): turn(274 + rng.random() * 9 + abs(c - 17) * .55, 6 + int(rng.random() * 5), .1, -.8 + c * .047)
+    f.put(268, boom(46, 4), .7); f.put(306, boom(42, 3), 1.0); f.put(306, thock(.5, .8), .9); f.put(304, pad([98, 146.8, 196, 246.9, 293.7], 3.85, .085))
+    for i, h in enumerate((392, 493.9, 587.3, 784, 987.8)): f.put(306 + i * 1.6, bell(h, 2, 2.8), .26, -.3 + i * .15)
+    for c in range(21): turn(330 + c * .9, 7, .14, -.4 + c * .04)
+    f.save("board.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -335,4 +368,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); short(); showreel()
+keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); showreel()

@@ -15,3 +15,4 @@ Real places as 360 degree pictures from [Poly Haven](https://polyhaven.com), all
 | road | [Flower Road](https://polyhaven.com/a/flower_road) | Greg Zaal |
 | clouds | [Clarens Midday](https://polyhaven.com/a/clarens_midday) | Dimitrios Savva, Jarod Guest |
 | hills | [Golden Gate Hills](https://polyhaven.com/a/golden_gate_hills) | Dimitrios Savva, Jarod Guest |
+| station | [Dresden Station Night](https://polyhaven.com/a/dresden_station_night) | Greg Zaal |
