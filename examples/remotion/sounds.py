@@ -175,6 +175,26 @@ def liftoff():
     for i, h in enumerate((784, 988, 1175, 1568)): f.put(252 + i * 11, bell(h, 4, 1.2), .1, .4 - i * .25)
     f.save("liftoff.m4a", -14.5, .5)
 
+def tiles():
+    """Open, drawn by the other engine: wood on wood, on every beat of the turning tiles."""
+    f = Film(300); f.put(0, room(300), 1.5); done = 6.1 * 30
+    wood = lambda h: thock(h, .7) * .8 + thock(h * 1.9, .2) * .3
+    for n in range(11):
+        at = 18 + n * 15
+        for i in range(5 + n // 2): f.put(at + 3 + i * (1.1 if n % 7 in (2, 3, 4, 6) else .5), wood(.85 + .09 * i), .3, -.5 + i * .13)
+        f.put(at, kick(), .75)
+        if n % 2: t = T(.18); f.put(at, high(rng.normal(size=len(t)), 1400) * decay(t, 28), .24)
+        if n > 1: f.put(at + 7.5, hat(64), .13, .2)
+        f.put(at, bass((82.4, 82.4, 98, 73.4)[(n // 2) % 4], .22), .32); f.put(at + 11.2, bass((82.4, 82.4, 98, 73.4)[(n // 2) % 4] * 1.5, .12), .22)
+        f.put(at + 3, bell((330, 392, 494, 440, 587, 494, 659, 587, 740, 659, 784)[n], 8, .7), .2, (-1) ** n * .3)
+    for at in (18, 48, 78): f.put(at - 7, whoosh(.4, 300, 4000, .8), .24)
+    f.put(done - 4, whoosh(.5, 300, 5200, .75), .34); f.put(done + 2, boom(52, 5), 1.0); f.put(done + 2, thock(.6), .9)
+    for i, h in enumerate((165, 330, 415, 494, 659, 988)): f.put(done + 3 + i * 1.5, bell(h, 2.4, 2.2), .24, -.4 + i * .16)
+    for k in (1.2, 2.1):
+        for c in range(8): f.put(done + k * 30 + c * 2.1 + 3, wood(.8 + .11 * c), .5, -.6 + c * .17); f.put(done + k * 30 + c * 2.1 + 3, bell(330 * (1, 1.125, 1.25, 1.5, 1.667, 2, 2.25, 2.5)[c], 8, .6), .15, -.6 + c * .17)
+        f.put(done + k * 30, kick(), .7)
+    f.put(done + 2, pad([82.4, 165, 207.7, 247], 3.6, .045)); f.save("../../../open/open.m4a", -14.5, .55)
+
 def trailer():
     f = Film(348); f.put(0, room(348), 1.5)
     # A low tone all the way, the wheels on the rails, and one hit on every cut.
@@ -246,4 +266,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(520 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .55)
 
-keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); showreel()
+keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); showreel()
