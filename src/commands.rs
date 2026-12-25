@@ -21,7 +21,7 @@ Start
   doctor                                    what is installed, what is missing, how to get it
   new      <dir> [video|carousel|remotion]  a small project that renders and passes
   films    [folder]                         get our films ready to change: needs Node.js, once
-  templates                                 6 films by Framotion: web app, phone app, launch, 3D logo, 3D product, reel
+  templates                                 10 films by Framotion: product, launch, director, film and reel style, portrait and landscape
   new      <dir> <film>                     a project from one of them
   new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
   new      <dir> <1.png> [2.png ...]        the same for a picture, or a carousel of up to 10

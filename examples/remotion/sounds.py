@@ -243,27 +243,32 @@ def dominoes():
 
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
-    f = Film(606); f.put(0, room(606), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
-    for i in range(5): f.put(9.4 + i * 11, thock(1 - .05 * (i % 3)), .85, (i - 2) * .16)
-    for h in range(62):
-        at = 52 + h * 7.5
-        if at > 508: break
+    f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
+    for i in range(4): f.put(9.4 + i * 11, thock(1 - .05 * (i % 3)), .85, (i - 2) * .16)
+    for h in range(70):
+        at = 45 + h * 7.5
+        if at > 552: break
         if h % 2 == 0: f.put(at, kick(), .72)
         f.put(at, hat(48 if h % 4 == 3 else 80), .11 if h % 2 else .06, .2); f.put(at + (3.75 if h % 4 == 1 else 0), bass(line[h % 8]), .3)
         if h % 8 == 4: t = T(.2); f.put(at, high(rng.normal(size=len(t)), 1200) * decay(t, 26), .2)
     # Every new film comes with air, and brings one sound of its own.
-    for a, v in ((50, .4), (174, .42), (244, .42), (343, .4), (420, .4), (462, .42)): f.put(a, whoosh(.72, 300, 5200, .62), v)
-    f.put(60, tick(), .6)
+    for a in (42, 135, 182, 248, 298, 382, 438, 500): f.put(a, whoosh(.66, 300, 5200, .62), .4)
     scale = [294, 330, 370, 440, 494, 587, 659, 740, 880, 988, 1175, 1319]
-    for i in range(24): f.put(77 + i * 3.3, thock(1.15 - .012 * i, .9), .4, -.35 + .7 * i / 23); f.put(77 + i * 3.3, bell(scale[i // 2] * (1 if i % 2 else .5), 7, .7), .14, -.35 + .7 * i / 23)
-    t = T(1.1); f.put(226, np.sin(2 * np.pi * (118 * t + 3.4 * np.sin(2 * np.pi * 3.1 * t) * decay(t, 3.2))) * decay(t, 4), .8); f.put(226, pop(330), .5)
-    for i in range(14): f.put(250 + i * 3.4, pop(rng.uniform(300, 620)), .24, rng.uniform(-.6, .6))
-    f.put(301, tick(), .3); f.put(301, boom(70, 10), .6); f.put(304, whoosh(1.3, 300, 5200, .9), .4)
-    f.put(376, boom(62, 7), .7)
-    for i in range(12): f.put(376 + i * 1.5, pop(420 + i * 38), .12, -.5 + i * .08)
-    for i in range(6): f.put(493 + i * 3.2, pop(560 + i * 70), .34, -.5 + i * .2); f.put(493 + i * 3.2, bell(587 * 2 ** (i / 6), 9, .5), .18, -.5 + i * .2)
-    f.put(518, boom(50, 4), .9); f.put(518, pad([98, 146.8, 196, 247], 2.9, .06))
-    for i, h in enumerate((196, 294, 392, 494, 784)): f.put(520 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
-    f.save("../showreel/showreel.m4a", -14.2, .55)
+    for i in range(22): f.put(59 + i * 3.3, thock(1.15 - .012 * i, .9), .4, -.35 + .7 * i / 23); f.put(59 + i * 3.3, bell(scale[i // 2] * (1 if i % 2 else .5), 7, .7), .14, -.35 + .7 * i / 23)
+    for k in range(5): f.put(146 + k * 9, low(thock(.55, .6), 2200), .5)
+    f.put(178, boom(42, 4), .8)
+    f.put(208, thock(.8), .7); f.put(208 + 17, boom(64, 10), .6)
+    for i in range(8): f.put(210 + i * 1.7, pop(380 + 55 * i), .22, -.5 + i * .14)
+    t = T(1.1); f.put(290, np.sin(2 * np.pi * (118 * t + 3.4 * np.sin(2 * np.pi * 3.1 * t) * decay(t, 3.2))) * decay(t, 4), .8); f.put(290, pop(330), .5)
+    f.put(318, boom(50, 6), 1.0); f.put(318, thock(.6), .8)
+    for i in range(12): f.put(320 + i * 1.5, pop(rng.uniform(340, 900)), .2, rng.uniform(-.7, .7))
+    t = T(1.7); n = rng.normal(size=len(t)); f.put(360, (low(n, 320) * 2.4 + .4 * low(n, 2400)) * np.minimum(1, t / .4) ** 2 * np.minimum(1, (1.7 - t) / .5), .6)
+    for k in range(4):
+        for i in range(7): f.put(392 + k * 15 + i * .9, thock(.85 + .09 * i, .7), .28, -.5 + i * .16)
+    f.put(468, tick(), .3); f.put(468, boom(70, 10), .6); f.put(472, whoosh(1.2, 300, 5200, .9), .36)
+    for i in range(10): f.put(533 + i * 2.4, pop(520 + i * 46), .3, -.6 + i * .13); f.put(533 + i * 2.4, bell(587 * 2 ** (i / 10), 9, .5), .16, -.6 + i * .13)
+    f.put(562, boom(50, 4), .9); f.put(562, pad([98, 146.8, 196, 247], 2.85, .06))
+    for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
+    f.save("../showreel/showreel.m4a", -14.2, .5)
 
 keyboard(); launch(); reel(); dominoes(); balloon(); phone(); trailer(); can(); liftoff(); tiles(); showreel()

@@ -201,8 +201,11 @@ fn bring(d: &Path, id: &str, film: &Path) -> Res<String> {
 #[derive(serde::Deserialize)]
 struct Template {
     name: String,
+    /// product, launch, director, film or reel.
+    style: String,
     /// The name it had before 0.8.
-    was: String,
+    #[serde(default)]
+    was: Option<String>,
     about: String,
     width: u32,
     height: u32,
@@ -211,7 +214,11 @@ struct Template {
     silent: bool,
     hook: String,
     /// Its composition in our film project, which `framotion films` sets up.
+    #[serde(default)]
     composition: String,
+    /// Or its folder, when it is one HTML file for the PostyFrames engine.
+    #[serde(default)]
+    film: Option<String>,
 }
 
 fn templates() -> Vec<Template> {
@@ -219,14 +226,14 @@ fn templates() -> Vec<Template> {
 }
 
 fn template(name: &str) -> Option<Template> {
-    templates().into_iter().find(|t| t.name == name || t.was == name)
+    templates().into_iter().find(|t| t.name == name || t.was.as_deref() == Some(name))
 }
 
 /// Our films, for an agent that has to choose one.
 pub fn list_templates() -> String {
     let mut out = vec!["Films by Framotion, 3D and sound included:".to_string()];
     for t in templates() {
-        out.push(format!("  {:11} {}x{}, {:.1}s. {}", t.name, t.width, t.height, t.ms as f64 / 1000.0, t.about));
+        out.push(format!("  {:11} {:8} {:9} {:4.1}s  {}", t.name, t.style, if t.height > t.width { "portrait" } else { "landscape" }, t.ms as f64 / 1000.0, t.about));
     }
     out.push("\nOnce: `framotion films` gets them ready. Then: `framotion new my-film topple`. See and hear them: https://framotion.vercel.app/#films".into());
     out.join("\n")
@@ -281,19 +288,28 @@ pub fn films(dir: &str) -> Res<String> {
     Ok(format!("ready. Our films lie in {dir}/src and are yours to change. They run on Remotion, which is free for individuals and companies of up to 3 people; larger ones need a licence: https://www.remotion.dev/license\n\n{}", list_templates()))
 }
 
+fn spec_for(id: &str, t: &Template, renderer: serde_json::Value) -> serde_json::Value {
+    serde_json::json!({
+        "version": 1, "kind": "video", "id": id, "hook": t.hook, "content_type": t.style, "template": t.name,
+        "width": t.width, "height": t.height, "fps": t.fps, "scenes": [{"id": "film", "duration_ms": t.ms}], "silent": t.silent,
+        "renderer": renderer,
+        "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}
+    })
+}
+
 fn from_template(d: &Path, id: &str, t: &Template) -> Res<String> {
     let dir = d.display();
+    if let Some(folder) = &t.film {
+        copy_all(&templates_dir()?.join(folder), d).map_err(|e| format!("{dir}: {e}"))?;
+        write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "postyframes", "film": "film.html"})))?;
+        return Ok(format!("made {dir} from {}, a film by Framotion. It renders as it is, with the PostyFrames engine (install.sh --postyframes). The names in it are invented: put yours at the top of {dir}/film.html, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name));
+    }
     let there = crate::pack::dir().and_then(|p| Pack::load(&p)).ok().and_then(|p| p.remotion_dir).map(|r| r.join("src").join(format!("{}.tsx", t.composition)));
     let Some(source) = there.filter(|s| s.is_file()) else {
         return Err(format!("our films are not set up yet. Run `framotion films` once, then `framotion new {dir} {}` again", t.name));
     };
     std::fs::create_dir_all(d).map_err(|e| format!("{dir}: {e}"))?;
-    write_json(&d.join("spec.json"), &serde_json::json!({
-        "version": 1, "kind": "video", "id": id, "hook": t.hook, "content_type": "video", "template": t.name,
-        "width": t.width, "height": t.height, "fps": t.fps, "scenes": [{"id": "film", "duration_ms": t.ms}], "silent": t.silent,
-        "renderer": {"kind": "remotion", "composition": t.composition},
-        "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}
-    }))?;
+    write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "remotion", "composition": t.composition})))?;
     Ok(format!("made {dir} from {}, a film by Framotion. It renders as it is. The names in it are invented: put yours at the top of {}, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name, source.display()))
 }
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Puts the framotion program in ~/.framotion/bin. Changes nothing else on this computer.
-# With --films it also puts the six films by Framotion there: ... | sh -s -- --films
+# With --films it also puts the ten films by Framotion there: ... | sh -s -- --films
 # With --postyframes it brings the PostyFrames renderer.
 # Another version: FRAMOTION_VERSION=v0.3.0. Another folder: FRAMOTION_HOME=/some/folder.
 set -eu

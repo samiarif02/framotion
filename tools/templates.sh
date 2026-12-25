@@ -7,9 +7,11 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/templates/remotion-project"
 # Without what npm installs.
 (cd "$here/examples/remotion/project" && tar -cf - --exclude node_modules --exclude .DS_Store --exclude ./showreel .) | tar -xf - -C "$work/templates/remotion-project"
+mkdir "$work/templates/open"
+cp -R "$here/examples/open/film.html" "$here/examples/open/open.m4a" "$here/examples/open/fonts" "$work/templates/open/"
 cp "$here/LICENSE" "$work/templates/LICENSE"
 cat > "$work/templates/NOTICE" <<END
 Films by Framotion, https://github.com/samiarif02/framotion, Apache-2.0 (LICENSE). Their sound is made by examples/remotion/sounds.py.
-The typeface Archivo in them is under the SIL Open Font License. They run on Remotion, which has its own licence: https://www.remotion.dev/license
+The typeface Archivo in them is under the SIL Open Font License. remotion-project runs on Remotion, which has its own licence: https://www.remotion.dev/license. open runs on PostyFrames, which is Apache-2.0.
 END
 tar -C "$work" -czf "$1" templates
