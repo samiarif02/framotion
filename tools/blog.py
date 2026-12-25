@@ -52,11 +52,11 @@ def page(title, about, url, main, extra=""):
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{a}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/showreel.jpg">
+<meta property="og:image" content="{SITE}/hall.jpg">
 {extra}<link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
-<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Blog</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
 {main}
 <footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
 </body>
@@ -76,7 +76,7 @@ for slug in POSTS:
     (HERE / "blog" / f"{slug}.html").write_text(page(title, about + ".", url, main, extra))
     cards.append(f'<li><a href="/blog/{slug}">{inline(title)}</a><p>{inline(about)}.</p><p class="date">{date}</p></li>')
 (HERE / "blog" / "index.html").write_text(page("Framotion blog", "Notes on checking videos that agents make.", f"{SITE}/blog",
-    '<header><h1>Blog</h1><p>Notes on checking videos that agents make.</p></header>\n<ul class="list">\n' + "\n".join(cards) + "\n</ul>"))
+    '<header><h1>Journal</h1><p>Notes on checking videos that agents make.</p></header>\n<ul class="list">\n' + "\n".join(cards) + "\n</ul>"))
 urls = ["/", "/guide.md", "/blog"] + [f"/blog/{s}" for s in POSTS]
 (HERE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
