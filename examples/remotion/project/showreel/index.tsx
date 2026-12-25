@@ -1,6 +1,6 @@
 // The film at the top of framotion.vercel.app, made only of our own films. Not part of the templates.
 //   npx remotion render showreel/index.tsx Showreel out.mp4 --public-dir=<folder with the films, showreel.m4a and host-grotesk.woff2>
-// Each film hands over to the next in its own way: a key, a tick, a knock, a light, and at the end all of them at once.
+// Each film hands over to the next in its own way: a beat, a bell, a runway, a knock, a light, and at the end all of them at once.
 import React from "react";
 import { AbsoluteFill, Audio, Composition, continueRender, delayRender, OffthreadVideo, registerRoot, Sequence, staticFile, useCurrentFrame } from "remotion";
 
@@ -28,10 +28,10 @@ type Cut = {
   enter?: { how: "hole" | "push" | "slats" | "lift"; long: number; x?: number; y?: number };
 };
 const cuts: Cut[] = [
-  { film: "thock", from: 0, start: 4, long: 66 },
-  { film: "topple", from: 48, start: 118, long: 110, enter: { how: "push", long: 14 } },
+  { film: "oomph", from: 0, start: 114, long: 66 },
+  { film: "nudge", from: 48, start: 156, long: 108, enter: { how: "push", long: 14 } },
   { film: "last-train", from: 140, start: 148, long: 66, enter: { how: "lift", long: 16 } },
-  { film: "pow", from: 188, start: 58, long: 84, tall: "#ffcf1a", enter: { how: "slats", long: 18 } },
+  { film: "again", from: 188, start: 272, long: 80, enter: { how: "slats", long: 18 } },
   { film: "lull", from: 254, start: 222, long: 68, enter: { how: "lift", long: 14 } },
   { film: "knock-twice", from: 304, start: 34, long: 102, tall: "#8d86a0", enter: { how: "push", long: 16 } },
   { film: "open", from: 388, start: 82, long: 72, enter: { how: "hole", long: 16, x: 50, y: 40 } },
@@ -62,10 +62,10 @@ const Shot: React.FC<{ cut: Cut }> = ({ cut }) => {
 };
 
 /** All our films at once. Each has its own place, and gets its tick. */
-const G = 18, TILES = [["last-train", "pow", "lull", "linger", "open"], ["topple", "knock-twice", "thock", "three-tips", "porchlight"]].flatMap((row, r) => {
+const G = 18, TILES = [["last-train", "pow", "lull", "linger", "open"], ["nudge", "knock-twice", "oomph", "cut-short", "again"]].flatMap((row, r) => {
   let x = 0;
   return row.map((film) => {
-    const w = ["pow", "linger", "knock-twice", "three-tips"].includes(film) ? 152 : 480, t = { film, x, y: r * (270 + G), w, h: 270, start: { "last-train": 262, topple: 150, open: 100, lull: 110, "knock-twice": 330, thock: 90, "three-tips": 90, porchlight: 120, pow: 40 }[film] ?? 0 };
+    const w = ["pow", "linger", "knock-twice", "cut-short"].includes(film) ? 152 : 480, t = { film, x, y: r * (270 + G), w, h: 270, start: { "last-train": 262, nudge: 214, open: 100, lull: 110, "knock-twice": 330, oomph: 168, "cut-short": 60, again: 236, pow: 40 }[film] ?? 0 };
     x += w + G;
     return t;
   });
