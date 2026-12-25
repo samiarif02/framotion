@@ -275,6 +275,34 @@ def knock():
     wood(476, 1.5, .3); wood(488, 1.7, .3)
     f.save("knock.m4a")
 
+def short():
+    f = Film(334)
+    def air(a, b, dark, vol, slow=.3, deep=.4):
+        t = T((b - a) / FPS); n = rng.normal(size=len(t)); swell = 1 - deep + deep * np.sin(2 * np.pi * slow * t) ** 2
+        for side in (-.5, .5): f.put(a, low(np.roll(n, int(side * 900)), dark) * swell * np.minimum(1, t / .04) * np.minimum(1, (t[-1] - t) / .04), vol, side)
+    def flap(at, vol=1.0, pan=0.0):
+        t = T(.16); n = rng.normal(size=len(t)); f.put(at, high(low(n, 5200), 700) * decay(t, 26) * (.6 + .4 * np.sin(2 * np.pi * 46 * t)), vol, pan)
+    def stand(at, vol=1.0):
+        flap(at, .8 * vol); f.put(at + 4.5, thock(.5, .9), 1.0 * vol); f.put(at + 4.5, boom(62, 8), .75 * vol)
+    # One bass line for all of it, on every half second. It is cut as the film is cut.
+    line = [55, 55, 82.4, 73.4]
+    for i in range(23):
+        at = i * 15 - 1
+        f.put(at, kick(), .6); f.put(at + 7.5, hat(60), .13, .2); f.put(at + 7.5, bass(line[i // 2 % 4]), .3); f.put(at + 11.25, bass(line[i // 2 % 4] * 2, .12), .14); f.put(at + 3.75, hat(110), .05, -.3)
+    air(0, 116, 900, .28); f.put(0, whoosh(.7, 300, 4200, .1), .7); stand(3); stand(10); stand(24)
+    for i in range(6): flap(34 + i * 9, .16, (-1) ** i * .5)
+    f.put(90, whoosh(.98, 300, 6000, .9), 1.0); f.put(116, boom(56, 6), .8)
+    # Everything else one could say, and then nothing but one thing.
+    air(116, 234, 1300, .3)
+    for i in range(120): flap(118 + 52 * rng.random() ** .8, .1 + .12 * rng.random(), rng.uniform(-.9, .9))
+    f.put(120, whoosh(1.7, 300, 3000, .8), .35); f.put(166, whoosh(.55, 400, 6500, .35), .95)
+    for i in range(30): flap(168 + i * .5, .3 * np.exp(-i * .06), (-1) ** i * .8)
+    stand(173, 1.1); stand(181, 1.1); stand(189, 1.1); f.put(208, whoosh(.95, 300, 6000, .9), 1.0); f.put(234, boom(56, 6), .8)
+    air(234, 334, 1000, .28); stand(244); stand(258); stand(272)
+    for i in range(5): flap(284 + i * 9, .16, (-1) ** i * .5)
+    f.put(300, whoosh(1.13, 200, 2600, .97), .5); flap(331, .9)
+    f.save("short.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -307,4 +335,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); showreel()
+keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); short(); showreel()
