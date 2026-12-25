@@ -31,7 +31,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `src/mcp.rs` | the MCP server |
 | `GUIDE.md` | what `framotion guide` prints. A copy lies in `site/guide.md` |
 | `examples/open/` | our film for PostyFrames |
-| `tools/hero/` | the 3D letters at the top of the website; `sh tools/hero/build.sh` writes `site/hero.js` |
+| `tools/gallery/` | the hall on the website; `sh tools/gallery/build.sh` writes `site/gallery.js` |
 | `examples/remotion/` | our Remotion films, the script that makes their sound, and `showreel/`, the film on the website |
 | `examples/` | what `framotion new` writes, and our own film |
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |

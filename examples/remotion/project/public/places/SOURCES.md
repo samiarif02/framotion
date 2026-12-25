@@ -1,0 +1,14 @@
+# Places
+
+Real places as 360 degree pictures from [Poly Haven](https://polyhaven.com), all CC0 (no rights reserved). Fetched on 25 December 2026, made smaller for this project.
+
+| Here | There | By |
+|---|---|---|
+| fog | [Misty Farm Road](https://polyhaven.com/a/misty_farm_road) | Alexander Scholten |
+| sea | [Umhlanga Sunrise](https://polyhaven.com/a/umhlanga_sunrise) | Greg Zaal |
+| dusk | [Qwantani Dusk 2](https://polyhaven.com/a/qwantani_dusk_2) | Greg Zaal, Jarod Guest |
+| gold | [Kiara 8 Sunset](https://polyhaven.com/a/kiara_8_sunset) | Greg Zaal |
+| stars | [Rogland Clear Night](https://polyhaven.com/a/rogland_clear_night) | Greg Zaal |
+| snow | [Winter Lake 01](https://polyhaven.com/a/winter_lake_01) | Sergej Majboroda |
+| pier | [Bell Park Pier](https://polyhaven.com/a/bell_park_pier) | Greg Zaal |
+| wood | [Rainforest Trail](https://polyhaven.com/a/rainforest_trail) | Dimitrios Savva, Jarod Guest |

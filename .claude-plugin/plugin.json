@@ -1,6 +1,6 @@
 {
   "name": "framotion",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Check any finished video before it goes out: frozen picture, weak opening, loudness, silence, size. Says what fails, at which second and how to cure it.",
   "author": { "name": "samiarif02", "url": "https://github.com/samiarif02" },
   "homepage": "https://framotion.vercel.app",

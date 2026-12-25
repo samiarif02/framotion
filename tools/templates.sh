@@ -12,6 +12,6 @@ cp -R "$here/examples/open/film.html" "$here/examples/open/open.m4a" "$here/exam
 cp "$here/LICENSE" "$work/templates/LICENSE"
 cat > "$work/templates/NOTICE" <<END
 Films by Framotion, https://github.com/samiarif02/framotion, Apache-2.0 (LICENSE). Their sound is made by examples/remotion/sounds.py.
-The typeface Archivo in them is under the SIL Open Font License. remotion-project runs on Remotion, which has its own licence: https://www.remotion.dev/license. open runs on PostyFrames, which is Apache-2.0.
+The typefaces in them are under the SIL Open Font License. The places are CC0 pictures from Poly Haven, see remotion-project/public/places/SOURCES.md. remotion-project runs on Remotion, which has its own licence: https://www.remotion.dev/license. open runs on PostyFrames, which is Apache-2.0.
 END
 tar -C "$work" -czf "$1" templates

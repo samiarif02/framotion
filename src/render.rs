@@ -140,7 +140,8 @@ fn remotion(pack: &Pack, composition: &str, bundle: &Path, to: &Path) -> Res<()>
         .arg(format!("--public-dir={}", pack.remotion_public_dir)))?;
     run(npx().arg("render").arg(bundle).arg(composition).arg(to)
         .args(if cfg!(target_os = "macos") { &["--gl=angle"][..] } else { &[] })
-        .args(["--color-space=bt709", "--codec=h264", "--video-bitrate=12M", "--audio-bitrate=256k"])
+        // A film in a real place loads large pictures, and without a graphics card that takes longer than Remotion's 30 seconds.
+        .args(["--timeout=120000", "--color-space=bt709", "--codec=h264", "--video-bitrate=12M", "--audio-bitrate=256k"])
         .args(memory_settings(free_mb())))
 }
 
