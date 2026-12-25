@@ -336,6 +336,43 @@ def board():
     for c in range(21): turn(330 + c * .9, 7, .14, -.4 + c * .04)
     f.save("board.m4a")
 
+def again():
+    f = Film(500); f.put(0, room(500), 1.1)
+    def key(k=1.0): t = T(.09); return high(rng.normal(size=len(t)), 1700) * decay(t, 150) + .7 * np.sin(2 * np.pi * 240 * k * t) * decay(t, 75) + .3 * np.sin(2 * np.pi * 2300 * k * t) * decay(t, 120)
+    def types(text, at, speed, vol=.5):
+        for i, c in enumerate(text): f.put(at + (i + 1) / speed, thock(.75, .6) if c == " " else key(rng.uniform(.88, 1.14)), vol * rng.uniform(.75, 1.1) * (.7 if c == " " else 1), -.25 + .5 * i / len(text))
+    def paper(sec, n, peak=.4):
+        # A crumpled page is many small snaps, close together, and a little air.
+        x = np.zeros(int(sec * R)); env = lambda u: (u / peak) ** 1.5 if u < peak else ((1 - u) / (1 - peak)) ** 1.6
+        for _ in range(n):
+            u = rng.random(); m = int(rng.uniform(.001, .009) * R); i = int(u * (len(x) - m)); x[i:i + m] += high(rng.normal(size=m), rng.uniform(700, 3200)) * np.linspace(1, 0, m) ** 2 * env(u) * rng.uniform(.2, 1) ** 2
+        return x + high(low(rng.normal(size=len(x)), 5000), 900) * np.array([env(u) for u in np.linspace(0, 1, len(x))]) * .1
+    def drop(at, vol, pan, big=1.0):
+        for k, (d, v) in enumerate(((0, 1), (9, .4), (16, .16))): f.put(at + d, low(thock(.8 * big, .4), 1500), vol * v, pan); f.put(at + d, paper(.09, 40, .1), vol * v * .8, pan)
+    # Three drafts: typed, given up, dropped.
+    for i, (text, type_, end) in enumerate((("It was a dark and stormy night.", -6, 34), ("It was a dark and stormy Tuesday.", 50, 76), ("It was dark. Also, stormy.", 87, 107))):
+        types(text, type_, len(text) / (end - type_ - 9)); f.put(end - 1, paper(.42, 420), 1.0); drop(end + 18.3, .75, (-.5, .5, -.5)[i])
+        if i: f.put((0, 43, 82)[i] - 2, whoosh(.36, 400, 3200, .6), .2)
+    # The next twenty-eight.
+    f.put(112, pad([55, 82.4, 110, 130.8], 2.6, .06)); types("The next twenty-eight were worse.", 118, 1.3, .22)
+    for i in range(3, 31): drop(117 + 46 * (1 - (1 - (i - 3) / 28) ** 1.35), .75 * np.exp(-(i - 3) * .055), .55 if i % 2 else -.55, 1 - .008 * i)
+    # Night. One more try, and the lights come on, each with its own note.
+    f.put(178, pad([73.4, 110, 146.8], 4.4, .06)); types("The lights came on, one by one.", 188, 1.25)
+    scale = [293.7, 329.6, 370, 440, 493.9, 587.3, 659.3, 740, 880, 987.8, 1174.7, 1318.5, 1480, 1760, 1975.5, 2349.3]
+    for i in range(31): at = 222 + (i >> 1) * 2.1 + (i % 2) * 1.05; f.put(at, tick(), .3 * np.exp(-i * .03), (.5 if i % 2 else -.5)); f.put(at, bell(scale[i >> 1] * (1 if i % 2 else .5), 4.5, 1.2), .2 * np.exp(-i * .02), (.5 if i % 2 else -.5)); f.put(at, boom(74, 12), .22 * np.exp(-i * .08))
+    # Four folds, each pressed flat with a nail.
+    for at, v in ((256, .8), (264, .8), (273, .9), (281, .7)): f.put(at, paper(.2, 60, .5), v * .7); f.put(at + 6, high(low(whoosh(.13, 1500, 7000, .5), 9000), 1200), v * .8); f.put(at + 9, thock(1.5, .8), v * .4)
+    types("They were the runway.", 278, 1.1, .2)
+    f.put(294, whoosh(1.85, 180, 4800, .93), 1.0); f.put(296, boom(44, 4), .7); f.put(292, pad([73.4, 110, 146.8, 185], 2.2, .08))
+    for i in range(16): f.put(300 + 34 * (i / 16) ** .62, low(whoosh(.2, 200, 2400, .5), 2600), .4, .6 if i % 2 else -.6)
+    # The sky, and the name: one breath of air for each letter.
+    f.put(346, boom(47, 3.4), .8); f.put(346, pad([146.8, 220, 293.7, 370, 440], 5.13, .085)); t = T(5.1); n = low(rng.normal(size=len(t)), 900) * np.minimum(1, t / .4)
+    for s in (-.5, .5): f.put(347, np.roll(n, int(900 * s)), .28, s)
+    for i, (at, sec, h) in enumerate(((361, .5, 587.3), (380, .55, 659.3), (399, .5, 740), (415, .25, 880), (422, .45, 987.8))): f.put(at, whoosh(sec, 500, 5600, .5), .3, -.6 + i * .3); f.put(at, bell(h, 2.4, 2.4), .2, -.6 + i * .3); f.put(at, bell(h / 2, 2, 2.4), .14, -.6 + i * .3)
+    # The dot lands, and the typewriter rings, as at the end of every line.
+    f.put(440, paper(.1, 60, .1), .7, .2); f.put(440, thock(1.1), .6, .2); f.put(440, pad([98, 146.8, 220, 293.7, 370], 2.0, .06)); types("The writing app that keeps every draft", 444, 1.4, .26)
+    f.put(473, bell(2637, 3, 1.6), .42, .25); f.save("again.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -368,4 +405,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); showreel()
+keyboard(); launch(); reel(); dominoes(); trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); showreel()
