@@ -20,20 +20,17 @@ Claude runs the check, looks at 12 moments of the film in one picture, and tells
 
 ## What it needs
 
+- The free, open source program [Framotion](https://github.com/samiarif02/framotion#get-it), on macOS, Linux or Windows. You install it yourself. The plugin does not download or install anything.
 - [ffmpeg](https://ffmpeg.org/download.html) on your computer.
-- The `framotion` program, on macOS, Linux or Windows. When it is missing, Claude asks you first. If you say yes, it runs the installer in this plugin.
 
-## What it runs and downloads
+## What it runs
 
-- **The installer** is `skills/video-quality-check/scripts/install.sh`, or `install.ps1` on Windows. It downloads framotion 0.11.0 from [its GitHub releases](https://github.com/samiarif02/framotion/releases/tag/v0.11.0), compares the file with a checksum that is written in the script, and puts one program in `.framotion/bin` in your user folder. It needs no administrator rights. The program is open source: [the code of this version](https://github.com/samiarif02/framotion/tree/v0.11.0).
 - **The check** runs `framotion` and `ffmpeg` on the file you name, on your computer. It can save one picture with 12 moments of the film.
 - **Words and captions** are optional. `framotion words` uses whisper.cpp, if you have installed it yourself.
 
-To remove it, uninstall the plugin and delete `framotion` from `.framotion/bin` in your user folder.
-
 ## Your data
 
-Your videos stay on your computer. The check sends nothing anywhere, there is no account, no key and no tracking. The only connection is the download from GitHub when you agree to install the program. What Claude reads of the results is handled like the rest of your chat with Claude.
+Your videos stay on your computer. The check sends nothing anywhere, there is no account, no key and no tracking. What Claude reads of the results is handled like the rest of your chat with Claude.
 
 ## Help and security
 

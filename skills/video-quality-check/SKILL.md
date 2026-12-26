@@ -7,7 +7,7 @@ description: Check a finished video file before it is posted, sent or handed ove
 
 You can't watch a film, but you can measure it and look at pictures of it. Do both before you say a video is done.
 
-1. Find the program: `framotion version`, or `~/.framotion/bin/framotion version`. If both are missing, tell the person what the installer does and ask whether you may run it: `sh "${CLAUDE_PLUGIN_ROOT}/skills/video-quality-check/scripts/install.sh"`, or on Windows in PowerShell `scripts/install.ps1` in this skill's folder. It downloads framotion 0.11.0 from its GitHub releases, compares the checksum and puts one program in `~/.framotion/bin`. It also needs `ffmpeg`. If the person says no, stop here.
+1. Find the program: `framotion version`, or `~/.framotion/bin/framotion version`. If both are missing, do not install it yourself. Tell the person that this check needs the free program Framotion and ffmpeg, and give them the page that explains how to install it: https://github.com/samiarif02/framotion#get-it. Go on when they say it is there.
 2. Run it on the finished file:
 
    ```
