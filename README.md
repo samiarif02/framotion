@@ -119,6 +119,8 @@ framotion qc my-video
 ## Use it over MCP
 
 [![Framotion MCP server](https://glama.ai/mcp/servers/samiarif02/framotion/badges/score.svg)](https://glama.ai/mcp/servers/samiarif02/framotion)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-samiarif02-framotion-db2b5384/badge.svg)](https://www.tensorblock.co/mcp/servers/github-samiarif02-framotion-db2b5384)
+
 
 Agents that speak MCP run `framotion mcp`. The same engine is offered as tools: `check`, `guide`, `doctor`, `new`, `validate`, `render`, `qc`, `gate`, `status` and `lessons`. It works on your own computer and needs no key. `check` also returns a picture with 12 moments of the film, so an agent without a terminal can look at it. You can look through the tools and the quality score on [Glama](https://glama.ai/mcp/servers/samiarif02/framotion).
 
