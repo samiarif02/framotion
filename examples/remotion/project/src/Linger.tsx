@@ -58,11 +58,11 @@ const World: React.FC<{ look: Look; lamps: number[][]; power: number }> = ({ loo
   const box = useMemo(() => {
     const b = new GroundedSkybox(look.a.sky, 1.7, 90, 128);
     b.material = new THREE.ShaderMaterial({
-      uniforms: { ...uniforms(), lamps: { value: Array.from({ length: MANY }, () => new THREE.Vector4()) } }, depthWrite: false,
+      uniforms: { ...uniforms(), lamps: { value: Array.from({ length: MANY }, () => new THREE.Vector4()) }, lit: { value: 0 } }, depthWrite: false,
       vertexShader: "varying vec2 u; varying vec3 w; void main(){ u = uv; vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }",
-      fragmentShader: `${SKY} uniform vec4 lamps[${MANY}]; varying vec2 u; varying vec3 w;
+      fragmentShader: `${SKY} uniform vec4 lamps[${MANY}]; uniform int lit; varying vec2 u; varying vec3 w;
         void main(){ vec3 c = seen(u, -1.); float l = 0.;
-          for (int i = 0; i < ${MANY}; i++) { vec3 d = lamps[i].xyz - w; float r = dot(d, d) + .02; l += lamps[i].w * max(d.y, 0.) / (r * sqrt(r)); }
+          for (int i = 0; i < lit; i++) { vec3 d = lamps[i].xyz - w; float r = dot(d, d) + .02; l += lamps[i].w * max(d.y, 0.) / (r * sqrt(r)); }
           vec3 raw = mix(texture2D(a, u).rgb, texture2D(b, u + vec2(shift, 0.)).rgb * 2.2, m);
           c += (raw * 1.5 + .015) * warm * l; gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
@@ -73,9 +73,11 @@ const World: React.FC<{ look: Look; lamps: number[][]; power: number }> = ({ loo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const near = (look.m ?? 0) > 0.5 && look.b ? look.b : look.a, light = useMemo(() => new THREE.PMREMGenerator(gl).fromEquirectangular(near.light).texture, [gl, near]);
-  const u = (box.material as unknown as THREE.ShaderMaterial).uniforms as ReturnType<typeof uniforms> & { lamps: { value: THREE.Vector4[] } };
+  const u = (box.material as unknown as THREE.ShaderMaterial).uniforms as ReturnType<typeof uniforms> & { lamps: { value: THREE.Vector4[] }; lit: { value: number } };
   fill(u, look);
-  u.lamps.value.forEach((v, i) => v.fromArray(lamps[i] ?? [0, 0, 0, 0]));
+  const on = lamps.filter((l) => l[3] > 0).slice(0, MANY);
+  u.lit.value = on.length; // dark lamps cost nothing
+  on.forEach((l, i) => u.lamps.value[i].fromArray(l));
   box.rotation.y = u.turn.value;
   scene.environment = light;
   scene.environmentRotation.set(0, u.turn.value + (near === look.b ? u.shift.value * Math.PI * 2 : 0), 0);
