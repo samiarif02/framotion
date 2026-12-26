@@ -30,7 +30,7 @@ Claude runs the check, looks at 12 moments of the film in one picture, and tells
 
 ## Your data
 
-Your videos stay on your computer. The check sends nothing anywhere, there is no account, no key and no tracking. What Claude reads of the results is handled like the rest of your chat with Claude.
+[Privacy](https://github.com/samiarif02/framotion/blob/claude-plugin/PRIVACY.md): your videos stay on your computer. The check sends nothing anywhere, there is no account, no key and no tracking. What Claude reads of the results is handled like the rest of your chat with Claude.
 
 ## Help and security
 

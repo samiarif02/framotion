@@ -16,5 +16,8 @@
     "remotion",
     "ffmpeg",
     "loudness"
-  ]
+  ],
+  "privacyPolicyUrl": "https://github.com/samiarif02/framotion/blob/claude-plugin/PRIVACY.md",
+  "supportUrl": "https://github.com/samiarif02/framotion/issues",
+  "documentationUrl": "https://github.com/samiarif02/framotion#readme"
 }
