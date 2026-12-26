@@ -5,6 +5,7 @@ import { ThreeCanvas } from "@remotion/three";
 import React, { useEffect, useMemo, useState } from "react";
 import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, random, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { go, inOut, out } from "./kit";
 import { Ground, usePlaces } from "./place";
 
@@ -29,6 +30,8 @@ const BEATS: { at: number; to: number; high: number; long: number }[] = [
   { at: 300, to: 8, high: 2.1, long: 42 }, { at: 360, to: 8, high: 0.05, long: 7 }, { at: 390, to: 8, high: 0.05, long: 7 },
 ];
 const MANY = 56000, R = 0.33; // the grains, and the radius of the speaker
+const SUN: [number, number, number] = [4.6, 4.2, -7.5];
+const NEAR = 24000, ROUND = 1.1; // at most so many grains are drawn rounder, when they are so close
 
 const ready = new FontFace("Unbounded", `url(${staticFile("unbounded.woff2")})`, { weight: "200 900" }).load().then((f) => { (document.fonts as unknown as Set<FontFace>).add(f); });
 const useFont = () => {
@@ -107,18 +110,63 @@ const name = (was: Float32Array) => {
   return now;
 };
 
+/** Many small balls as one shape. Drawn one by one, a computer without a graphics card needs three times as long. */
+const heap = (many: number, detail: number, radius: number) => {
+  const ball = new THREE.IcosahedronGeometry(1, detail);
+  ball.deleteAttribute("uv");
+  ball.deleteAttribute("normal");
+  const one = mergeVertices(ball), dots = one.attributes.position.array, side = one.index!.array, n = dots.length / 3, index = new Uint32Array(many * side.length), g = new THREE.BufferGeometry();
+  for (let i = 0; i < many; i++) for (let k = 0; k < side.length; k++) index[i * side.length + k] = i * n + side[k];
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  for (const what of ["position", "normal", "color"]) g.setAttribute(what, new THREE.BufferAttribute(new Float32Array(many * n * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }));
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  const at = g.attributes.position.array as Float32Array, normal = g.attributes.normal.array as Float32Array, color = g.attributes.color.array as Float32Array;
+  let count = 0;
+  return {
+    mesh,
+    clear: () => { count = 0; },
+    full: () => count >= many,
+    add: (m: ArrayLike<number>, size: number, tint: Float32Array, i: number) => { // m is a turn and a place
+      for (let k = 0, o = count * n * 3; k < n * 3; k += 3, o += 3) {
+        const x = dots[k], y = dots[k + 1], z = dots[k + 2];
+        for (let c = 0; c < 3; c++) {
+          const v = m[c] * x + m[4 + c] * y + m[8 + c] * z;
+          normal[o + c] = v;
+          at[o + c] = m[12 + c] + v * size * radius;
+          color[o + c] = tint[i * 3 + c];
+        }
+      }
+      count++;
+    },
+    done: () => { g.setDrawRange(0, count * side.length); for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).needsUpdate = true; },
+  };
+};
+
 const Grains: React.FC<{ f: number; at: Float32Array[] }> = ({ f, at }) => {
-  const m = useMemo(() => {
-    const g = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.0125, 1), new THREE.MeshStandardMaterial({ color: "#fff", roughness: 0.5 }), MANY), c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const { far, near, tint, luck } = useMemo(() => {
+    const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 }, tint = new Float32Array(MANY * 3), luck = new Float32Array(MANY * 2);
     new THREE.Color(film.grain).getHSL(hsl);
-    for (let i = 0; i < MANY; i++) g.setColorAt(i, c.setHSL(hsl.h + (random(`h${i}`) - 0.5) * 0.03, hsl.s, hsl.l * (0.8 + 0.5 * random(`l${i}`))));
-    g.castShadow = g.receiveShadow = true;
-    g.frustumCulled = false;
-    return g;
+    for (let i = 0; i < MANY; i++) {
+      c.setHSL(hsl.h + (random(`h${i}`) - 0.5) * 0.03, hsl.s, hsl.l * (0.8 + 0.5 * random(`l${i}`))).toArray(tint, i * 3);
+      luck.set([random(`r${i}`), random(`s${i}`)], i * 2);
+    }
+    return { far: heap(MANY, 0, 0.0135), near: heap(NEAR, 1, 0.0125), tint, luck };
   }, []);
-  const o = new THREE.Object3D();
+  const o = new THREE.Object3D(), seen = new THREE.Vector3(), slope = Math.tan((camera.fov * PI) / 360);
+  camera.updateMatrixWorld();
+  /** How far away a point is, or null when it is not in the picture. */
+  const sees = (x: number, y: number, z: number) => {
+    seen.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+    const high = Math.max(0, -seen.z) * slope;
+    return -seen.z < -0.3 || Math.abs(seen.x) > high * (W / H) + 0.3 || Math.abs(seen.y) > high + 0.3 ? null : -seen.z;
+  };
+  far.clear();
+  near.clear();
   for (let i = 0; i < MANY; i++) {
-    const r1 = random(`r${i}`), r2 = random(`s${i}`);
+    const r1 = luck[i * 2], r2 = luck[i * 2 + 1];
     let b = -1, t = 1;
     for (let n = BEATS.length - 1; n >= 0; n--) {
       const p = at[n ? BEATS[n - 1].to : 0], late = Math.min(5, Math.hypot(p[i * 2], p[i * 2 + 1]) * 0.95), q = f - BEATS[n].at - late;
@@ -128,13 +176,15 @@ const Grains: React.FC<{ f: number; at: Float32Array[] }> = ({ f, at }) => {
     const pile = b >= 0 && BEATS[b].to === 8 ? 0.075 * r2 * e : 0.03 * r2 * r2;
     const y = 0.011 + pile + (b < 0 ? 0 : BEATS[b].high * (0.15 + 0.85 * r1 * (0.4 + 0.6 * r2)) * Math.max(0, rise));
     o.position.set(A[i * 2] + (B[i * 2] - A[i * 2]) * e, y, A[i * 2 + 1] + (B[i * 2 + 1] - A[i * 2 + 1]) * e);
+    const shade = sees(o.position.x - (SUN[0] / SUN[1]) * y, 0, o.position.z - (SUN[2] / SUN[1]) * y), deep = sees(o.position.x, y, o.position.z);
+    if (deep === null && shade === null) continue; // out of the picture, and its shadow too
     o.rotation.set(r1 * 6 + t * 5 * r2 + b, r2 * 6 + t * 4 + b, 0);
-    o.scale.setScalar(0.7 + 0.8 * r2 * r2);
     o.updateMatrix();
-    m.setMatrixAt(i, o.matrix);
+    (deep !== null && deep < ROUND / slope && !near.full() ? near : far).add(o.matrix.elements, 0.7 + 0.8 * r2 * r2, tint, i);
   }
-  m.instanceMatrix.needsUpdate = true;
-  return <primitive object={m} />;
+  far.done();
+  near.done();
+  return <><primitive object={far.mesh} /><primitive object={near.mesh} /></>;
 };
 
 /** How far the cone is out, in this frame. */
@@ -221,16 +271,16 @@ export const Oomph: React.FC = () => {
       <ThreeCanvas width={W} height={H} shadows="soft" dpr={1} camera={{ fov: 35, near: 0.02, far: 300 }} gl={{ antialias: true, toneMapping: THREE.NoToneMapping }}>
         <Ground place={places.pan} ahead={0.545} power={1.15} tint={new THREE.Color("#ffffff").lerp(new THREE.Color().setRGB(2.35, 2.08, 1.88), [0, 0.7, mix(0, 1, inOut), 1, 0, 1][n])} />
         <mesh receiveShadow rotation-x={-PI / 2} position-y={0.003}><planeGeometry args={[60, 60]} /><shadowMaterial color="#2a1f33" opacity={0.6} /></mesh>
-        <directionalLight castShadow position={[4.6, 4.2, -7.5]} intensity={3.6} color="#ffdcae" shadow-mapSize={[8192, 8192]} shadow-camera-left={-11} shadow-camera-right={11} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-far={34} shadow-radius={2.5} shadow-bias={-0.0004} shadow-normalBias={0.006} />
+        <directionalLight castShadow position={SUN} intensity={3.6} color="#ffdcae" shadow-mapSize={[8192, 8192]} shadow-camera-left={-11} shadow-camera-right={11} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-far={34} shadow-radius={2.5} shadow-bias={-0.0004} shadow-normalBias={0.006} />
         <directionalLight position={[-3, 5, 6]} intensity={1.1} color="#dfe6ff" />
         <Speaker f={f} />
-        <Grains f={f} at={at} />
         {n === 0 ? <Eye eye={[mix(-2.2, -0.3, out), mix(1.25, 0.46, out), mix(7.4, 2.7, out)]} look={[0, mix(0.95, 0.36, out), 0]} fov={34} /> : null}
         {n === 1 ? <Eye eye={[mix(-0.75, -0.45), mix(0.62, 0.72), mix(1.15, 1.0)]} look={[0.02, 0.17, 0]} fov={32} /> : null}
         {n === 2 ? <Eye eye={[mix(0.5, 0, inOut), mix(0.34, 6.6, inOut), mix(2.3, 0.3, inOut)]} look={[0, mix(0.34, 0, inOut), 0]} fov={mix(46, 38)} /> : null}
         {n === 3 ? <Eye eye={[0, mix(6.2, 7.6), 0.02]} look={[0, 0, 0]} up={[Math.sin(spin), 0, -Math.cos(spin)]} fov={38} /> : null}
         {n === 4 ? <Eye eye={[mix(-0.5, 0.1), mix(0.42, 0.5), mix(2.2, 2.0)]} look={[0, mix(0.62, 0.8), 0]} fov={42} /> : null}
         {n === 5 ? <Eye eye={[mid + mix(-0.5, 0, out), mix(6.6, 7.7, out), mix(4.9, 3.8, out)]} look={[mid, 0, 0.5]} fov={41} /> : null}
+        <Grains f={f} at={at} /> {/* after the camera: it leaves out what nobody sees */}
       </ThreeCanvas>
       <Says text={film.one} from={8} to={CUTS[1]} ink={film.ink} style={{ top: 100 }} />
       <Says text={film.two} from={CUTS[1] + 6} to={CUTS[2]} style={{ top: 84 }} />
