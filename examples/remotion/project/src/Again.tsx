@@ -13,6 +13,7 @@ const film = {
   worse: "The next twenty-eight were worse.",
   last: "The lights came on, one by one.",
   turn: "They were the runway.",
+  note: "The other 31 are kept",
   line: "The writing app that keeps every draft",
   paper: "#fbfaf6",
   ink: "#17181c",
@@ -319,11 +320,12 @@ const Says: React.FC<{ text: string; from: number; to: number; size?: number; st
   );
 };
 
-export const Again: React.FC = () => {
+export const size = { durationInFrames: 500, fps: 30, width: 1920, height: 1080 };
+const Again: React.FC = () => {
   const f = useCurrentFrame(), places = usePlaces(["runway", "dawn"] as const);
   const n = CUTS.filter((c) => c <= f).length - 1, end = CUTS[n + 1] ?? LAST, t = (f - CUTS[n]) / (end - CUTS[n]);
   const mix = (a: number, b: number, e = (x: number) => x) => a + (b - a) * e(Math.min(1, Math.max(0, t)));
-  const words = typed(film.last, f, TYPE, 1.25), page = useMemo(() => drawn(32, words, f < FOLD, f >= TYPE + 28 ? "The other 31 are kept" : ""), [words, f < FOLD, f >= TYPE + 28]); // eslint-disable-line react-hooks/exhaustive-deps
+  const words = typed(film.last, f, TYPE, 1.25), page = useMemo(() => drawn(32, words, f < FOLD, f >= TYPE + 28 ? film.note : ""), [words, f < FOLD, f >= TYPE + 28]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!places) return <AbsoluteFill style={{ background: "#000" }} />;
 
   // Evening comes while the drafts fall, and it is night when the last one is written.
@@ -395,3 +397,4 @@ const Dot: React.FC<{ f: number }> = ({ f }) => {
   const p = new THREE.Vector3(3.4, -4.4, 5).lerp(DOT.clone().setZ(0.15), t).add(new THREE.Vector3(0, 2.3 * Math.sin(t * Math.PI), 0));
   return <mesh geometry={g} material={mat} position={p} scale={s} rotation={[(1 - t) * 7 + 0.4 + f * 0.004, (1 - t) * 5 + f * 0.006, 0.3]} />;
 };
+export default Again;

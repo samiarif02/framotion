@@ -63,6 +63,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -yq ffmpeg; else choco install ffmpeg -y --no-progress; fi
+      - run: node --test tests/films.test.ts
       - run: cargo build --release --locked && mkdir t && sh tools/templates.sh t/t.tar.gz && tar -xzf t/t.tar.gz -C t
       - run: |
           fm=target/release/framotion

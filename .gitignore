@@ -8,3 +8,4 @@ examples/*/manifest.json
 examples/*/qc.json
 .vercel
 .DS_Store
+examples/remotion/project/src/*.film.tsx

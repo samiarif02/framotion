@@ -133,6 +133,8 @@ pub fn doctor(pack: Res<PathBuf>) -> (String, bool) {
     out.push(match (tools, pf || rem) {
         (false, _) => "not ready: ffmpeg is needed",
         (true, true) => "ready: `framotion new my-video` starts a project",
+        // Our films are here, so the next step is to get them ready, not to look for a renderer.
+        (true, false) if templates_dir().is_ok() => "ready to check films made with other tools: `framotion check film.mp4`. To make one from our films: `framotion films`, once",
         (true, false) => "ready for films made with other tools: `framotion new my-post film.mp4`. To make films here too, add PostyFrames or Remotion",
     }.into());
     (out.join("\n"), tools)
@@ -229,13 +231,14 @@ fn template(name: &str) -> Option<Template> {
     templates().into_iter().find(|t| t.name == name || t.was.as_deref() == Some(name))
 }
 
-/// Our films, for an agent that has to choose one.
+/// Our films, for an agent that has to choose one. The last line is the step that comes next.
 pub fn list_templates() -> String {
+    let ready = crate::pack::dir().and_then(|p| Pack::load(&p)).ok().and_then(|p| p.remotion_dir).is_some_and(|r| r.join("src/Board.tsx").is_file());
     let mut out = vec!["Films by Framotion, 3D and sound included:".to_string()];
     for t in templates() {
         out.push(format!("  {:11} {:8} {:9} {:4.1}s  {}", t.name, t.style, if t.height > t.width { "portrait" } else { "landscape" }, t.ms as f64 / 1000.0, t.about));
     }
-    out.push("\nOnce: `framotion films` gets them ready. Then: `framotion new my-film nudge`. See and hear them: https://framotion.vercel.app/#films".into());
+    out.push(format!("\n{}: `framotion new my-film nudge`. See and hear them: https://framotion.vercel.app/#films", if ready { "Next" } else { "Once: `framotion films` gets them ready. Then" }));
     out.join("\n")
 }
 
@@ -288,12 +291,15 @@ pub fn films(dir: &str) -> Res<String> {
     Ok(format!("ready. Our films lie in {dir}/src and are yours to change. They run on Remotion, which is free for individuals and companies of up to 3 people; larger ones need a licence: https://www.remotion.dev/license\n\n{}", list_templates()))
 }
 
+/// What a new film says until somebody writes the post.
+pub const OUR_CAPTION: &str = "Write your own words here";
+
 fn spec_for(id: &str, t: &Template, renderer: serde_json::Value) -> serde_json::Value {
     serde_json::json!({
         "version": 1, "kind": "video", "id": id, "hook": t.hook, "content_type": t.style, "template": t.name,
         "width": t.width, "height": t.height, "fps": t.fps, "scenes": [{"id": "film", "duration_ms": t.ms}], "silent": t.silent,
         "renderer": renderer,
-        "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}
+        "post": {"caption": OUR_CAPTION, "link": "", "channels": ["website"]}
     })
 }
 
@@ -308,9 +314,23 @@ fn from_template(d: &Path, id: &str, t: &Template) -> Res<String> {
     let Some(source) = there.filter(|s| s.is_file()) else {
         return Err(format!("our films are not set up yet. Run `framotion films` once, then `framotion new {dir} {}` again", t.name));
     };
+    // Each project gets a copy of its own, so that a second film never changes the first. Film projects from before 0.11.1 can't do that.
+    let text = std::fs::read_to_string(&source).map_err(|e| format!("{}: {e}", source.display()))?;
+    let (composition, file, note) = if text.contains("export const size") {
+        // Remotion allows no _ in a name.
+        let name = id.replace('_', "-");
+        let own = source.with_file_name(format!("{name}.film.tsx"));
+        if own.exists() {
+            return Err(format!("{} is there already, from a film with this name. Take another name, or delete that file first", own.display()));
+        }
+        std::fs::write(&own, text).map_err(|e| format!("{}: {e}", own.display()))?;
+        (name, own, "")
+    } else {
+        (t.composition.clone(), source, ". Every film made from it shares that file")
+    };
     std::fs::create_dir_all(d).map_err(|e| format!("{dir}: {e}"))?;
-    write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "remotion", "composition": t.composition})))?;
-    Ok(format!("made {dir} from {}, a film by Framotion. It renders as it is. The names in it are invented: put yours at the top of {}, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name, source.display()))
+    write_json(&d.join("spec.json"), &spec_for(id, t, serde_json::json!({"kind": "remotion", "composition": composition})))?;
+    Ok(format!("made {dir} from {}, a film by Framotion. It renders as it is. The names in it are invented: put yours at the top of {}{note}, and your hook and post text in {dir}/spec.json\nnext: framotion render {dir} && framotion qc {dir}", t.name, file.display()))
 }
 
 /// A post of finished pictures. The words for people who can't see them have to come from someone who looked.

@@ -1,11 +1,13 @@
 // A demo of a web app, told by an old departure board: every task is late, one click on a bell, and all of them are on time.
-// Change the tasks, the name and the last line here. The board has 34 columns and 10 rows, and can show A to Z, 0 to 9 and . , : ' - &
+// Change the tasks, the name and the last line here, in small or large letters. The board has 34 columns: a task has up to 19 signs, the last line up to 34.
+// There are up to 8 tasks. A name with up to 7 letters is made of whole flaps, a longer one stands on a yellow board. What does not fit stops the render and is named.
 import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, random, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
 import { go, inOut, into, out } from "./kit";
+import { bigName, onBoard, SIGNS } from "./letters";
 import { Ground, usePlaces } from "./place";
 
 const film = {
@@ -31,8 +33,8 @@ new FontFace("Host", `url(${staticFile("host-grotesk.woff2")})`, { weight: "300 
   continueRender(wait);
 }).catch(cancelRender);
 
-// What the flaps can show. All of them are drawn into one picture.
-const SIGNS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:'-&", GRID = 8;
+// All signs of letters.ts, drawn into one picture.
+const GRID = 8;
 const signs = () => {
   const e = document.createElement("canvas"), w = 256, h = 384;
   e.width = GRID * w;
@@ -60,35 +62,38 @@ type Look = { c: string; ink: string; back: string };
 type Turn = { at: number; flips: number; to: Look };
 const plain = (c: string): Look => ({ c, ink: film.paper, back: film.night }), EMPTY = plain(" ");
 
-/** The five letters of the name, six flaps wide and eight high. */
-const BIG: Record<string, string[]> = {
-  N: ["##..##", "###.##", "###.##", "######", "######", "##.###", "##.###", "##..##"], U: ["##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
-  D: ["#####.", "######", "##..##", "##..##", "##..##", "##..##", "######", "#####."], G: [".####.", "######", "##....", "##.###", "##.###", "##..##", "######", ".####."],
-  E: ["######", "######", "##....", "#####.", "#####.", "##....", "######", "######"],
+const wrong: string[] = [];
+const words = {
+  head: onBoard(film.head, 28, "head", wrong), bad: onBoard(film.bad, 8, "bad", wrong), good: onBoard(film.good, 8, "good", wrong), line: onBoard(film.line, COLS, "line", wrong),
+  tasks: film.tasks.map(([time, task]) => [onBoard(time, 5, "time", wrong), onBoard(task, 19, "task", wrong)]),
+  name: bigName(onBoard(film.name, COLS, "name", wrong), COLS),
 };
+// A long name has one flap for each letter, so the camera goes closer.
+const near = words.name.flat().some((x) => x.sign !== " ") ? 1 : 0;
+if (film.tasks.length > 8) wrong.push(`there are ${film.tasks.length} tasks, and there is room for 8`);
 
 /** Everything that happens to every flap, once and for the whole film. */
 const plan = (() => {
   const all: Turn[][] = Array.from({ length: COLS * ROWS }, () => []), put = (row: number, col: number, t: Turn) => all[row * COLS + col]?.push(t);
   const write = (row: number, col: number, text: string, at: number, how: { ink?: string; back?: string; step?: number; flips?: number; wide?: number } = {}) => [...text.padEnd(how.wide ?? text.length)].forEach((c, i) => put(row, col + i, { at: at + i * (how.step ?? 0.5), flips: how.flips ?? 4, to: { c, ink: how.ink ?? film.paper, back: how.back ?? film.night } }));
   // The film starts while the board is still running.
-  write(0, 0, film.head, -8, { flips: 6 });
+  write(0, 0, words.head, -8, { flips: 6 });
   write(0, COLS - 5, "08:59", -6, { flips: 6 });
-  film.tasks.forEach(([time, task], i) => {
+  words.tasks.forEach(([time, task], i) => {
     write(i + 1, 0, time, -12 + i * 2.4, { flips: 7 });
     write(i + 1, 6, task, -11 + i * 2.4, { flips: 8, step: 0.7 });
-    write(i + 1, COLS - 8, film.bad, i < 4 ? 26 + i * 12 : 86 + (i - 4) * 11, { back: film.red, wide: 8, step: 0.6, flips: 5 });
+    write(i + 1, COLS - 8, words.bad, i < 4 ? 26 + i * 12 : 86 + (i - 4) * 11, { back: film.red, wide: 8, step: 0.6, flips: 5 });
   });
   // The wave: it runs through every flap, from the bell outwards.
   for (let r = 1; r < 9; r++) for (let c = 0; c < COLS; c++) {
     const at = CUTS[3] + 4 + c * 0.75 + r * 1.9, now = all[(r * COLS) + c].at(-1)?.to ?? EMPTY, k = c - (COLS - 8);
-    put(r, c, { at, flips: k >= 0 ? 7 : now.c === " " ? 2 : 5, to: k >= 0 ? { c: film.good.padEnd(8)[k], ink: film.night, back: film.yellow } : now });
+    put(r, c, { at, flips: k >= 0 ? 7 : now.c === " " ? 2 : 5, to: k >= 0 ? { c: words.good.padEnd(8)[k], ink: film.night, back: film.yellow } : now });
   }
   write(0, COLS - 5, "09:00", CUTS[3] + 6);
   // The name, made of whole flaps.
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const letter = BIG[film.name[Math.floor(c / 7)]], on = r < 8 && c % 7 < 6 && letter?.[r]?.[c % 7] === "#", from = (COLS - film.line.length) >> 1, sign = r === 9 ? film.line[c - from] ?? " " : " ";
-    put(r, c, { at: r === 9 ? 330 + Math.max(0, c - from) * 0.9 : CUTS[4] + 6 + random(`n${r}-${c}`) * 9 + Math.abs(c - COLS / 2) * 0.55, flips: 6 + Math.floor(random(`m${r}-${c}`) * 5), to: on ? { c: " ", ink: film.night, back: film.yellow } : plain(sign) });
+    const flap = words.name[r]?.[c], from = (COLS - words.line.length) >> 1, sign = r === 9 ? words.line[c - from] ?? " " : flap?.sign ?? " ";
+    put(r, c, { at: r === 9 ? 330 + Math.max(0, c - from) * 0.9 : CUTS[4] + 6 + random(`n${r}-${c}`) * 9 + Math.abs(c - COLS / 2) * 0.55, flips: 6 + Math.floor(random(`m${r}-${c}`) * 5), to: flap?.on ? { c: sign, ink: film.night, back: film.yellow } : plain(sign) });
     if (r === 9) all[r * COLS + c].splice(-1, 0, { at: CUTS[4] + 8 + random(`q${c}`) * 14, flips: 5, to: EMPTY });
   }
   return all.map((t) => t.sort((a, b) => a.at - b.at));
@@ -223,8 +228,10 @@ const Eye: React.FC<{ eye: number[]; look: number[]; fov: number; roll?: number 
   return null;
 };
 
-export const DepartureBoard: React.FC = () => {
+export const size = { durationInFrames: 420, fps: 30, width: 1920, height: 1080 };
+const DepartureBoard: React.FC = () => {
   const f = useCurrentFrame(), places = usePlaces(["station"] as const);
+  if (wrong.length) cancelRender(new Error(`These words don't fit on the board. ${wrong.join(". ")}`));
   if (!places) return <AbsoluteFill style={{ background: "#000" }} />;
   const n = CUTS.filter((c) => c <= f).length - 1, end = CUTS[n + 1] ?? LAST, t = (f - CUTS[n]) / (end - CUTS[n]), mix = (a: number, b: number, e = (x: number) => x) => a + (b - a) * e(Math.min(1, Math.max(0, t)));
   const eye = [
@@ -232,7 +239,7 @@ export const DepartureBoard: React.FC = () => {
     <Eye eye={[mix(4.05, 3.75), mix(2.1, 2.0), FAR + mix(1.45, 1.3)]} look={[mix(2.0, 1.9), mix(2.35, 2.05), FAR]} fov={34} roll={mix(0.03, 0.01)} />,
     <Eye eye={[mix(-0.5, -0.32), mix(1.62, 1.52), mix(1.05, 0.72)]} look={[0.12, mix(1.36, 1.3), -0.6]} fov={38} />,
     <Eye eye={[mix(-2.6, 1.7, inOut), mix(1.75, 2.0), mix(-0.4, -0.2)]} look={[mix(-1.0, 1.1, inOut), 2.6, FAR]} fov={42} roll={mix(0.015, -0.015)} />,
-    <Eye eye={[mix(0.5, 0, inOut), mix(1.9, 1.5, inOut), mix(0.9, 3.3, inOut)]} look={[0, mix(2.7, 2.5, inOut), FAR]} fov={40} />,
+    <Eye eye={[mix(0.5, 0, inOut), mix(1.9, 1.5 + 0.3 * near, inOut), mix(0.9, 3.3 - 3.9 * near, inOut)]} look={[0, mix(2.7, 2.5 - 0.1 * near, inOut), FAR]} fov={40} />,
   ][n];
   return (
     <AbsoluteFill style={{ background: "#0b0b0d" }}>
@@ -250,3 +257,4 @@ export const DepartureBoard: React.FC = () => {
     </AbsoluteFill>
   );
 };
+export default DepartureBoard;

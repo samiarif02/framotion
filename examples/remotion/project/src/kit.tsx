@@ -20,6 +20,9 @@ export const into = Easing.bezier(0.7, 0, 0.84, 0);
 export const go = (frame: number, [a, b]: [number, number], [from, to]: [number, number], easing = out) =>
   interpolate(frame, [a, b], [from, to], { easing, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
+/** The type size for words that people change: `size`, or smaller when the longest line would be wider than `room`. `wide` is about how many em one letter takes. */
+export const fit = (lines: string | string[], size: number, room: number, wide: number) => Math.min(size, room / (Math.max(1, ...[lines].flat().map((l) => [...l].length)) * wide));
+
 /** Words that rise out of a line, one after the other, and leave the same way. */
 export const Rise: React.FC<{ text: string; from: number; to?: number; step?: number; style?: React.CSSProperties }> = ({ text, from, to = 1e6, step = 3, style }) => {
   const f = useCurrentFrame();

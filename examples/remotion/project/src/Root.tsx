@@ -1,15 +1,21 @@
 import React from "react";
 import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-import { Again } from "./Again";
-import { DepartureBoard } from "./Board";
-import { CanFilm } from "./Can";
-import { Knock } from "./Knock";
-import { Linger } from "./Linger";
-import { Lull } from "./Lull";
-import { Oomph } from "./Oomph";
-import { Short } from "./Short";
-import { Trailer } from "./Trailer";
+import * as Again from "./Again";
+import * as Board from "./Board";
+import * as Can from "./Can";
+import * as Knock from "./Knock";
+import * as Linger from "./Linger";
+import * as Lull from "./Lull";
+import * as Oomph from "./Oomph";
+import * as Short from "./Short";
+import * as Trailer from "./Trailer";
+
+type Film = { default: React.FC; size: { durationInFrames: number; fps: number; width: number; height: number } };
+const films: Record<string, Film> = { Again, Board, Can, Knock, Linger, Lull, Oomph, Short, Trailer };
+// Films of your own: `framotion new my-film nudge` puts a copy of a film here as my-film.film.tsx.
+const own = (require as unknown as { context: (dir: string, deep: boolean, name: RegExp) => ((k: string) => Film) & { keys: () => string[] } }).context("./", false, /\.film\.tsx$/);
+own.keys().forEach((k) => { films[k.slice(2, -".film.tsx".length)] = own(k); });
 
 const Tea: React.FC = () => {
   const frame = useCurrentFrame();
@@ -31,14 +37,6 @@ const Tea: React.FC = () => {
 export const Root: React.FC = () => (
   <>
     <Composition id="Tea" component={Tea} durationInFrames={120} fps={30} width={1080} height={1920} />
-    <Composition id="Trailer" component={Trailer} durationInFrames={348} fps={30} width={1920} height={1080} />
-    <Composition id="Can" component={CanFilm} durationInFrames={306} fps={30} width={1080} height={1920} />
-    <Composition id="Lull" component={Lull} durationInFrames={500} fps={30} width={1920} height={1080} />
-    <Composition id="Linger" component={Linger} durationInFrames={550} fps={30} width={1080} height={1920} />
-    <Composition id="Knock" component={Knock} durationInFrames={510} fps={30} width={1080} height={1920} />
-    <Composition id="Short" component={Short} durationInFrames={334} fps={30} width={1080} height={1920} />
-    <Composition id="Board" component={DepartureBoard} durationInFrames={420} fps={30} width={1920} height={1080} />
-    <Composition id="Again" component={Again} durationInFrames={500} fps={30} width={1920} height={1080} />
-    <Composition id="Oomph" component={Oomph} durationInFrames={420} fps={30} width={1920} height={1080} />
+    {Object.entries(films).map(([id, f]) => <Composition key={id} id={id} component={f.default} {...f.size} />)}
   </>
 );

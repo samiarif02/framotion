@@ -10,12 +10,15 @@ fail() { printf 'Framotion was not installed: %s\n' "$*" >&2; exit 1; }
 
 sum() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | awk '{ print $1 }'; }
 
+# A large file: say so, and show how far it is when somebody is looking.
+large() { printf 'Getting %s\n' "$3"; if [ -t 2 ]; then curl -fL --progress-bar -o "$1" "$2"; else curl -fsSL -o "$1" "$2"; fi; }
+
 # The version our examples are tested with.
 postyframes() {
   v="0.9.30" repo_pf="https://github.com/xhusnain/postyframes"
   [ "$name" != linux-arm64 ] || fail "Framotion itself is ready, but there is no PostyFrames program for Linux on arm64"
   pf="postyframes-v$v-$name.tar.gz"
-  curl -fsSL -o "$work/$pf" "$repo_pf/releases/download/v$v/$pf" || fail "could not download $pf. Framotion itself is ready"
+  large "$work/$pf" "$repo_pf/releases/download/v$v/$pf" "PostyFrames" || fail "could not download $pf. Framotion itself is ready"
   curl -fsSL -o "$work/pf-sum" "$repo_pf/releases/download/v$v/$pf.sha256" || fail "could not download the checksum of PostyFrames. Framotion itself is ready"
   [ "$(awk '{ print $1; exit }' "$work/pf-sum")" = "$(sum "$work/$pf")" ] || fail "the PostyFrames download does not match its checksum. Framotion itself is ready"
   mkdir "$work/pf"
@@ -26,7 +29,7 @@ postyframes() {
 
 get_films() {
   t="framotion-templates.tar.gz"
-  curl -fsSL -o "$work/$t" "$from/$t" || fail "could not download the films. Framotion itself is ready"
+  large "$work/$t" "$from/$t" "our films, about 55 MB" || fail "could not download the films. Framotion itself is ready"
   [ "$(awk -v f="$t" '$2 == f { print $1 }' "$work/sums")" = "$(sum "$work/$t")" ] || fail "the films do not match their checksum. Framotion itself is ready"
   tar -xzf "$work/$t" -C "$work"
   rm -rf "$home/templates"
@@ -65,6 +68,11 @@ main() {
   printf 'Try it: %s check video.mp4\n' "$home/bin/framotion"
   if [ -n "$extra" ]; then postyframes; fi
   if [ -n "$films" ]; then get_films; fi
+  # Nobody's settings are changed here, so say how to do it.
+  if ! command -v framotion >/dev/null 2>&1; then
+    case "${SHELL:-}" in */zsh) rc=.zshrc ;; */bash) if [ "$system" = Darwin ]; then rc=.bash_profile; else rc=.bashrc; fi ;; *) rc=.profile ;; esac
+    printf 'To write only `framotion`, run this once and open a new terminal:\n  echo '"'"'export PATH="%s:$PATH"'"'"' >> ~/%s\n' "$home/bin" "$rc"
+  fi
 }
 
 main "$@"

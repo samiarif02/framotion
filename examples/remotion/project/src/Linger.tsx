@@ -1,16 +1,19 @@
 // A product film in real places, upright: the sun sets behind a glass lamp, night falls, and the lamp has kept the sun.
-// Change the words here. The lamp is made below, the places are in public/places. The name is a path: see WORD.
+// Change the words here. The lamp is made below, the places are in public/places. The lamp hangs over the first i of the name, or stands behind it as a full stop.
 import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, random, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
-import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { Font } from "three/examples/jsm/loaders/FontLoader.js";
 import { GroundedSkybox } from "three/examples/jsm/objects/GroundedSkybox.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import grotesk from "./host-grotesk.json";
 import { go, inOut, into, out } from "./kit";
 import { Place, usePlaces } from "./place";
 
 const film = {
+  name: "Linger",
   one: "The sun leaves at 19:42.",
   two: "This one stays.",
   up: "Turn it up.",
@@ -31,8 +34,6 @@ new FontFace("Host", `url(${staticFile("host-grotesk.woff2")})`, { weight: "300 
   continueRender(wait);
 }).catch(cancelRender);
 
-// "Linger" in Host Grotesk without the dot on the i, 1000 units to the em.
-const WORD = "M56 0V700H176V94H489V0Z M552 0V496H672V0Z M748 0V496H868V419Q893 460 935 484Q978 508 1033 508Q1125 508 1176 451Q1227 393 1227 282V0H1107V270Q1107 337 1079 372Q1052 406 996 406Q941 406 905 367Q868 328 868 256V0Z M1569 -232Q1505 -232 1448 -211Q1391 -190 1352 -146Q1313 -102 1304 -34H1423Q1434 -77 1473 -102Q1512 -128 1567 -128Q1606 -128 1640 -111Q1673 -95 1693 -61Q1712 -27 1712 25V89Q1697 64 1673 43Q1649 22 1615 9Q1581 -4 1537 -4Q1467 -4 1410 30Q1354 63 1321 121Q1288 180 1288 253Q1288 325 1321 383Q1354 441 1410 474Q1467 508 1538 508Q1597 508 1642 483Q1687 459 1712 422V496H1832V30Q1832 -55 1797 -113Q1761 -172 1701 -202Q1642 -232 1569 -232ZM1561 100Q1605 100 1639 120Q1672 140 1691 174Q1711 209 1711 252Q1711 296 1691 330Q1672 364 1639 384Q1605 403 1561 403Q1517 403 1483 384Q1449 364 1430 331Q1411 297 1411 253Q1411 209 1430 175Q1449 140 1483 120Q1517 100 1561 100Z M2144 -12Q2069 -12 2012 20Q1954 53 1922 111Q1889 169 1889 245Q1889 322 1921 382Q1953 441 2011 475Q2069 508 2145 508Q2218 508 2274 476Q2329 444 2359 389Q2390 335 2390 267Q2390 257 2390 245Q2390 233 2388 219H1976V297H2269Q2266 349 2231 379Q2196 410 2145 410Q2108 410 2076 394Q2045 377 2026 344Q2007 312 2007 262V233Q2007 187 2026 154Q2044 121 2075 104Q2106 87 2144 87Q2185 87 2213 105Q2241 124 2254 155H2376Q2363 107 2330 70Q2298 32 2251 10Q2204 -12 2144 -12Z M2452 0V496H2572V420Q2591 457 2621 479Q2651 500 2690 500H2757V393H2678Q2643 393 2620 374Q2596 356 2584 317Q2572 279 2572 221V0Z";
 
 /** What a direction or a point on the ground looks like: one place, or on the way from one to another. */
 const SKY = `uniform sampler2D a, b; uniform float shift, turn, m; uniform vec3 dimA, dimB, warm;
@@ -192,11 +193,22 @@ const Valley: React.FC<{ look: Look; on: number[] }> = ({ look, on }) => (
   </>
 );
 
-const SIZE = 0.003, DOT = [(612 - 1387) * SIZE, 640 * SIZE];
+/** The name letter by letter, 1000 units to the em, and where the lamp is. */
+const font = new Font(grotesk as unknown as ConstructorParameters<typeof Font>[0]);
+const NAME = (() => {
+  const all = [...film.name], i = all.indexOf("i"), width = (c: string) => ((grotesk.glyphs as Record<string, { ha: number }>)[c] ?? grotesk.glyphs["?"]).ha - 14;
+  if (i >= 0) all[i] = "\u0131";
+  let x = 0;
+  const at = all.map((c) => (x += width(c)) - width(c)), long = x + (i < 0 ? 170 : 0), size = 0.003 * Math.min(1, 2800 / long);
+  // A small lamp has to stay a lamp: over a long name it hangs a little higher.
+  const lamp = i >= 0 ? [at[i] + 105, Math.max(640, 520 + 0.36 / size)] : [x + 0.235 / size + 20, 0.24 / size];
+  return { all, at, size, mid: long / 2, lamp };
+})();
+const DOT = [(NAME.lamp[0] - NAME.mid) * NAME.size, NAME.lamp[1] * NAME.size];
 const Name: React.FC = () => {
   const g = useMemo(() => {
-    const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${WORD}"/></svg>`).paths.flatMap((p) => SVGLoader.createShapes(p));
-    return new THREE.ExtrudeGeometry(shapes, { depth: 130, bevelSize: 4, bevelThickness: 4, bevelSegments: 3, curveSegments: 24 }).translate(-1387, 0, -65).scale(SIZE, SIZE, SIZE);
+    const letters = NAME.all.map((c, n) => ({ c, x: NAME.at[n] })).filter((l) => l.c.trim());
+    return mergeGeometries(letters.map((l) => new THREE.ExtrudeGeometry(font.generateShapes(l.c, 1000), { depth: 130, bevelSize: 4, bevelThickness: 4, bevelSegments: 3, curveSegments: 24 }).translate(l.x - NAME.mid, 0, -65).scale(NAME.size, NAME.size, NAME.size)));
   }, []);
   return <mesh geometry={g} castShadow><meshPhysicalMaterial color="#f4ece2" roughness={0.45} clearcoat={0.3} clearcoatRoughness={0.4} /></mesh>;
 };
@@ -208,7 +220,8 @@ const Says: React.FC<{ text: string; from: number; to: number; top?: number; ink
   return <div style={{ position: "absolute", width: "100%", textAlign: "center", top, fontFamily: FACE, fontWeight: 400, fontSize: 88, lineHeight: 1.08, letterSpacing: "-0.045em", color: ink, opacity: Math.min(k * 1.4, a), filter: `blur(${(1 - k) * 12}px)`, transform: `translateY(${(1 - k) * 14}px)` }}>{text}</div>;
 };
 
-export const Linger: React.FC = () => {
+export const size = { durationInFrames: 550, fps: 30, width: 1080, height: 1920 };
+const Linger: React.FC = () => {
   const f = useCurrentFrame(), places = usePlaces(["gold", "stars", "snow", "pier", "wood"] as const);
   if (!places) return <AbsoluteFill style={{ background: "#000" }} />;
   const n = CUTS.filter((c) => c <= f).length - 1, end = CUTS[n + 1] ?? LAST, t = (f - CUTS[n]) / (end - CUTS[n]), s = f - CUTS[n];
@@ -254,7 +267,7 @@ export const Linger: React.FC = () => {
     lamps = [[DOT[0], DOT[1], zz, 3.4]];
     world = (
       <>
-        <Eye eye={[DOT[0] * (1 - back), DOT[1] - 0.1 + 0.1 * back, zz + d]} look={[DOT[0] * (1 - back), DOT[1] + 0.12 + 2.1 * back, zz]} fov={41} />
+        <Eye eye={[DOT[0] * (1 - back), Math.max(0.3, DOT[1] - 0.1) * (1 - back) + 1.92 * back, zz + d]} look={[DOT[0] * (1 - back), (DOT[1] + 0.12) * (1 - back) + 4.14 * back, zz]} fov={41} />
         <directionalLight position={[-4, 8, 12]} intensity={0.32 + 0.3 * back} color="#c9d2ff" />
         <group position={[0, 0, zz]}><Name /><group position={[DOT[0], DOT[1], 0]}><Ball look={look} on={1} r={0.235} /><Air size={2.6} on={0.8} /></group></group>
         <pointLight position={[DOT[0], DOT[1], zz + 0.9]} color={film.glow} intensity={9} decay={1.3} />
@@ -278,3 +291,4 @@ export const Linger: React.FC = () => {
     </AbsoluteFill>
   );
 };
+export default Linger;

@@ -82,7 +82,8 @@ const settle = () => {
 const WORD = { size: 2.35, from: 0, to: 0 };
 const name = (was: Float32Array) => {
   const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true })!, px = 200;
-  c.width = 2400;
+  x.font = `900 ${px}px ${FACE}`;
+  c.width = Math.max(2400, Math.ceil(x.measureText(film.name).width) + 240);
   c.height = 700;
   x.font = `900 ${px}px ${FACE}`;
   const o = x.measureText(film.name[0]), mid = [120 + (o.actualBoundingBoxRight - o.actualBoundingBoxLeft) / 2, 354 + (o.actualBoundingBoxDescent - o.actualBoundingBoxAscent) / 2], k = WORD.size / px;
@@ -259,12 +260,13 @@ const Says: React.FC<{ text: string; from: number; to: number; size?: number; in
   );
 };
 
-export const Oomph: React.FC = () => {
+export const size = { durationInFrames: 420, fps: 30, width: 1920, height: 1080 };
+const Oomph: React.FC = () => {
   const f = useCurrentFrame(), places = usePlaces(["pan"] as const), font = useFont(), at = useMemo(() => (font ? settle() : null), [font]);
   const n = CUTS.filter((c) => c <= f).length - 1, end = CUTS[n + 1] ?? LAST, t = (f - CUTS[n]) / (end - CUTS[n]);
   const mix = (a: number, b: number, e = (x: number) => x) => a + (b - a) * e(Math.min(1, Math.max(0, t)));
   if (!places || !at) return <AbsoluteFill style={{ background: "#000" }} />;
-  const spin = mix(-0.25, 0.3), mid = (WORD.from + WORD.to) / 2;
+  const spin = mix(-0.25, 0.3), mid = (WORD.from + WORD.to) / 2, long = WORD.to - WORD.from, far = long > 10.6 ? long / 10.15 : 1; // a longer name is seen from further away
   return (
     <AbsoluteFill style={{ background: "#8f9bb5" }}>
       <Audio src={staticFile("oomph.m4a")} />
@@ -279,7 +281,7 @@ export const Oomph: React.FC = () => {
         {n === 2 ? <Eye eye={[mix(0.5, 0, inOut), mix(0.34, 6.6, inOut), mix(2.3, 0.3, inOut)]} look={[0, mix(0.34, 0, inOut), 0]} fov={mix(46, 38)} /> : null}
         {n === 3 ? <Eye eye={[0, mix(6.2, 7.6), 0.02]} look={[0, 0, 0]} up={[Math.sin(spin), 0, -Math.cos(spin)]} fov={38} /> : null}
         {n === 4 ? <Eye eye={[mix(-0.5, 0.1), mix(0.42, 0.5), mix(2.2, 2.0)]} look={[0, mix(0.62, 0.8), 0]} fov={42} /> : null}
-        {n === 5 ? <Eye eye={[mid + mix(-0.5, 0, out), mix(6.6, 7.7, out), mix(4.9, 3.8, out)]} look={[mid, 0, 0.5]} fov={41} /> : null}
+        {n === 5 ? <Eye eye={[mid + mix(-0.5, 0, out), mix(6.6, 7.7, out) * far, mix(4.9, 3.8, out) + (mix(4.9, 3.8, out) - 0.5) * (far - 1)]} look={[mid, 0, 0.5]} fov={41} /> : null}
         <Grains f={f} at={at} /> {/* after the camera: it leaves out what nobody sees */}
       </ThreeCanvas>
       <Says text={film.one} from={8} to={CUTS[1]} ink={film.ink} style={{ top: 100 }} />
@@ -288,3 +290,4 @@ export const Oomph: React.FC = () => {
     </AbsoluteFill>
   );
 };
+export default Oomph;

@@ -9,7 +9,7 @@ git clone https://github.com/samiarif02/framotion && cd framotion
 cargo test
 ```
 
-You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no renderer.
+You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no renderer. The words of the board film have a test of their own: `node --test tests/films.test.ts`.
 
 ## Where things are
 
