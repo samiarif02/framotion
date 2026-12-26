@@ -142,9 +142,7 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
     }
     let sha = if is_video { sha_file(&out)? } else { sha_slides(&out)?.0 };
     let dst = if is_video { artifact(dir, &sha) } else { slides_dir(dir, &sha) };
-    if dst.is_dir() {
-        std::fs::remove_dir_all(&dst).map_err(|e| e.to_string())?;
-    }
+    make_room(&dst).map_err(|e| format!("{}: {e}", dst.display()))?;
     std::fs::rename(&out, &dst).map_err(|e| e.to_string())?;
     for f in verified(dir, spec.kind, &sha)? {
         let mut p = std::fs::metadata(&f).map_err(|e| e.to_string())?.permissions();
@@ -163,6 +161,21 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
     // What was asked for belongs to the version before.
     std::fs::remove_file(dir.join("change.txt")).ok();
     Ok(m)
+}
+
+/// The same film rendered again lands on its own old copy. That one is read-only, and Windows neither replaces nor deletes such a file.
+fn make_room(dst: &Path) -> std::io::Result<()> {
+    let slides = dst.is_dir();
+    if cfg!(windows) && dst.exists() {
+        let files = if slides { std::fs::read_dir(dst)?.map(|f| f.map(|f| f.path())).collect::<Result<Vec<_>, _>>()? } else { vec![dst.to_path_buf()] };
+        for f in files {
+            let mut p = std::fs::metadata(&f)?.permissions();
+            #[allow(clippy::permissions_set_readonly_false)]
+            p.set_readonly(false);
+            std::fs::set_permissions(&f, p)?;
+        }
+    }
+    if slides { std::fs::remove_dir_all(dst) } else if dst.exists() { std::fs::remove_file(dst) } else { Ok(()) }
 }
 
 /// PostyFrames looks at every frame of the film without drawing it: words that are cut off, covered or too small,

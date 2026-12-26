@@ -212,7 +212,8 @@ fn pictures_from_any_other_tool_become_a_carousel() {
     }
     (v["hook"], v["post"]["caption"], v["post"]["channels"]) = ("Hello".into(), "Words".into(), serde_json::json!(["x"]));
     std::fs::write(&p, v.to_string()).unwrap();
-    assert!(run(&d, &["render", "post"]).0);
+    // Twice: the second time the same pictures lie there already, read-only.
+    assert!(run(&d, &["render", "post"]).0 && run(&d, &["render", "post"]).0);
     let (ok, text) = run(&d, &["qc", "post"]);
     assert!(ok, "{text}");
     assert!(run(&d, &["approve", "post", "ada", text.trim().rsplit(' ').next().unwrap(), "msg 1"]).0);
