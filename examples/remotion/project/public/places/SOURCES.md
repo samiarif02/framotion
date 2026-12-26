@@ -12,3 +12,10 @@ Real places as 360 degree pictures from [Poly Haven](https://polyhaven.com), all
 | snow | [Winter Lake 01](https://polyhaven.com/a/winter_lake_01) | Sergej Majboroda |
 | pier | [Bell Park Pier](https://polyhaven.com/a/bell_park_pier) | Greg Zaal |
 | wood | [Rainforest Trail](https://polyhaven.com/a/rainforest_trail) | Dimitrios Savva, Jarod Guest |
+| road | [Flower Road](https://polyhaven.com/a/flower_road) | Greg Zaal |
+| clouds | [Clarens Midday](https://polyhaven.com/a/clarens_midday) | Dimitrios Savva, Jarod Guest |
+| hills | [Golden Gate Hills](https://polyhaven.com/a/golden_gate_hills) | Dimitrios Savva, Jarod Guest |
+| station | [Dresden Station Night](https://polyhaven.com/a/dresden_station_night) | Greg Zaal |
+| runway | [Nowhere Road](https://polyhaven.com/a/nowhere_road) | Dario Barresi, Jarod Guest |
+| dawn | [Citrus Orchard Road (Pure Sky)](https://polyhaven.com/a/citrus_orchard_road_puresky) | Dimitrios Savva, Jarod Guest |
+| pan | [Aarfontein Pan](https://polyhaven.com/a/aarfontein_pan) | Dario Barresi |

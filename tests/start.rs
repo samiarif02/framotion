@@ -128,10 +128,10 @@ fn a_film_becomes_a_project_or_says_how_to_get_ready() {
         let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).env_remove("FRAMOTION_PACK").args(args).output().unwrap();
         (o.status.success(), String::from_utf8(o.stdout).unwrap() + &String::from_utf8(o.stderr).unwrap())
     };
-    assert!(new(&["new", "box", "topple"]).1.contains("Run `framotion films` once") && !d.join("box").exists());
+    assert!(new(&["new", "box", "nudge"]).1.contains("Run `framotion films` once") && !d.join("box").exists());
     assert!(new(&["films"]).1.contains("--films"), "without the download it says where to get it");
     std::fs::create_dir_all(d.join("t/remotion-project/src")).unwrap();
-    for (f, text) in [("t/NOTICE", "x"), ("t/remotion-project/src/Dominoes.tsx", "x"), ("t/remotion-project/package.json", "{}")] {
+    for (f, text) in [("t/NOTICE", "x"), ("t/remotion-project/src/Board.tsx", "x"), ("t/remotion-project/package.json", "{}")] {
         std::fs::write(d.join(f), text).unwrap();
     }
     assert!(new(&["new", "films", "remotion-project"]).0 && run(&d, &["setup", "--remotion", "films"]).0);
@@ -139,8 +139,8 @@ fn a_film_becomes_a_project_or_says_how_to_get_ready() {
     std::fs::create_dir_all(d.join("t/open")).unwrap();
     std::fs::write(d.join("t/open/film.html"), "x").unwrap();
     assert!(new(&["new", "poster", "open"]).0 && d.join("poster/film.html").is_file());
-    // The names from before 0.8 still work.
-    for (dir, name) in [("one", "topple"), ("two", "remotion-dominoes")] {
+    // The name of a film that was replaced brings the new one.
+    for (dir, name) in [("one", "nudge"), ("two", "topple")] {
         let (ok, text) = new(&["new", dir, name]);
         assert!(ok && text.contains("a film by Framotion"), "{text}");
         assert_eq!(run(&d, &["validate", dir]), (true, "spec ok\n".into()));

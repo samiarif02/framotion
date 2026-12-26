@@ -54,7 +54,7 @@ jobs:
           $fm gate my-video
   # Our films, the way a new user gets them.
   remotion:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest], films: [three-tips porchlight thock topple, last-train pow, lull, linger, knock-twice] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest], films: [last-train pow, lull, linger, knock-twice, again, oomph, nudge, cut-short] } }
     runs-on: ${{ matrix.os }}
     env: { FRAMOTION_TEMPLATES: "${{ github.workspace }}/t/templates" }
     defaults: { run: { shell: bash } }

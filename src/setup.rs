@@ -235,7 +235,7 @@ pub fn list_templates() -> String {
     for t in templates() {
         out.push(format!("  {:11} {:8} {:9} {:4.1}s  {}", t.name, t.style, if t.height > t.width { "portrait" } else { "landscape" }, t.ms as f64 / 1000.0, t.about));
     }
-    out.push("\nOnce: `framotion films` gets them ready. Then: `framotion new my-film topple`. See and hear them: https://framotion.vercel.app/#films".into());
+    out.push("\nOnce: `framotion films` gets them ready. Then: `framotion new my-film nudge`. See and hear them: https://framotion.vercel.app/#films".into());
     out.join("\n")
 }
 
@@ -262,7 +262,7 @@ fn remotion_project(dir: &str) -> Res<String> {
         return Err(format!("{dir} is there already"));
     }
     copy_all(&templates_dir()?.join("remotion-project"), d).map_err(|e| format!("{dir}: {e}"))?;
-    Ok(format!("made {dir}, our films as a project. They run on Remotion, which has its own licence, free for companies of up to 3 people: https://www.remotion.dev/license\nnext: cd {dir} && npm install && npx remotion browser ensure && cd .. && framotion setup --remotion {dir}\nthen: framotion new my-film topple"))
+    Ok(format!("made {dir}, our films as a project. They run on Remotion, which has its own licence, free for companies of up to 3 people: https://www.remotion.dev/license\nnext: cd {dir} && npm install && npx remotion browser ensure && cd .. && framotion setup --remotion {dir}\nthen: framotion new my-film nudge"))
 }
 
 /// Everything our films need, in one go: the project, its packages, a browser to draw with, and the setting in the pack.

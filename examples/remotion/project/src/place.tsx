@@ -28,8 +28,8 @@ export const usePlaces = <K extends string>(names: readonly K[]): Record<K, Plac
   return all;
 };
 
-/** `ahead` is the part of the picture (0 to 1, from left to right) that lies straight in front. `eye` is how high the photographer stood. */
-export const Ground: React.FC<{ place: Place; ahead: number; eye?: number; far?: number; power?: number }> = ({ place, ahead, eye = 1.7, far = 90, power = 1 }) => {
+/** `ahead` is the part of the picture (0 to 1, from left to right) that lies straight in front. `eye` is how high the photographer stood. `tint` makes evening out of day. */
+export const Ground: React.FC<{ place: Place; ahead: number; eye?: number; far?: number; power?: number; tint?: THREE.ColorRepresentation }> = ({ place, ahead, eye = 1.7, far = 90, power = 1, tint = "#fff" }) => {
   const { gl, scene } = useThree();
   const turn = (ahead - 0.25) * Math.PI * 2;
   const box = useMemo(() => {
@@ -40,6 +40,7 @@ export const Ground: React.FC<{ place: Place; ahead: number; eye?: number; far?:
     return b;
   }, [place, eye, far]);
   const light = useMemo(() => new THREE.PMREMGenerator(gl).fromEquirectangular(place.light).texture, [gl, place]);
+  (box.material as THREE.MeshBasicMaterial).color.set(tint);
   box.rotation.y = turn;
   scene.environment = light;
   scene.environmentRotation.set(0, turn, 0);

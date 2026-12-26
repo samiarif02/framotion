@@ -1,14 +1,14 @@
 import React from "react";
 import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
+import { Again } from "./Again";
+import { DepartureBoard } from "./Board";
 import { CanFilm } from "./Can";
-import { Dominoes } from "./Dominoes";
-import { Keyboard } from "./Keyboard";
-import { Launch } from "./Launch";
 import { Knock } from "./Knock";
 import { Linger } from "./Linger";
 import { Lull } from "./Lull";
-import { Reel } from "./Reel";
+import { Oomph } from "./Oomph";
+import { Short } from "./Short";
 import { Trailer } from "./Trailer";
 
 const Tea: React.FC = () => {
@@ -31,14 +31,14 @@ const Tea: React.FC = () => {
 export const Root: React.FC = () => (
   <>
     <Composition id="Tea" component={Tea} durationInFrames={120} fps={30} width={1080} height={1920} />
-    <Composition id="Keyboard" component={Keyboard} durationInFrames={280} fps={30} width={1920} height={1080} />
-    <Composition id="Launch" component={Launch} durationInFrames={330} fps={30} width={1920} height={1080} />
-    <Composition id="Reel" component={Reel} durationInFrames={360} fps={30} width={1080} height={1920} />
-    <Composition id="Dominoes" component={Dominoes} durationInFrames={330} fps={30} width={1920} height={1080} />
     <Composition id="Trailer" component={Trailer} durationInFrames={348} fps={30} width={1920} height={1080} />
     <Composition id="Can" component={CanFilm} durationInFrames={306} fps={30} width={1080} height={1920} />
     <Composition id="Lull" component={Lull} durationInFrames={500} fps={30} width={1920} height={1080} />
     <Composition id="Linger" component={Linger} durationInFrames={550} fps={30} width={1080} height={1920} />
     <Composition id="Knock" component={Knock} durationInFrames={510} fps={30} width={1080} height={1920} />
+    <Composition id="Short" component={Short} durationInFrames={334} fps={30} width={1080} height={1920} />
+    <Composition id="Board" component={DepartureBoard} durationInFrames={420} fps={30} width={1920} height={1080} />
+    <Composition id="Again" component={Again} durationInFrames={500} fps={30} width={1920} height={1080} />
+    <Composition id="Oomph" component={Oomph} durationInFrames={420} fps={30} width={1920} height={1080} />
   </>
 );
