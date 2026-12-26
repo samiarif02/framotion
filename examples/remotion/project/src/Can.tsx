@@ -5,12 +5,13 @@ import { ThreeCanvas } from "@remotion/three";
 import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
-import { FONT, go, inOut, into, out, Rise } from "./kit";
+import { fit, FONT, go, inOut, into, out, Rise } from "./kit";
 
 type Flavour = { word: string; ground: string; label: string; second: string; ink: string; fruit: "slice" | "cherry"; rind: string; flesh: string };
 const film = {
   name: "Pow",
   line: "Three ways to wake up",
+  small: "sparkling, 330 ml",
   ink: "#1a0b12",
   flavours: [
     { word: "Lemon", ground: "#ffcf1a", label: "#ff5b2e", second: "#fff3c4", ink: "#ffffff", fruit: "slice", rind: "#ffb300", flesh: "#ffe45c" },
@@ -50,14 +51,16 @@ const label = (k: Flavour) => paint(2048, 1180, (x) => {
     x.font = `900 356px ${FONT}`;
     x.textAlign = "center";
     x.letterSpacing = "-18px";
-    x.fillText(film.name, -6, 116);
+    const small = Math.min(1, 780 / x.measureText(film.name).width);
+    x.scale(small, small);
+    x.fillText(film.name, -6, 116 / (0.5 + small / 2));
     x.restore();
     x.fillStyle = k.ink;
     x.font = `750 82px ${FONT}`;
     x.textAlign = "center";
     x.fillText(k.word, at + 512, 1040);
     x.font = `650 46px ${FONT}`;
-    x.fillText("sparkling, 330 ml", at + 512, 1108);
+    x.fillText(film.small, at + 512, 1108);
   }
 });
 
@@ -167,7 +170,8 @@ const Eye: React.FC = () => {
   return null;
 };
 
-export const CanFilm: React.FC = () => {
+export const size = { durationInFrames: 306, fps: 30, width: 1080, height: 1920 };
+const CanFilm: React.FC = () => {
   const f = useCurrentFrame(), n = TURNS.filter((t) => t <= f).length - 1, since = f - TURNS[n], end = go(f, [ALL, ALL + 26], [0, 1], out);
   // At every change it jumps, turns round fast, and lands in the new flavour.
   const jump = n > 0 ? 0.62 * Math.sin(Math.min(1, since / 17) * Math.PI) : 0;
@@ -207,9 +211,9 @@ export const CanFilm: React.FC = () => {
         })}
         {film.flavours.map((_, i) => <Fruit key={i} n={i} />)}
       </ThreeCanvas>
-      <Rise text={film.name} from={ALL + 14} style={{ position: "absolute", width: "100%", textAlign: "center", top: 350, fontSize: 340, fontStretch: "125%", color: film.ink }} />
+      <Rise text={film.name} from={ALL + 14} style={{ position: "absolute", width: "100%", textAlign: "center", top: 350, fontSize: fit(film.name.split(" "), 340, 1010, 0.86), fontStretch: "125%", color: film.ink }} />
       <Rise text={film.line} from={ALL + 26} step={2} style={{ position: "absolute", width: "100%", textAlign: "center", top: 1352, fontSize: 88, fontWeight: 750, color: film.ink }} />
     </AbsoluteFill>
   );
 };
-
+export default CanFilm;

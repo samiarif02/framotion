@@ -5,7 +5,7 @@ import { ThreeCanvas } from "@remotion/three";
 import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, random, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
-import { go, inOut, into, out } from "./kit";
+import { fit, go, inOut, into, out } from "./kit";
 import { Place, usePlaces } from "./place";
 
 const film = {
@@ -252,7 +252,8 @@ const Says: React.FC<{ text: string; from: number; to: number; ink?: string }> =
   return <div style={{ position: "absolute", width: "100%", textAlign: "center", top: 118, whiteSpace: "pre-line", fontFamily: FACE, fontSize: 98, lineHeight: 1.04, letterSpacing: "-0.015em", color: ink, opacity: Math.min(k * 1.3, a), filter: `blur(${(1 - k) * 12}px)`, transform: `scale(${0.97 + 0.03 * k})` }}>{text}</div>;
 };
 
-export const Knock: React.FC = () => {
+export const size = { durationInFrames: 510, fps: 30, width: 1080, height: 1920 };
+const Knock: React.FC = () => {
   const f = useCurrentFrame(), places = usePlaces(NAMES), all = useMemo(() => (places ? where(places) : null), [places]);
   if (!all) return <AbsoluteFill style={{ background: "#000" }} />;
   const title = go(f, [SLAM + 14, SLAM + 34], [0, 1], out), flash = THROUGH.reduce((s, c) => Math.max(s, f >= c - 3 && f <= c + 6 ? 1 - Math.abs(f - c) / 7 : 0), 0);
@@ -268,7 +269,7 @@ export const Knock: React.FC = () => {
       <Says text={film.lines[2]} from={THROUGH[1] + 8} to={THROUGH[2] - 26} />
       {f > SLAM + 12 ? (
         <>
-          <div style={{ position: "absolute", width: "100%", top: 150, textAlign: "center", fontFamily: FACE, fontSize: 296, lineHeight: 0.86, letterSpacing: "-0.03em", color: "#fff", opacity: title, filter: `blur(${(1 - title) * 16}px)` }}>{film.title[0]}<br />{film.title[1]}</div>
+          <div style={{ position: "absolute", width: "100%", top: 150, textAlign: "center", fontFamily: FACE, fontSize: fit(film.title, 296, 1000, 0.62), lineHeight: 0.86, letterSpacing: "-0.03em", color: "#fff", opacity: title, filter: `blur(${(1 - title) * 16}px)` }}>{film.title.map((w, i) => <div key={i}>{w}</div>)}</div>
           <div style={{ position: "absolute", width: "100%", top: 712, textAlign: "center", fontFamily: FACE, fontSize: 44, color: "#fff", opacity: go(f, [SLAM + 36, SLAM + 52], [0, 1]) }}>{film.by}</div>
         </>
       ) : null}
@@ -276,3 +277,4 @@ export const Knock: React.FC = () => {
     </AbsoluteFill>
   );
 };
+export default Knock;

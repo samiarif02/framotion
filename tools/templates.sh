@@ -6,7 +6,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/templates/remotion-project"
 # Without what npm installs.
-(cd "$here/examples/remotion/project" && tar -cf - --exclude node_modules --exclude .DS_Store --exclude ./showreel .) | tar -xf - -C "$work/templates/remotion-project"
+(cd "$here/examples/remotion/project" && tar -cf - --exclude node_modules --exclude .DS_Store --exclude ./showreel --exclude '*.film.tsx' .) | tar -xf - -C "$work/templates/remotion-project"
 mkdir "$work/templates/open"
 cp -R "$here/examples/open/film.html" "$here/examples/open/open.m4a" "$here/examples/open/fonts" "$work/templates/open/"
 cp "$here/LICENSE" "$work/templates/LICENSE"

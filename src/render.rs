@@ -14,6 +14,57 @@ pub fn run(c: &mut Command) -> Res<()> {
     Err(format!("{name} failed:\n{}", tail.into_iter().rev().collect::<Vec<_>>().join("\n")))
 }
 
+/// The same for a step that takes minutes: every ten seconds it says how far it is, so nobody takes it for dead.
+fn run_aloud(c: &mut Command) -> Res<()> {
+    use std::{io::{BufRead, BufReader, Read}, process::Stdio, sync::mpsc, time::{Duration, Instant}};
+    let name = c.get_program().to_string_lossy().to_string();
+    let mut child = c.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| format!("{name}: {e}"))?;
+    let (send, lines) = mpsc::channel::<String>();
+    let pipes: [Option<Box<dyn Read + Send>>; 2] = [child.stdout.take().map(|p| Box::new(p) as _), child.stderr.take().map(|p| Box::new(p) as _)];
+    for pipe in pipes.into_iter().flatten() {
+        let send = send.clone();
+        std::thread::spawn(move || {
+            let mut read = BufReader::new(pipe);
+            let mut line = vec![];
+            while read.read_until(b'\n', &mut line).is_ok_and(|n| n > 0) {
+                send.send(String::from_utf8_lossy(&line).trim_end().to_string()).ok();
+                line.clear();
+            }
+        });
+    }
+    drop(send);
+    let (mut tail, mut said) = (std::collections::VecDeque::new(), Instant::now());
+    for line in lines {
+        if let Some(text) = progress(&line) {
+            if said.elapsed() >= Duration::from_secs(10) {
+                eprintln!("{text}");
+                said = Instant::now();
+            }
+            continue;
+        }
+        tail.push_back(line);
+        if tail.len() > 8 {
+            tail.pop_front();
+        }
+    }
+    if child.wait().map_err(|e| format!("{name}: {e}"))?.success() {
+        return Ok(());
+    }
+    Err(format!("{name} failed:\n{}", Vec::from(tail).join("\n")))
+}
+
+/// "Rendered 120/420" from Remotion, in our words.
+fn progress(line: &str) -> Option<String> {
+    let (what, rest) = line.trim().split_once(' ')?;
+    let (done, all) = rest.split([',', ' ']).next()?.split_once('/')?;
+    let (done, all) = (done.parse::<u32>().ok()?, all.parse::<u32>().ok()?);
+    match what {
+        "Rendered" => Some(format!("drawn: {done} of {all} frames")),
+        "Encoded" => Some(format!("packed into the video: {done} of {all} frames")),
+        _ => None,
+    }
+}
+
 pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
     let spec = Spec::load(dir)?;
     let bad = spec.problems(dir, &pack.limits);
@@ -91,9 +142,7 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
     }
     let sha = if is_video { sha_file(&out)? } else { sha_slides(&out)?.0 };
     let dst = if is_video { artifact(dir, &sha) } else { slides_dir(dir, &sha) };
-    if dst.is_dir() {
-        std::fs::remove_dir_all(&dst).map_err(|e| e.to_string())?;
-    }
+    make_room(&dst).map_err(|e| format!("{}: {e}", dst.display()))?;
     std::fs::rename(&out, &dst).map_err(|e| e.to_string())?;
     for f in verified(dir, spec.kind, &sha)? {
         let mut p = std::fs::metadata(&f).map_err(|e| e.to_string())?.permissions();
@@ -112,6 +161,21 @@ pub fn render(dir: &Path, pack: &Pack) -> Res<Manifest> {
     // What was asked for belongs to the version before.
     std::fs::remove_file(dir.join("change.txt")).ok();
     Ok(m)
+}
+
+/// The same film rendered again lands on its own old copy. That one is read-only, and Windows neither replaces nor deletes such a file.
+fn make_room(dst: &Path) -> std::io::Result<()> {
+    let slides = dst.is_dir();
+    if cfg!(windows) && dst.exists() {
+        let files = if slides { std::fs::read_dir(dst)?.map(|f| f.map(|f| f.path())).collect::<Result<Vec<_>, _>>()? } else { vec![dst.to_path_buf()] };
+        for f in files {
+            let mut p = std::fs::metadata(&f)?.permissions();
+            #[allow(clippy::permissions_set_readonly_false)]
+            p.set_readonly(false);
+            std::fs::set_permissions(&f, p)?;
+        }
+    }
+    if slides { std::fs::remove_dir_all(dst) } else if dst.exists() { std::fs::remove_file(dst) } else { Ok(()) }
 }
 
 /// PostyFrames looks at every frame of the film without drawing it: words that are cut off, covered or too small,
@@ -136,9 +200,10 @@ fn remotion(pack: &Pack, composition: &str, bundle: &Path, to: &Path) -> Res<()>
         c.current_dir(project).args(["--no-install", "remotion"]);
         c
     };
+    eprintln!("getting the film ready, then drawing it. This can take minutes, more without a graphics card");
     run(npx().args(["bundle", &pack.remotion_entry]).arg(format!("--out-dir={}", bundle.display()))
         .arg(format!("--public-dir={}", pack.remotion_public_dir)))?;
-    run(npx().arg("render").arg(bundle).arg(composition).arg(to)
+    run_aloud(npx().arg("render").arg(bundle).arg(composition).arg(to)
         .args(if cfg!(target_os = "macos") { &["--gl=angle"][..] } else { &[] })
         // A film in a real place loads large pictures, and without a graphics card that takes longer than Remotion's 30 seconds.
         .args(["--timeout=120000", "--color-space=bt709", "--codec=h264", "--video-bitrate=12M", "--audio-bitrate=256k"])
@@ -175,6 +240,15 @@ fn vm_stat_mb(report: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_render_says_how_far_it_is() {
+        assert_eq!(progress("Rendered 120/420").unwrap(), "drawn: 120 of 420 frames");
+        assert_eq!(progress("Encoded 48/420, time remaining: 3s").unwrap(), "packed into the video: 48 of 420 frames");
+        assert_eq!((progress("Bundling 92%"), progress("Error  no film"), progress("")), (None, None, None));
+        let bad = run_aloud(Command::new("ffmpeg").args(["-v", "error", "-i", "there-is-no-such-film.mp4"])).unwrap_err();
+        assert!(bad.starts_with("ffmpeg failed:") && bad.contains("there-is-no-such-film.mp4"), "{bad}");
+    }
 
     #[test]
     fn less_free_memory_means_fewer_tabs() {

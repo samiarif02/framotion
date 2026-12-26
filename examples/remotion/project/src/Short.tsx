@@ -165,7 +165,8 @@ const Scene: React.FC<{ places: NonNullable<ReturnType<typeof usePlaces<"road" |
   );
 };
 
-export const Short: React.FC = () => {
+export const size = { durationInFrames: 334, fps: 30, width: 1080, height: 1920 };
+const Short: React.FC = () => {
   const f = useCurrentFrame(), places = usePlaces(["road", "clouds", "hills"] as const);
   if (!places) return <AbsoluteFill style={{ background: "#2a5ea8" }} />;
   const a = go(f, [62, 72], [1, 0], into);
@@ -179,3 +180,4 @@ export const Short: React.FC = () => {
     </AbsoluteFill>
   );
 };
+export default Short;

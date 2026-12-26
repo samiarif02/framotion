@@ -5,7 +5,7 @@ import { ThreeCanvas } from "@remotion/three";
 import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
-import { FONT, go, out } from "./kit";
+import { fit, FONT, go, out } from "./kit";
 
 const film = {
   title: ["LAST", "TRAIN", "OUT"],
@@ -207,16 +207,17 @@ const Sky: React.FC<{ s: Shot }> = ({ s }) => {
 const Title: React.FC<{ from: number }> = ({ from }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", gap: 58, fontFamily: FONT, fontWeight: 900, fontStretch: "62%", fontSize: 262, lineHeight: 1, color: film.train, letterSpacing: `${go(f, [from, LAST], [0.05, 0.085], (t) => t)}em` }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", gap: 58, fontFamily: FONT, fontWeight: 900, fontStretch: "62%", fontSize: fit(film.title.join("").replace(/[MW]/gi, "MM"), 262, 1700, 0.54), lineHeight: 1, color: film.train, letterSpacing: `${go(f, [from, LAST], [0.05, 0.085], (t) => t)}em` }}>
       {film.title.map((w, i) => {
         const k = go(f, [from + i * 9, from + i * 9 + 26], [0, 1], out);
-        return <span key={w} style={{ opacity: Math.min(1, k * 1.6), filter: `blur(${(1 - k) * 22}px)`, transform: `scale(${1.22 - 0.22 * k})` }}>{w}</span>;
+        return <span key={i} style={{ opacity: Math.min(1, k * 1.6), filter: `blur(${(1 - k) * 22}px)`, transform: `scale(${1.22 - 0.22 * k})` }}>{w}</span>;
       })}
     </div>
   );
 };
 
-export const Trailer: React.FC = () => {
+export const size = { durationInFrames: 348, fps: 30, width: 1920, height: 1080 };
+const Trailer: React.FC = () => {
   const f = useCurrentFrame(), s = shot(f), since = f - CUTS[s.n], line = film.lines[s.n - 0];
   const says = s.n === 0 ? [30, 80] : s.n === 1 ? [10, 50] : s.n === 3 ? [12, 56] : null;
   const text = s.n === 3 ? film.lines[2] : line;
@@ -262,4 +263,4 @@ const Grain: React.FC<{ seed: number }> = ({ seed }) => {
   }), []);
   return <AbsoluteFill style={{ backgroundImage: `url(${all[seed % 6]})`, backgroundPosition: `${(seed * 97) % 256}px ${(seed * 53) % 256}px`, opacity: 0.11, mixBlendMode: "overlay" }} />;
 };
-
+export default Trailer;

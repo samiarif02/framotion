@@ -44,6 +44,7 @@
       Write-Host "PostyFrames $v is in $bin"
     }
     if ($with -contains "films") {
+      Write-Host "Getting our films, about 55 MB"
       $t = Get-Checked "$from/framotion-templates.tar.gz" "framotion-templates.tar.gz" $sum["framotion-templates.tar.gz"]
       $old = Join-Path $root "templates"
       if (Test-Path $old) { Remove-Item -Recurse -Force $old }
@@ -54,6 +55,10 @@
     }
     if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Write-Host "It needs ffmpeg, which is missing: winget install ffmpeg" }
     Write-Host "Try it: $fm check video.mp4"
+    if (-not (Get-Command framotion -ErrorAction SilentlyContinue)) {
+      Write-Host "To write only framotion, run this once and open a new terminal:"
+      Write-Host "  [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ';$bin', 'User')"
+    }
   } finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
   }

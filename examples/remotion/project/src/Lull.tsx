@@ -13,7 +13,9 @@ const film = {
   two: "Fourteen meetings. No lunch.",
   three: "Now it is three.",
   four: "And the sea.",
+  card: ["Tuesday", "14 meetings"],
   button: "Make room",
+  unit: "min",
   line: "A calendar that leaves room",
   meetings: [["9:00", "Stand-up", 15], ["9:15", "Quick sync", 30], ["9:45", "Sync follow-up", 30], ["10:30", "Alignment", 45], ["11:00", "Realignment", 60], ["11:30", "Numbers", 30], ["12:00", "Lunch, moved", 15], ["12:30", "Working lunch", 60], ["13:30", "Planning the plan", 45], ["14:15", "Review", 30], ["15:00", "Review of the review", 60], ["15:45", "Retro", 30], ["16:30", "Pre-meeting", 15], ["17:00", "One last thing", 30]] as [string, string, number][],
   stay: [["10:00", "Coffee with Ana", 30], ["13:00", "Lunch", 60], ["17:00", "Swim", 45]] as [string, string, number][],
@@ -90,7 +92,7 @@ const Slabs: React.FC<{ all: One[] }> = ({ all }) => {
   const kit = useMemo(() => film.meetings.map(([t, n, min], i) => {
     const h = tall(min), tint = film.tints[i % 5];
     const body = new THREE.InstancedMesh(rounded(S.w, h, S.d), new THREE.MeshPhysicalMaterial({ color: tint, ...gloss }), 60);
-    const face = new THREE.InstancedMesh(new THREE.PlaneGeometry(S.w - 0.03, h - 0.03).translate(0, h / 2, S.d / 2 + 0.001), new THREE.MeshPhysicalMaterial({ map: card(t, n, tint, h, `${min} min`), ...gloss }), 60);
+    const face = new THREE.InstancedMesh(new THREE.PlaneGeometry(S.w - 0.03, h - 0.03).translate(0, h / 2, S.d / 2 + 0.001), new THREE.MeshPhysicalMaterial({ map: card(t, n, tint, h, `${min} ${film.unit}`), ...gloss }), 60);
     body.castShadow = body.receiveShadow = face.receiveShadow = true;
     body.frustumCulled = face.frustumCulled = false;
     return [body, face];
@@ -203,11 +205,12 @@ const Says: React.FC<{ text: string; from: number; to: number; dark?: boolean; t
   return <div style={{ position: "absolute", width: "100%", textAlign: "center", ...(top ? { top: 76 } : { bottom: 84 }), fontFamily: FACE, fontWeight: 400, fontSize: 84, letterSpacing: "-0.045em", color: dark ? film.ink : "#fff", opacity: Math.min(k * 1.4, a), filter: `blur(${(1 - k) * 12}px)`, transform: `translateY(${(1 - k) * 14}px)` }}>{text}</div>;
 };
 
-export const Lull: React.FC = () => {
+export const size = { durationInFrames: 500, fps: 30, width: 1920, height: 1080 };
+const Lull: React.FC = () => {
   const f = useCurrentFrame(), places = usePlaces(["fog", "sea", "dusk"] as const);
   const n = CUTS.filter((c) => c <= f).length - 1, end = CUTS[n + 1] ?? LAST, t = (f - CUTS[n]) / (end - CUTS[n]);
   const mix = (a: number, b: number, e = (x: number) => x) => a + (b - a) * e(Math.min(1, Math.max(0, t)));
-  const maps = useMemo(() => film.stay.map(([a, b, min], i) => card(a, b, STAY[i], tall(min), `${min} min`)), []), tap = useMemo(() => card("Tuesday", "14 meetings", "#ffffff", S.h, "", true), []);
+  const maps = useMemo(() => film.stay.map(([a, b, min], i) => card(a, b, STAY[i], tall(min), `${min} ${film.unit}`)), []), tap = useMemo(() => card(film.card[0], film.card[1], "#ffffff", S.h, "", true), []);
   if (!places) return <AbsoluteFill style={{ background: "#000" }} />;
   const press = go(f, [PRESS - 3, PRESS], [0, 1]) - go(f, [PRESS + 2, PRESS + 10], [0, 1]), thud = n === 0 ? 0.02 * Math.exp(-((f + 3.5) % 7.5) / 2) : 0;
   const white = n === 3 ? go(f, [CUTS[4] - 16, CUTS[4] - 1], [0, 1], into) : n === 4 ? go(f, [CUTS[4], CUTS[4] + 20], [1, 0], out) : 0;
@@ -255,3 +258,4 @@ export const Lull: React.FC = () => {
     </AbsoluteFill>
   );
 };
+export default Lull;

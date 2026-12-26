@@ -48,7 +48,7 @@ framotion doctor
 
 No Remotion project yet and no wish for one? Take PostyFrames. `postyframes guide` teaches the film format.
 Any other tool: render there, then `framotion new my-post film.mp4`. It makes a spec with the size, speed and length of that film and a copy of it. When you change the film, copy the new one over `film.mp4` in the project and render again.
-Ten films by Framotion, ready to change: `framotion films` sets them up in the folder `films`. Their words and colours stand at the top of each file in `films/src`; `kit.tsx` holds the typeface, the curves and words that rise, and `place.tsx` puts things into a real place, with its light.
+Ten films by Framotion, ready to change: `framotion films` sets them up in the folder `films`. `framotion new my-film nudge` puts a copy of one in `films/src/my-film.film.tsx`, with the words and colours at the top, so a second film never changes the first; `kit.tsx` holds the typeface, the curves and words that rise, and `place.tsx` puts things into a real place, with its light.
 For Remotion: `framotion setup --remotion <project folder>`. The folder needs its packages installed. `remotion_entry` and `remotion_public_dir` in `pack.json` say where its entry file and public folder are.
 
 ## Make one

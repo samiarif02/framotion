@@ -105,7 +105,8 @@ pub fn run(a: &[&str]) -> Res<String> {
             let lines = qc::lines(&r.checks);
             if r.pass {
                 let look = if PathBuf::from(d).join("look.jpg").is_file() { format!("\nLook at {d}/look.jpg: how each scene opens. These checks don't know if the film is good") } else { String::new() };
-                Ok(format!("{lines}{look}\nall passed. approval code {}", &r.artifact_sha256[..8]))
+                let ours = if std::fs::read_to_string(PathBuf::from(d).join("spec.json")).is_ok_and(|s| s.contains(setup::OUR_CAPTION)) { format!("\nThe post text in {d}/spec.json is still ours: write yours before you ask for a yes") } else { String::new() };
+                Ok(format!("{lines}{look}{ours}\nall passed. approval code {}", &r.artifact_sha256[..8]))
             } else {
                 Err(format!("{lines}\nchecks failed"))
             }
