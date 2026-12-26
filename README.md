@@ -56,7 +56,7 @@ framotion render my-film
 framotion ask my-film             # a link for you: watch it, say yes
 ```
 
-`framotion: command not found`? The installer ends with the one line that puts it on your PATH. `new` gives each film a file of its own, `films/src/my-film.film.tsx`, with the words at the top.
+`framotion: command not found`? The installer ends with the one line that puts it on your PATH.
 
 Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. Nine of them run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license). `open` is one HTML file, needs no Node.js and runs on [PostyFrames](https://github.com/xhusnain/postyframes): install that with `--films --postyframes`.
 
