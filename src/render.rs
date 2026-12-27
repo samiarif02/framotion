@@ -9,9 +9,21 @@ pub fn run(c: &mut Command) -> Res<()> {
     if o.status.success() {
         return Ok(());
     }
-    let err = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
-    let tail: Vec<&str> = err.lines().rev().take(8).collect();
-    Err(format!("{name} failed:\n{}", tail.into_iter().rev().collect::<Vec<_>>().join("\n")))
+    let err = format!("{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+    Err(format!("{name} failed:\n{}", gist(err.lines())))
+}
+
+/// Lines that only say where in somebody else's code it happened.
+fn noise(line: &str) -> bool {
+    let l = line.trim();
+    l.is_empty() || l == "undefined" || l.starts_with("at ") || l.starts_with("Bundling ")
+}
+
+/// What went wrong, in 8 lines: from the first error on, or the last lines when none is called an error.
+fn gist<'a>(lines: impl Iterator<Item = &'a str>) -> String {
+    let lines: Vec<&str> = lines.filter(|l| !noise(l)).collect();
+    let from = lines.iter().position(|l| l.to_lowercase().contains("error:")).unwrap_or(lines.len().saturating_sub(8));
+    lines[from..].iter().take(8).copied().collect::<Vec<_>>().join("\n")
 }
 
 /// The same for a step that takes minutes: every ten seconds it says how far it is, so nobody takes it for dead.
@@ -42,15 +54,17 @@ fn run_aloud(c: &mut Command) -> Res<()> {
             }
             continue;
         }
-        tail.push_back(line);
-        if tail.len() > 8 {
+        if !noise(&line) {
+            tail.push_back(line);
+        }
+        if tail.len() > 60 {
             tail.pop_front();
         }
     }
     if child.wait().map_err(|e| format!("{name}: {e}"))?.success() {
         return Ok(());
     }
-    Err(format!("{name} failed:\n{}", Vec::from(tail).join("\n")))
+    Err(format!("{name} failed:\n{}", gist(tail.iter().map(String::as_str))))
 }
 
 /// "Rendered 120/420" from Remotion, in our words.
@@ -248,6 +262,16 @@ mod tests {
         assert_eq!((progress("Bundling 92%"), progress("Error  no film"), progress("")), (None, None, None));
         let bad = run_aloud(Command::new("ffmpeg").args(["-v", "error", "-i", "there-is-no-such-film.mp4"])).unwrap_err();
         assert!(bad.starts_with("ffmpeg failed:") && bad.contains("there-is-no-such-film.mp4"), "{bad}");
+    }
+
+    #[test]
+    fn a_typo_in_a_film_is_shown_with_its_line() {
+        let said = "Bundling 6%\nBundling 99%\n\nError: Module build failed (from ./loader.js):\nError: Transform failed with 1 error:\n/films/src/crumb.film.tsx:18:22: ERROR: Expected \"}\" but found \"NUDGE\"\n    at failure (/films/node_modules/esbuild/lib/main.js:1748:15)\nundefined\n    at async cli (/films/index.js:227:18)";
+        let shown = gist(said.lines());
+        assert!(shown.contains("crumb.film.tsx:18:22: ERROR: Expected"), "{shown}");
+        assert!(!shown.contains("undefined") && !shown.contains("    at ") && !shown.contains("Bundling"), "{shown}");
+        let plain: Vec<String> = (1..=20).map(|n| format!("line {n}")).collect();
+        assert_eq!(gist(plain.iter().map(String::as_str)).lines().next(), Some("line 13"));
     }
 
     #[test]
