@@ -2,13 +2,7 @@
 
 Claude can make or edit a video, but it can't watch one. This plugin lets Claude measure the finished file and look at it, before you post it, send it or hand it over.
 
-It finds a frozen, black or empty picture, dangerous flashing, a weak opening, wrong loudness, gaps in the sound, and a wrong size, speed or length. For each problem it says at which second it starts and what the usual cure is.
-
-## Install
-
-```
-/plugin install framotion --marketplace samiarif02/framotion
-```
+It finds a frozen or black picture, a weak opening, wrong loudness, gaps in the sound, and a wrong size, speed or length. For each problem it says at which second it starts and what the usual cure is.
 
 ## Try it
 
@@ -20,13 +14,13 @@ Claude runs the check, looks at 12 moments of the film in one picture, and tells
 
 ## What it needs
 
-- The free, open source program [Framotion](https://github.com/samiarif02/framotion#get-it), on macOS, Linux or Windows. You install it yourself. The plugin does not download or install anything.
-- [ffmpeg](https://ffmpeg.org/download.html) on your computer.
+Only [ffmpeg](https://ffmpeg.org/download.html) on your computer. The plugin holds instructions for Claude and no program. It downloads and installs nothing.
 
 ## What it runs
 
-- **The check** runs `framotion` and `ffmpeg` on the file you name, on your computer. It can save one picture with 12 moments of the film.
-- **Words and captions** are optional. `framotion words` uses whisper.cpp, if you have installed it yourself.
+`ffprobe` and `ffmpeg`, on the file you name, on your computer. It can save one picture with 12 moments of the film. It never writes over your video and never publishes anything.
+
+It does not measure quick flashes. Claude looks for them in the picture and says that this is no safe test for photosensitive epilepsy.
 
 ## Your data
 
