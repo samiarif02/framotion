@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude&#x27;s directory refused our plugin twice. The third version is better.</title>
+<meta name="description" content="What two refusals taught us about a plugin that lets Claude check a finished video.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/claude-directory-refused-twice">
+<meta property="og:title" content="Claude&#x27;s directory refused our plugin twice. The third version is better.">
+<meta property="og:description" content="What two refusals taught us about a plugin that lets Claude check a finished video.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/claude-directory-refused-twice">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/claude-directory-refused-twice.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>Claude's directory refused our plugin twice. The third version is better.</h1><p>What two refusals taught us about a plugin that lets Claude check a finished video.</p><p class="date">27 December 2026</p></header>
+<article>
+<p>Claude can make a video, but it can't watch one. We build a small tool that measures the finished file, so we wanted a plugin that lets Claude use it. Since today it is in Claude's own directory. It took three tries, and the refusals made it better.</p>
+<h2>First try: "needs a person's approval"</h2>
+<p>Our first plugin told Claude to use our own program, Framotion. If it was missing, people got a link to install it.</p>
+<p>An automatic check refused it. The page did not say which line was the problem. It gave examples, and one of them fitted: the plugin "might run a little-known package".</p>
+<p>That is us. Framotion had been public for two days. Why should somebody install a program they have never heard of, only to find out if a video is too quiet?</p>
+<p>We could have appealed. Instead we asked what the plugin really needs. The answer was ffmpeg, which many people who work with video already have.</p>
+<h2>Second try: only ffmpeg</h2>
+<p>So we wrote the whole check again as plain ffmpeg commands that Claude can run and read. No program of ours, no script, no download.</p>
+<p>Then we tested both ways on the same two files: a good film, and one that we broke on purpose. The plain commands found the same problems at the same seconds:</p>
+<div class="table" tabindex="0"><table><tr><th>Problem in the broken film</th><th>Our program</th><th>Plain ffmpeg</th></tr><tr><td>Black picture at the start</td><td>1.2 s</td><td>1.2 s</td></tr><tr><td>Picture stands still from 5.2 s</td><td>3.0 s</td><td>3.0 s</td></tr><tr><td>Longest gap in the sound</td><td>3.2 s</td><td>3.2 s</td></tr><tr><td>Loudness</td><td>-48.3 LUFS</td><td>-48.3 LUFS</td></tr></table></div>
+<p>It was refused again, for a detail. Our text told Claude to save a picture called <code>look.png</code>. In a new plugin that has an icon, no text may name an image file.</p>
+<h2>Third try</h2>
+<p>We took the file name out. A few minutes later the page said "Approved".</p>
+<h2>What it does now</h2>
+<p>Add <a href="https://claude.ai/customize/plugins/id/4c89e26d-f43a-44d7-9768-ae8319e88223%40anthropic-plugin-directory?via=directory">Framotion from Claude's directory</a>, then ask something like:</p>
+<ul><li>"Check <code>reel.mp4</code> before I post it on Instagram."</li><li>"Why is this video too quiet? Tell me what to change."</li></ul>
+<p>Claude measures the file and looks for a frozen or black picture, a weak opening, wrong loudness and gaps in the sound. Then it looks at twelve moments of the film in one picture:</p>
+<p><img src="nudge-sheet.jpg" alt="Twelve moments of our film Nudge in one picture" loading="lazy"></p>
+<p>It tells you what fails, at which second, and what usually cures it. Your video stays on your computer.</p>
+<p>Two things it can't do. It does not measure quick flashes, which can harm people with photosensitive epilepsy. Our full program does. And it can't tell you if a film is good. That is still your job.</p>
+<h2>If you make a plugin yourself</h2>
+<ul><li>Ask what it really needs. Everything that people must install first is a reason to say no, for a check and for a person.</li><li>If your organization is not verified, leave scripts out. Ours were blocked before we could even submit.</li><li>If you have an icon, name no image file in your text.</li><li>Keep the repository small. Ours holds films and was too big, so the plugin has a branch of its own with six files.</li></ul>
+<p>This is an independent project, not made by Anthropic. The plugin is free and <a href="https://github.com/samiarif02/framotion/tree/claude-plugin">open source</a>.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>

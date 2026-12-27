@@ -5,7 +5,7 @@ import html, pathlib, re
 SITE = "https://framotion.vercel.app"
 HERE = pathlib.Path(__file__).resolve().parent.parent / "site"
 # Newest first.
-POSTS = ["check-remotion-video", "ffmpeg-silence-freeze-loudness", "agents-cannot-watch-video"]
+POSTS = ["claude-directory-refused-twice", "check-remotion-video", "ffmpeg-silence-freeze-loudness", "agents-cannot-watch-video"]
 
 
 def inline(t):
@@ -32,6 +32,12 @@ def body(md):
                 out.append(f"<h2>{inline(b[3:])}</h2>")
             elif b.startswith("- "):
                 out.append("<ul>" + "".join(f"<li>{inline(x[2:])}</li>" for x in b.split("\n")) + "</ul>")
+            elif b.startswith("1. "):
+                out.append("<ol>" + "".join(f"<li>{inline(x.split('. ', 1)[1])}</li>" for x in b.split("\n")) + "</ol>")
+            elif b.startswith("| "):
+                rows = [[inline(c.strip()) for c in x.strip("| ").split("|")] for x in b.split("\n")]
+                line = lambda r, t: "<tr>" + "".join(f"<{t}>{c}</{t}>" for c in r) + "</tr>"
+                out.append('<div class="table" tabindex="0"><table>' + line(rows[0], "th") + "".join(line(r, "td") for r in rows[2:]) + "</table></div>")
             elif b.startswith("> "):
                 out.append(f"<blockquote>{inline(b[2:])}</blockquote>")
             else:
