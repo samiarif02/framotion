@@ -2,7 +2,7 @@
 
 **Your AI agent makes the video. You say yes.**
 
-Tell your agent what the video is about. It picks one of ten films, 3D and sound included, puts in your words, names and colours, and renders it on your computer. Framotion checks the finished file, and nothing goes out until a person has said yes to exactly that file.
+Tell your agent what the video is about. It takes one of our ten finished films, 3D and sound included, and puts in your words, names and colours. Or it [makes one from nothing](#make-a-film-from-nothing). Framotion renders it on your computer. Then it checks the finished file, and nothing goes out until a person has said yes to exactly that file.
 
 ```
 "Make a launch video for my app Crumb"  ->  film  ->  check  ->  your yes

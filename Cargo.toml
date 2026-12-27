@@ -3,7 +3,7 @@ name = "framotion"
 version = "0.11.1"
 edition = "2021"
 license = "Apache-2.0"
-description = "Agents make the video. Framotion proves it is ready."
+description = "Your agent makes the video. Framotion renders it, checks the file and waits for your yes."
 repository = "https://github.com/samiarif02/framotion"
 publish = false
 
