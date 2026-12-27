@@ -1,36 +1,18 @@
 # Framotion
 
-**Agents make the video. Framotion proves it's ready.**
+**Your AI agent makes the video. You say yes.**
 
-A small command-line engine for AI agents that make videos, images and carousels. It renders with the renderer you like, measures the finished file, and lets nothing out until a person has said yes to that exact file.
-
-```
-spec.json -> render -> qc -> a person's yes -> gate -> publish
-```
-
-Already have a video, made with anything? One command checks it:
+Tell your agent what the video is about. It picks one of ten films, 3D and sound included, puts in your words, names and colours, and renders it on your computer. Framotion checks the finished file, and nothing goes out until a person has said yes to exactly that file.
 
 ```
-$ framotion check film.mp4 --sheet look.png
-PASS freeze          longest still 0.92s at 44.3s (max 1.5)
-PASS opening-motion  11.6 in first 1.6s (min 5.0)
-FAIL loudness        -17.2 LUFS (-16 to -12). Cure: change the level of the whole mix, for example with ffmpeg's loudnorm
-PASS true-peak       -3.8 dBTP (max -1)
-FAIL silence         longest gap 1.16s at 0.0s (max 0.6). Cure: let a room tone, music or the voice go on there
-checks failed
+"Make a launch video for my app Crumb"  ->  film  ->  check  ->  your yes
 ```
-
-That is a real film of ours, shortened. We had not noticed the silent start.
-
-The full way goes further. Change one byte of the video or one word of the post after the yes, and the gate is shut again.
-
-## Are you an agent?
-
-Read [GUIDE.md](GUIDE.md), or run `framotion guide`. It is written for you. Want to work on Framotion itself? [AGENTS.md](AGENTS.md).
-
-## Films by Framotion
 
 [![Six of the ten films by Framotion: Lull, Linger, Again, Oomph, Knock Twice and Nudge](.github/media/films.jpg)](https://framotion.vercel.app/#films)
+
+[See and hear all ten films](https://framotion.vercel.app/#films), or [start with one](#films-by-framotion).
+
+## Films by Framotion
 
 Ten films we made ourselves, 3D and sound included. [See and hear them](https://framotion.vercel.app/#films). Your agent puts in your words, names and colours.
 
@@ -59,6 +41,28 @@ framotion ask my-film             # a link for you: watch it, say yes
 `framotion: command not found`? The installer ends with the one line that puts it on your PATH. `new` gives each film a file of its own, `films/src/my-film.film.tsx`, with the words at the top.
 
 Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. Nine of them run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license). `open` is one HTML file, needs no Node.js and runs on [PostyFrames](https://github.com/xhusnain/postyframes): install that with `--films --postyframes`.
+
+## It also checks videos you already have
+
+Made with anything, by anyone. One command:
+
+```
+$ framotion check film.mp4 --sheet look.png
+PASS freeze          longest still 0.92s at 44.3s (max 1.5)
+PASS opening-motion  11.6 in first 1.6s (min 5.0)
+FAIL loudness        -17.2 LUFS (-16 to -12). Cure: change the level of the whole mix, for example with ffmpeg's loudnorm
+PASS true-peak       -3.8 dBTP (max -1)
+FAIL silence         longest gap 1.16s at 0.0s (max 0.6). Cure: let a room tone, music or the voice go on there
+checks failed
+```
+
+That is a real film of ours, shortened. We had not noticed the silent start.
+
+The full way goes further. Change one byte of the video or one word of the post after the yes, and the gate is shut again.
+
+## Are you an agent?
+
+Read [GUIDE.md](GUIDE.md), or run `framotion guide`. It is written for you. Want to work on Framotion itself? [AGENTS.md](AGENTS.md).
 
 ## How people use it
 
