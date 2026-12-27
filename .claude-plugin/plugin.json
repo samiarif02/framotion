@@ -1,6 +1,6 @@
 {
   "name": "framotion",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Check any finished video before it goes out: frozen or black picture, weak opening, loudness, silence, size. Needs only ffmpeg. Says what fails, at which second and how to cure it.",
   "author": {
     "name": "samiarif02",

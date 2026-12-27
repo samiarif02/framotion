@@ -43,13 +43,13 @@ Only the `Summary` at the end and the `silence_` lines matter. `I:` is the loudn
 
 ## 4. Look at it
 
-Make one picture with 12 moments. Put the length of the film in seconds in place of `LENGTH`:
+Make one picture with 12 moments. Put the length of the film in seconds in place of `LENGTH`, and a new file name in a temporary folder in place of `MOMENTS`:
 
 ```
-ffmpeg -v error -y -i "video.mp4" -vf "fps=12/LENGTH,scale=360:-2,tile=4x3:padding=6:color=white" -frames:v 1 "look.png"
+ffmpeg -v error -y -i "video.mp4" -vf "fps=12/LENGTH,scale=360:-2,tile=4x3:padding=6:color=white" -frames:v 1 -c:v png -f image2 -update 1 "MOMENTS"
 ```
 
-Open `look.png`, left to right, top to bottom. Look for cut-off or overlapping words, empty frames, wrong pictures, spelling and an ending that stops too early. Look for quick flashes over a large part of the picture too: more than 3 in one second can harm people with photosensitive epilepsy, and these commands do not measure that. Tell the person so when the film has flashes.
+Open that picture and read it from left to right, top to bottom. Look for cut-off or overlapping words, empty frames, wrong pictures, spelling and an ending that stops too early. Look for quick flashes over a large part of the picture too: more than 3 in one second can harm people with photosensitive epilepsy, and these commands do not measure that. Tell the person so when the film has flashes.
 
 ## What is good
 
