@@ -1,5 +1,4 @@
 import React from "react";
-import { Shutter } from "./Shutter";
 import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 import * as Again from "./Again";
@@ -10,10 +9,11 @@ import * as Linger from "./Linger";
 import * as Lull from "./Lull";
 import * as Oomph from "./Oomph";
 import * as Short from "./Short";
+import * as Still from "./Still";
 import * as Trailer from "./Trailer";
 
 type Film = { default: React.FC; size: { durationInFrames: number; fps: number; width: number; height: number } };
-const films: Record<string, Film> = { Again, Board, Can, Knock, Linger, Lull, Oomph, Short, Trailer };
+const films: Record<string, Film> = { Again, Board, Can, Knock, Linger, Lull, Oomph, Short, Still, Trailer };
 // Films of your own: `framotion new my-film nudge` puts a copy of a film here as my-film.film.tsx.
 const own = (require as unknown as { context: (dir: string, deep: boolean, name: RegExp) => ((k: string) => Film) & { keys: () => string[] } }).context("./", false, /\.film\.tsx$/);
 own.keys().forEach((k) => { films[k.slice(2, -".film.tsx".length)] = own(k); });
@@ -37,7 +37,6 @@ const Tea: React.FC = () => {
 
 export const Root: React.FC = () => (
   <>
-    <Composition id="Shutter" component={Shutter} width={1920} height={1080} fps={30} durationInFrames={4} />
     <Composition id="Tea" component={Tea} durationInFrames={120} fps={30} width={1080} height={1920} />
     {Object.entries(films).map(([id, f]) => <Composition key={id} id={id} component={f.default} {...f.size} />)}
   </>

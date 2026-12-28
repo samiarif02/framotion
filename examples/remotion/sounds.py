@@ -330,6 +330,48 @@ def oomph():
     for at in (360, 390): f.put(at, hit(41.2, .6), .85); f.put(at + 3, grit(.25, 160), .24); f.put(at + 15, hat(50), .18, .25); f.put(at + 7.5, hat(70), .1, -.2)
     f.save("oomph.m4a")
 
+def still():
+    """120 beats a minute: a beat is 15 frames, and every cut is on one. Its cuts are in project/src/Still.tsx."""
+    f = Film(480); f.put(0, room(390), 1.5)
+    def hit(hz, sec=.42): t = T(sec); return np.tanh(2.8 * np.sin(2 * np.pi * (hz * t + 3.2 * (1 - decay(t, 34))))) * decay(t, 5.5) * np.minimum(1, (sec - t) * 40) + .3 * tick_pad(len(t))
+    def snap(): t = T(.2); return high(rng.normal(size=len(t)), 1300) * decay(t, 30)
+    def shutter(k=1.0):
+        # Two curtains, a spring and the body that holds them.
+        x = np.zeros(int(.3 * R))
+        for at, v, p in ((0, 1, 1.5), (.018, .5, 2.2), (.062, .9, 1.25), (.078, .4, 1.9)): a = thock(p * k, 1.8) * v; i = int(at * R); x[i:i + len(a)] += a[: len(x) - i]
+        t = T(.3); return x + .07 * np.sin(2 * np.pi * 2900 * t) * decay(t, 26)
+    def rise(sec, a, b): t = T(sec); hz = a * (b / a) ** (t / sec); return np.sin(2 * np.pi * np.cumsum(hz) / R) * (t / sec) ** 1.6 * np.minimum(1, (sec - t) * 200)
+    line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
+    # The street rushes round and round.
+    for i in range(8): f.put(i * 7.1, whoosh(.5, 260, 2600, .5), .5 * (1 - i * .06), .7 if i % 2 else -.7)
+    for i in range(3): f.put(i * 15, hit(55 if i < 2 else 41.2), 1.0); f.put(i * 15, snap(), .3); f.put(i * 15 + 7.5, hat(60), .16, .3)
+    f.put(38, whoosh(.55, 400, 6500, .9), .7)
+    for i in range(9): f.put(45 + i * 1.05, thock(.7 + .07 * i, .9), .3, -.7 + i * .17)
+    # Calm: one low note, and a clock that is not in a hurry.
+    f.put(54, boom(41, 3), 1.0); f.put(54, pad([82.4, 123.5, 164.8, 246.9], 1.9, .055))
+    for i in range(3): f.put(60 + i * 15, tick(), .3, .35); f.put(67.5 + i * 15, thock(2.4, .4), .1, -.3)
+    f.put(92, whoosh(.5, 300, 5200, .92), .4)
+    # Four close looks: a flash and a shutter for each.
+    for i in range(4): at = 105 + i * 15; f.put(at, shutter(.9 + .08 * i), .85); f.put(at, hit(line[i]), .85); f.put(at + 7.5, hat(55), .16, .3); f.put(at + 11.2, hat(80), .09, -.3); f.put(at + 7.5, bass(line[i] * 2, .2), .3)
+    # It finds point after point.
+    f.put(165, hit(55), .9); scale = [880, 988, 1175, 1319, 1480, 1760, 1976, 2349]
+    for i in range(26): f.put(165 + i, pop(scale[int(rng.integers(0, 8))] * .7), .11, rng.uniform(-.7, .7)); f.put(165 + i, tick(), .1, rng.uniform(-.7, .7))
+    for i in range(4): f.put(165 + i * 15, kick(), .6); f.put(172.5 + i * 15, hat(60), .13, .25); f.put(165 + i * 15 + 3.75, bass(line[i + 2], .16), .26); f.put(165 + i * 15 + 11.2, bass(line[i + 2] * 1.5, .14), .24)
+    f.put(204, whoosh(.7, 300, 7000, .95), .6)
+    for i in range(4): f.put(225 + i * 7.5, hit([82.4, 73.4, 65.4, 55][i], .26), 1.0); f.put(225 + i * 7.5, snap(), .42, .3 if i % 2 else -.3)
+    # The cut-out: only a voice from below, until the colour comes back.
+    f.put(255, boom(36, 2.2), 1.2); f.put(255, hit(41.2, .8), .9); f.put(264, thock(.5, 1), .8); f.put(264, boom(62, 8), .6); f.put(270, hat(40), .16, .2); f.put(277.5, hat(60), .12, -.2); f.put(270, bass(82.4, .3), .3); f.put(262, whoosh(.75, 300, 6000, .94), .42); f.put(284, shutter(1.1), .8); f.put(285, bell(988, 5, 1), .22); f.put(285, kick(), .7)
+    for i in range(3): at = 300 + i * 15; f.put(at, hit(line[i + 2]), .95); f.put(at, snap(), .34); f.put(at + 4, pop(620 + i * 160), .4, [-.1, -.4, .4][i]); f.put(at + 7.5, hat(55), .16, .3); f.put(at + 7.5, bass(line[i + 2] * 2, .2), .28); f.put(at + 11.2, hat(80), .09, -.3)
+    # The flash loads, everything else gets quiet, and then it clicks.
+    f.put(345, boom(41, 3), .7); f.put(346, rise(1.45, 420, 5200), .1); f.put(346, rise(1.45, 210, 2600), .1)
+    for i, at in enumerate((345, 360, 372, 379.5, 384, 387)): f.put(at, tick(), .3 + .05 * i, .2); f.put(at, thock(1.8 + .1 * i, .5), .14)
+    f.put(390, shutter(.8), 1.5); f.put(390, boom(44, 4), 1.1); f.put(390, high(low(whoosh(.8, 2400, 11000, .04), 11000), 1500), .7)
+    f.put(391, pad([98, 146.8, 196, 246.9, 293.7], 2.95, .085))
+    for i, h in enumerate((392, 493.9, 587.3, 784, 987.8)): f.put(392 + i * 2, bell(h, 2, 2.8), .24, -.5 + i * .25)
+    f.put(396, whoosh(.55, 300, 4600, .85), .4); f.put(415, thock(.6, 1), 1.0); f.put(415, boom(58, 7), .8); f.put(415, bell(1175, 3, 2), .2)
+    for i in range(3): f.put(426 + i * 15, tick(), .22, .35); f.put(433.5 + i * 15, thock(2.4, .4), .08, -.3)
+    f.save("still.m4a")
+
 def showreel():
     """The film on the website. Its cuts are in project/showreel/index.tsx."""
     f = Film(648); f.put(0, room(648), 1.6); line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
@@ -368,4 +410,4 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); oomph(); showreel()
+trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); oomph(); still(); showreel()
