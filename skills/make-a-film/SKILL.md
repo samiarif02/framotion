@@ -35,29 +35,21 @@ Tell the person in one sentence which film you chose and why, with the link wher
 
 ## 3. Get ready, once
 
-Find the program: `framotion version`, or `~/.framotion/bin/framotion version`. When only the second one works, use the long path in every command below. It also needs `ffmpeg` and Node.js.
-
-If it is missing, ask the person whether you may install it. It puts one program and the films (60 MB) in `~/.framotion` and needs no administrator rights. It can take five minutes on a slow line, so give the command that much time or let it run in the background:
-
-```
-curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --films
-```
-
-On Windows, in PowerShell: `$env:FRAMOTION_WITH = "films"; irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex`
+You need Node.js 18 or newer and `ffmpeg`. Then `npx -y framotion` is all: write it wherever `framotion` stands below, also when an answer says `framotion ...`. The first start puts one program in `~/.framotion/bin`, without administrator rights and without an install script. Tell the person that before you start it.
 
 Then, in the folder where the films shall live (`ada` stands for the first name of the person who will say yes to the film, in small letters):
 
 ```
-framotion setup --approver ada
-framotion films
+npx -y framotion setup --approver ada
+npx -y framotion films
 ```
 
-`films` takes one to five minutes: npm brings what the films need, and the first time a browser for drawing (140 MB). Already there? Then go on.
+`films` takes one to five minutes, so give it that much time or let it run in the background: it brings our films (65 MB), what they need from npm, and the first time a browser for drawing (140 MB). Already there? Then go on.
 
 ## 4. Put the words in
 
 ```
-framotion new my-film nudge
+npx -y framotion new my-film nudge
 ```
 
 It prints the file with the words: `films/src/my-film.film.tsx`. Everything to change stands at the top, in `const film = { ... }`. (For `open` it is `film.html`.)
@@ -74,8 +66,8 @@ In `my-film/spec.json` change `hook` (the first words of the film), `post.captio
 ## 5. Render, check, look
 
 ```
-framotion render my-film
-framotion qc my-film
+npx -y framotion render my-film
+npx -y framotion qc my-film
 ```
 
 `render` takes about a minute, and much longer on a computer without a graphics card. It says how far it is. Then open `my-film/look.jpg` and look: is every word the person's, complete and easy to read? Is a line from the old film left? Every `FAIL` names the second and the cure. Repair, render and check again until it says `all passed`.
