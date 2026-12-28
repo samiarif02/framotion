@@ -22,6 +22,7 @@ There is no model inside and no key: the agent that calls it is the model. `fram
 
 ## Articles
 
+- [Test your own tool like a stranger](https://framotion.vercel.app/blog/used-our-own-tool-like-strangers.md): nine problems that green tests did not show, from an empty folder and a film with another name in it
 - [What a plugin for Claude needs to be accepted](https://framotion.vercel.app/blog/claude-directory-refused-twice.md): two refusals, what we changed, and a check for finished videos that needs only ffmpeg
 - [Check a Remotion video before you post it](https://framotion.vercel.app/blog/check-remotion-video.md): four common problems, the line that causes each, and an npm script
 - [Find silence, frozen frames and quiet sound with ffmpeg](https://framotion.vercel.app/blog/ffmpeg-silence-freeze-loudness.md): commands, real output, and the defaults that hide problems

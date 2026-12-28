@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>We used our own tool like strangers. Nine things went wrong.</title>
+<meta name="description" content="An empty folder, our own instructions, and a film with a different name in it.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/used-our-own-tool-like-strangers">
+<meta property="og:title" content="We used our own tool like strangers. Nine things went wrong.">
+<meta property="og:description" content="An empty folder, our own instructions, and a film with a different name in it.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/used-our-own-tool-like-strangers">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/used-our-own-tool-like-strangers.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>We used our own tool like strangers. Nine things went wrong.</h1><p>An empty folder, our own instructions, and a film with a different name in it.</p><p class="date">28 December 2026</p></header>
+<article>
+<p>All our tests were green. So we did something else: we took an empty home folder, followed our own instructions word for word, and made a film with other words in it. A bakery called Crumb.</p>
+<p>We did get a film. It was wrong, and our tool said it was fine.</p>
+<h2>The film that only knew one name</h2>
+<p>Our film <a href="https://framotion.vercel.app/#films">Nudge</a> ends on an old departure board that spells the name of the product. We typed "Crumb". The board stayed empty.</p>
+<p>The reason was simple. We had only drawn the letters that we needed ourselves: N, U, D, G and E. Small letters in the other lines disappeared too.</p>
+<p>The worst part: every automatic check passed. The picture moved, the sound was right, nothing was black. A check can measure a film. It can't know that a name is missing.</p>
+<p>Now the board writes all letters and digits. And if a text does not fit, the render stops and says which one.</p>
+<p><img src="nudge-crumb.jpg" alt="The departure board with our own words, and the name Crumb &amp; Co at the end" loading="lazy"></p>
+<h2>The other eight</h2>
+<ol><li>In another film the name was a fixed drawing. You could not change it at all.</li><li>Three films had words hidden deep in the code, where nobody would look.</li><li>Long names ran out of the picture.</li><li>A second film from the same template changed the first one. Both used the same file.</li><li>After the install, the short command from our instructions did not work yet.</li><li>One step sent people to other tools, although our films were already there.</li><li>Another step ended by telling you to run the step you had just run.</li><li>The install and the render were silent for so long that they looked broken.</li></ol>
+<p>On the way, a new test found one more: on Windows you could not render the same film twice.</p>
+<p>All of this is fixed in <a href="https://github.com/samiarif02/framotion/releases/tag/v0.11.1">version 0.11.1</a>. One thing is still open: our film Open can only spell OPEN.</p>
+<h2>Then we made a typo</h2>
+<p>When we tried the finished version, we broke a film file by accident. The error message was one word: <code>undefined</code>.</p>
+<p>The useful line was there, with the file and the line number. We had cut it off, because we only showed the end of a long message. The next version shows it.</p>
+<h2>What we took from it</h2>
+<ul><li>Green tests say that the program does what we thought of. They say nothing about what we did not think of.</li><li>Use your own words, not the ones from the example. The example always works.</li><li>Start in an empty folder. Your own computer already has everything.</li><li>Write down every moment when you have to think. Each one is a bug, also when nothing crashes.</li></ul>
+<p>It took one afternoon, and it was worth more than any feature we could have built that day.</p>
+<p>Want to try it yourself? <a href="https://framotion.vercel.app/#films">Pick a film</a> and put your own name in it. If something goes wrong, <a href="https://github.com/samiarif02/framotion/issues">tell us</a>.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>
