@@ -112,7 +112,7 @@ irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | ie
 Or teach it to your agent. Two skills: one makes a film, one checks any video:
 
 ```
-npx skills add samiarif02/framotion                               # Claude Code, Codex, Cursor and others
+npx skills add samiarif02/framotion#skills                        # Claude Code, Codex, Cursor and others
 /plugin install framotion --marketplace samiarif02/framotion      # Claude Code plugin
 ```
 

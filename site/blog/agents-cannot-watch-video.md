@@ -46,7 +46,7 @@ This was one film and one model, not a study. But the whole answer cost about on
 ## Give it to your agent
 
 ```
-npx skills add samiarif02/framotion
+npx skills add samiarif02/framotion#skills
 ```
 
 Then make a video as always, with Remotion, HyperFrames, ffmpeg or anything else, and ask if it is ready. The skill is free and open source, and it asks you before it installs the program it needs. [See what it checks](https://framotion.vercel.app/#check).

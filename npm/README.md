@@ -7,7 +7,7 @@ Eleven finished films, 3D and sound included. Your agent puts in your words, nam
 ## With your agent
 
 ```
-npx skills add samiarif02/framotion
+npx skills add samiarif02/framotion#skills
 ```
 
 Then say: *Make a launch video for my app.* Two skills come with it: one makes a film, one checks any video.

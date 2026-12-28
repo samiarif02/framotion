@@ -1,0 +1,16 @@
+# `npx skills add` copies a whole branch. Ours holds films and pictures, more than 100 MB, so the skills have a branch of their own: a few KB.
+name: skills
+on:
+  push: { branches: [main], paths: ["skills/**", "tools/skills/**"] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir ../small && cp -R skills LICENSE tools/skills/README.md ../small/ && cd ../small
+          git init -q -b skills && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "The skills of ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" skills
