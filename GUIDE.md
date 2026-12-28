@@ -33,7 +33,7 @@ framotion doctor
 
 - Ask your person whose name goes behind `--approver`. It is never you.
 - On Windows, in PowerShell: `$env:FRAMOTION_WITH = "films"; irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex`
-- `--films` brings ten films by Framotion, `--postyframes` a renderer for films in one HTML file. Leave it out when your films come from another tool. `setup` finds it by itself.
+- `--films` brings eleven films by Framotion, `--postyframes` a renderer for films in one HTML file. Leave it out when your films come from another tool. `setup` finds it by itself.
 - You need `ffmpeg`. A renderer is only needed to make films here. `doctor` names what is missing and where to get it.
 - This makes the folder `pack` with `pack.json` (approvers, limits, renderers) and `lessons.json`. Run later commands from the same place, or set `FRAMOTION_PACK` to that folder.
 
@@ -48,7 +48,9 @@ framotion doctor
 
 No Remotion project yet and no wish for one? Take PostyFrames. `postyframes guide` teaches the film format.
 Any other tool: render there, then `framotion new my-post film.mp4`. It makes a spec with the size, speed and length of that film and a copy of it. When you change the film, copy the new one over `film.mp4` in the project and render again.
-Ten films by Framotion, ready to change: `framotion films` sets them up in the folder `films`. `framotion new my-film nudge` puts a copy of one in `films/src/my-film.film.tsx`, with the words and colours at the top, so a second film never changes the first; `kit.tsx` holds the typeface, the curves and words that rise, and `place.tsx` puts things into a real place, with its light.
+Eleven films by Framotion, ready to change: `framotion films` sets them up in the folder `films`. `framotion new my-film nudge` puts a copy of one in `films/src/my-film.film.tsx`, with the words and colours at the top, so a second film never changes the first; `kit.tsx` holds the typeface, the curves and words that rise, and `place.tsx` puts things into a real place, with its light.
+
+Camera effects for your own 3D films are in `films/src/fx.tsx`, and `Still` shows all of them at work: `<Shoot>` takes the picture with a slow shutter and a soft background, and its `look` cuts the object out, draws a line around it, turns the picture into two colours or inverts it. `<Blocks>` covers a cut. Without a graphics card it takes fewer and smaller pictures by itself.
 For Remotion: `framotion setup --remotion <project folder>`. The folder needs its packages installed. `remotion_entry` and `remotion_public_dir` in `pack.json` say where its entry file and public folder are.
 
 ## Make one

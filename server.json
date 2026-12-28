@@ -2,14 +2,14 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.samiarif02/framotion",
   "title": "Framotion",
-  "description": "Your agent makes a video from ten films with sound, checks it, and waits for your yes.",
-  "version": "0.11.1",
+  "description": "Your agent makes a video from eleven films with sound, checks it, and waits for your yes.",
+  "version": "0.12.0",
   "websiteUrl": "https://framotion.vercel.app",
   "repository": { "url": "https://github.com/samiarif02/framotion", "source": "github" },
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/samiarif02/framotion/releases/download/v0.11.1/framotion.mcpb",
+      "identifier": "https://github.com/samiarif02/framotion/releases/download/v0.12.0/framotion.mcpb",
       "fileSha256": "filled in by .github/workflows/registry.yml",
       "transport": { "type": "stdio" }
     }

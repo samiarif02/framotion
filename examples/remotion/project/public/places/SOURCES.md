@@ -19,3 +19,8 @@ Real places as 360 degree pictures from [Poly Haven](https://polyhaven.com), all
 | runway | [Nowhere Road](https://polyhaven.com/a/nowhere_road) | Dario Barresi, Jarod Guest |
 | dawn | [Citrus Orchard Road (Pure Sky)](https://polyhaven.com/a/citrus_orchard_road_puresky) | Dimitrios Savva, Jarod Guest |
 | pan | [Aarfontein Pan](https://polyhaven.com/a/aarfontein_pan) | Dario Barresi |
+| cobble | [Cobblestone Street Night](https://polyhaven.com/a/cobblestone_street_night) | Greg Zaal, Jenelle van Heerden |
+
+## The camera in Still
+
+`public/camera` is [Camera 01](https://polyhaven.com/a/Camera_01) by Rajil Jose Macatangay, also CC0. We took the names of a real maker off it, wrote our own on the lens, and made the pictures smaller. Fetched on 28 December 2026.
