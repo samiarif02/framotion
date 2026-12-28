@@ -1,0 +1,16 @@
+# When a release is published, the same programs go to npm as `framotion`. npm trusts this file (trusted publishing), so there is no key to keep.
+name: npm
+on:
+  release: { types: [published] }
+permissions: { contents: read, id-token: write }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.release.tag_name }}", persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
+      - run: sh tools/npm.sh "${{ github.event.release.tag_name }}" out
+      - run: node out/bin/framotion.js version
+      - run: npm publish ./out --access public
