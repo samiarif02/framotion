@@ -1,4 +1,5 @@
 import React from "react";
+import { Shutter } from "./Shutter";
 import { AbsoluteFill, Composition, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 import * as Again from "./Again";
@@ -36,6 +37,7 @@ const Tea: React.FC = () => {
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="Shutter" component={Shutter} width={1920} height={1080} fps={30} durationInFrames={4} />
     <Composition id="Tea" component={Tea} durationInFrames={120} fps={30} width={1080} height={1920} />
     {Object.entries(films).map(([id, f]) => <Composition key={id} id={id} component={f.default} {...f.size} />)}
   </>
