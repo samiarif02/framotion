@@ -109,7 +109,7 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
 ```
 
-Or teach your agent to check every video it makes:
+Or teach it to your agent. Two skills: one makes a film, one checks any video:
 
 ```
 npx skills add samiarif02/framotion                               # Claude Code, Codex, Cursor and others

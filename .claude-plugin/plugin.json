@@ -1,7 +1,7 @@
 {
   "name": "framotion",
   "version": "0.12.0",
-  "description": "Check any finished video before it goes out: frozen picture, weak opening, loudness, silence, size. Says what fails, at which second and how to cure it.",
+  "description": "Your agent makes the film: a launch video, product film, trailer or reel with 3D and sound, in your own words. And it checks any finished video before it goes out.",
   "author": { "name": "samiarif02", "url": "https://github.com/samiarif02" },
   "homepage": "https://framotion.vercel.app",
   "repository": "https://github.com/samiarif02/framotion",
