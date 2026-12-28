@@ -109,7 +109,7 @@ export const Still: React.FC = () => {
   pose(f, cam); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const to = (v: THREE.Vector3): [number, number] => { const p = v.clone().project(cam); return [((p.x + 1) * W) / 2, ((1 - p.y) * H) / 2]; };
   const red = film.red, ink = film.ink, hit = D <= f && f < E ? Math.floor((f - D) / 7.5) : -1;
-  const look: Look = f < D ? {} : hit === 0 || hit === 2 ? { invert: 1 } : hit > 0 ? { duo: 1, light: red, dark: ink } : f < F ? { cut: 1, back: "none", solid: go(f, [E + 28, E + 31], [1, 0], (t) => t), ink } : f < G ? { duo: 1, keep: 1, line: 7, light: "#ff4030", dark: "#220205", zoom: 1 + 0.05 * (1 - go(f, [F, F + 9], [0, 1])) } : f < CLICK ? { split: 10 * go(f, [CLICK - 12, CLICK], [0, 1], into) } : { cut: 1, back: "none", curve: 0.5 };
+  const look: Look = f < D ? {} : hit === 0 || hit === 2 ? { invert: 1 } : hit > 0 ? { duo: 1, light: red, dark: ink } : f < F ? { cut: 1, back: "none", solid: go(f, [E + 28, E + 31], [1, 0], (t) => t), ink } : f < G ? { duo: 1, keep: 1, line: 7, light: `#${new THREE.Color(red).lerp(new THREE.Color("#fff"), 0.06).getHexString()}`, dark: `#${new THREE.Color(red).lerp(new THREE.Color("#000"), 0.97).getHexString()}`, zoom: 1 + 0.05 * (1 - go(f, [F, F + 9], [0, 1])) } : f < CLICK ? { split: 10 * go(f, [CLICK - 12, CLICK], [0, 1], into) } : { cut: 1, back: "none", curve: 0.5 };
   const near = f >= B && f < C, bars = 118 * (go(f, [A + 6, A + 22], [0, 1]) - go(f, [B - 1, B], [0, 1])) + 90 * (go(f, [G, G + 12], [0, 1]) - go(f, [CLICK - 1, CLICK], [0, 1]));
   const flash = f >= CLICK ? go(f, [CLICK + 2, CLICK + 16], [1, 0]) : near ? 0.9 * (1 - go(f, [B + Math.floor((f - B) / 15) * 15, B + Math.floor((f - B) / 15) * 15 + 5], [0, 1], (t) => t)) : f >= F && f < F + 6 ? 0.8 * (1 - (f - F) / 6) : 0;
   const frame = near && Math.floor((f - B) / 15) % 2 === 1 ? 34 : f >= F && f < G ? 34 : hit === 3 ? 34 : 0;
@@ -128,12 +128,12 @@ export const Still: React.FC = () => {
         <Ground place={places.cobble} ahead={0.335} power={f >= CLICK ? 1.6 : 0.55} tint="#8d8494" />
         <mesh receiveShadow rotation-x={-Math.PI / 2} position-y={0.004}><planeGeometry args={[40, 40]} /><shadowMaterial color="#0a0402" opacity={0.75} /></mesh>
         <directionalLight castShadow position={[-3, 4.4, 2.6]} intensity={f >= CLICK ? 7 : 4.2} color={f >= CLICK ? "#ffffff" : "#ffb870"} shadow-mapSize={[4096, 4096]} shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={4} shadow-camera-bottom={-4} shadow-radius={6} shadow-bias={-0.0004} />
-        <directionalLight position={[4, 1.6, -3]} intensity={9} color="#ff3a1c" />
+        <directionalLight position={[4, 1.6, -3]} intensity={9} color={red} />
         <directionalLight position={[-4, 2, -4]} intensity={4} color="#7f9cff" />
         <primitive object={hero} />
         <Shoot frame={f} pose={pose} hero={hero} open={f < A ? 1.7 : 0.5} times={f < A ? 40 : f < C ? 96 : f >= G && f < CLICK ? 64 : 12} blur={f >= A && f < B ? 0.045 : near ? 0.026 : f >= G && f < CLICK ? 0.028 : 0} look={look} />
       </ThreeCanvas>
-      {film.rush.map((w, i) => <Word key={w} text={w} from={i * 15} to={A - 2} x={420} style={{ left: 64, bottom: 64 + (2 - i) * 236, fontSize: fit(film.rush, 300, 1500, 0.46), fontStretch: "62%", fontStyle: "italic", color: i === 2 ? red : "#fff" }} />)}
+      {film.rush.map((w, i) => <Word key={w} text={w} from={i * 15} to={A - 2} x={420} style={{ left: 64, bottom: 64 + (2 - i) * 236, fontSize: fit(film.rush, 300, 1000, 0.46), fontStretch: "62%", fontStyle: "italic", color: i === 2 ? red : "#fff" }} />)}
       {bars > 0 ? <><div style={{ position: "absolute", left: 0, right: 0, top: 0, height: bars, background: red }} /><div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: bars, background: red }} /></> : null}
       {f >= A + 14 && f < B ? <div style={{ position: "absolute", right: 90, bottom: 172, fontFamily: FONT, fontWeight: 600, fontSize: 66, letterSpacing: "-0.04em", color: "#fff", clipPath: `inset(0 ${(1 - go(f, [A + 14, A + 32], [0, 1])) * 100}% 0 0)` }}>{film.but}</div> : null}
       {near ? film.parts.map((w, i) => <Word key={w} text={w} from={B + i * 15} to={B + i * 15 + 15} x={i % 2 ? -300 : 300} style={{ [i % 2 ? "left" : "right"]: 90, bottom: 90, fontSize: fit(film.parts, 210, 1000, 0.7), fontStretch: "125%", color: "#fff" }} />) : null}

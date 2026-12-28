@@ -126,7 +126,7 @@ fn a_film_becomes_a_project_or_says_how_to_get_ready() {
     let d = folder("template");
     let (ok, list) = run(&d, &["templates"]);
     let names: Vec<&str> = list.lines().filter_map(|l| l.strip_prefix("  ")?.split_whitespace().next()).collect();
-    assert!(ok && names.len() == 10 && framotion::commands::HELP.contains("10 films by Framotion"), "{list}");
+    assert!(ok && names.len() == 11 && framotion::commands::HELP.contains("11 films by Framotion"), "{list}");
     assert!(run(&d, &["setup", "--approver", "ada"]).0);
     let new = |args: &[&str]| {
         let o = Command::new(env!("CARGO_BIN_EXE_framotion")).current_dir(&d).env("FRAMOTION_TEMPLATES", d.join("t")).env_remove("FRAMOTION_PACK").args(args).output().unwrap();

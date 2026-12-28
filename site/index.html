@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Framotion: films, directed by your agent</title>
-<meta name="description" content="Ten films by Framotion, 3D and sound included. Your agent puts in your words, Framotion checks the result, and nothing goes out until you say yes. Free and open source.">
+<meta name="description" content="Eleven films by Framotion, 3D and sound included. Your agent puts in your words, Framotion checks the result, and nothing goes out until you say yes. Free and open source.">
 <meta property="og:title" content="Framotion">
-<meta property="og:description" content="Ten finished films to start from. Your agent directs, you say yes.">
+<meta property="og:description" content="Eleven finished films to start from. Your agent directs, you say yes.">
 <link rel="canonical" href="https://framotion.vercel.app/">
 <meta name="google-site-verification" content="-LotYeZRuSiFxZIIR3IES774OnTuSc5HQt9MjGvP-ew">
 <link rel="alternate" type="text/markdown" href="guide.md" title="Guide for agents">
@@ -153,7 +153,7 @@ footer .sign + .sign { margin-top: -.02em; transform: scaleY(-1); -webkit-mask-i
     <div id="intro" class="on">
       <h1>Films, directed<br>by your agent.</h1>
       <div class="low">
-        <p>Ten finished films to start from. Your agent puts in your words and your product, and nothing goes out before you have seen it. Free and open source.</p>
+        <p>Eleven finished films to start from. Your agent puts in your words and your product, and nothing goes out before you have seen it. Free and open source.</p>
         <div class="go"><button class="btn" data-visit="lull">Walk through the films</button><a class="btn plain" href="#films">See all at once</a></div>
       </div>
     </div>
@@ -163,11 +163,11 @@ footer .sign + .sign { margin-top: -.02em; transform: scaleY(-1); -webkit-mask-i
       <p>Fourteen meetings stand on a foggy road. One tap, and they fly. What stays is coffee, lunch and the sea.</p>
       <button class="btn" data-play="lull">Watch with sound</button>
     </article>
-    <article class="note" data-film="open" data-shape="landscape" inert>
-      <h2>Open</h2>
-      <p class="kind">A film poster that moves, 10 seconds</p>
-      <p>Forty tiles that can only turn. They make pattern after pattern, and then a word.</p>
-      <button class="btn" data-play="open">Watch with sound</button>
+    <article class="note" data-film="still" data-shape="landscape" inert>
+      <h2>Still</h2>
+      <p class="kind">A product film, 16 seconds.</p>
+      <p>A whole street rushes past, and one old camera holds still. Then it takes its picture. Fourteen camera effects, all made in code.</p>
+      <button class="btn" data-play="still">Watch with sound</button>
     </article>
     <article class="note" data-film="linger" data-shape="portrait" inert>
       <h2>Linger</h2>
@@ -217,13 +217,13 @@ footer .sign + .sign { margin-top: -.02em; transform: scaleY(-1); -webkit-mask-i
       <p>Five shots, like a director cuts them: far away, along the windows, straight at us, from above, and the title in the sun.</p>
       <button class="btn" data-play="last-train">Watch with sound</button>
     </article>
-    <div id="rail" role="group" aria-label="Films in the gallery"><button data-visit="lull">Lull</button><button data-visit="open">Open</button><button data-visit="linger">Linger</button><button data-visit="nudge">Nudge</button><button data-visit="again">Again</button><button data-visit="knock-twice">Knock Twice</button><button data-visit="oomph">Oomph</button><button data-visit="pow">Pow</button><button data-visit="cut-short">Cut Short</button><button data-visit="last-train">Last Train Out</button></div>
+    <div id="rail" role="group" aria-label="Films in the gallery"><button data-visit="lull">Lull</button><button data-visit="still">Still</button><button data-visit="linger">Linger</button><button data-visit="nudge">Nudge</button><button data-visit="again">Again</button><button data-visit="knock-twice">Knock Twice</button><button data-visit="oomph">Oomph</button><button data-visit="pow">Pow</button><button data-visit="cut-short">Cut Short</button><button data-visit="last-train">Last Train Out</button></div>
   </div>
 </header>
 
 <main>
 <section id="films">
-  <h2>All ten films</h2>
+  <h2>All eleven films</h2>
   <div class="pick" role="group" aria-label="Style">
     <button data-style="all" aria-pressed="true">All</button><button data-style="product">Product</button><button data-style="launch">Launch</button><button data-style="director">Director</button><button data-style="film">Film</button><button data-style="reel">Reel</button>
   </div>
@@ -233,6 +233,7 @@ footer .sign + .sign { margin-top: -.02em; transform: scaleY(-1); -webkit-mask-i
   <div class="all">
   <figure data-style="launch" data-shape="landscape" style="--r:1.7778"><button data-play="lull" aria-label="Watch Lull with sound"><img src="films/lull.jpg" width="1440" height="810" loading="lazy" alt="Meetings stand in the fog like tall coloured blocks, fly away, and three of them are left on a beach at sunrise"></button><figcaption><b>Lull</b><span>Launch, landscape</span></figcaption></figure>
   <figure data-style="product" data-shape="portrait" style="--r:0.5625"><button data-play="linger" aria-label="Watch Linger with sound"><img src="films/linger.jpg" width="720" height="1280" loading="lazy" alt="A glass lamp keeps the sun when night falls, then glows in snow, on a pier, in a forest and all over a valley under the Milky Way"></button><figcaption><b>Linger</b><span>Product, portrait</span></figcaption></figure>
+  <figure data-style="product" data-shape="landscape" style="--r:1.7778"><button data-play="still" aria-label="Watch Still with sound"><img src="films/still.jpg" width="1440" height="810" loading="lazy" alt="An old film camera on a cobblestone street at night: blurred, cut out in black on red, outlined in white, and at the end on white next to the word Still"></button><figcaption><b>Still</b><span>Product, landscape</span></figcaption></figure>
   <figure data-style="director" data-shape="portrait" style="--r:0.5625"><button data-play="knock-twice" aria-label="Watch Knock Twice with sound"><img src="films/knock-twice.jpg" width="720" height="1280" loading="lazy" alt="A red door on a beach opens into snow, the next into a forest, and then a night full of doors opens at once"></button><figcaption><b>Knock Twice</b><span>Director, portrait</span></figcaption></figure>
   <figure data-style="launch" data-shape="landscape" style="--r:1.7778"><button data-play="again" aria-label="Watch Again with sound"><img src="films/again.jpg" width="1440" height="810" loading="lazy" alt="Crumpled pages glow along a road at night, a paper plane takes off between them and writes the word again in the sky"></button><figcaption><b>Again</b><span>Launch, landscape</span></figcaption></figure>
   <figure data-style="reel" data-shape="portrait" style="--r:0.5625"><button data-play="cut-short" aria-label="Watch Cut Short with sound"><img src="films/cut-short.jpg" width="720" height="1280" loading="lazy" alt="Huge letters stand on a road, above the clouds and in the hills: Start in the middle. Say one thing. Stop before they do."></button><figcaption><b>Cut Short</b><span>Reel, portrait</span></figcaption></figure>
@@ -342,7 +343,7 @@ framotion ask my-film</code></pre>
       <li>Judge taste, or tell whether a claim in your film is true.</li>
       <li>Publish. Put your publishing keys behind the gate.</li>
       <li>Stop an agent with full access to your computer from faking an approval. Keep the keys where the agent is not.</li>
-      <li>Pay for Remotion, the engine under nine of these films. It is free for individuals and companies of up to 3 people; larger ones need <a href="https://www.remotion.dev/license">a licence</a>.</li>
+      <li>Pay for Remotion, the engine under ten of these films. It is free for individuals and companies of up to 3 people; larger ones need <a href="https://www.remotion.dev/license">a licence</a>.</li>
     </ul>
   </div>
 </section>
@@ -398,7 +399,7 @@ $('post').addEventListener('input', update)
 $('yes').addEventListener('click', async () => { await update(); approved = current; show(); $('post').focus() })
 update()
 
-const FILMS = {"lull": {"t": "Lull", "k": "A launch film, 17 seconds. A film by Framotion", "d": "Fourteen meetings stand on a foggy road. One tap on <i>Make room</i>, and they fly. The places are real, the rest is made in code.", "s": "landscape", "a": "Meetings stand in the fog like tall coloured blocks, fly away, and three of them are left on a beach at sunrise"}, "linger": {"t": "Linger", "k": "A product film, 18 seconds. A film by Framotion", "d": "The sun sets behind a glass lamp, and the lamp keeps it. The places are real, the lamp and its light are made in code.", "s": "portrait", "a": "A glass lamp keeps the sun when night falls, then glows in snow, on a pier, in a forest and all over a valley under the Milky Way"}, "knock-twice": {"t": "Knock Twice", "k": "A film trailer, 17 seconds. A film by Framotion", "d": "Every door leads to another real place, and you walk through without a cut. Turn the sound on: the knocks are the music.", "s": "portrait", "a": "A red door on a beach opens into snow, the next into a forest, and then a night full of doors opens at once"}, "open": {"t": "Open", "k": "A film poster that moves, 10 seconds. A film by Framotion", "d": "Forty tiles that can only turn. They make pattern after pattern, and then a word.", "s": "landscape", "a": "Coloured tiles turn into patterns and then into the word open"}, "pow": {"t": "Pow", "k": "A product video, 10 seconds. A film by Framotion", "d": "One can, three flavours. With each of them the whole world changes.", "s": "portrait", "a": "A soda can spins, fruit flies around it, and the colour of the world changes with every flavour"}, "last-train": {"t": "Last Train Out", "k": "A cinema trailer, 12 seconds. A film by Framotion", "d": "Five shots, like a director cuts them: far away, along the windows, straight at us, from above, and the title in the sun.", "s": "landscape", "a": "A train crosses red dunes under a huge sun, seen in five shots, then the title Last Train Out"}, "again": {"t": "Again", "k": "A launch film, 17 seconds. A film by Framotion", "d": "Bad drafts are crumpled and thrown on a road. At night they light up, and they are the runway. Draft 32 takes off.", "s": "landscape", "a": "Crumpled pages glow along a road at night, a paper plane takes off between them and writes the word again in the sky"}, "oomph": {"t": "Oomph", "k": "A product film, 14 seconds. A film by Framotion", "d": "A small speaker stands on a very large floor. Every beat throws the grains up, and they land in a new pattern. Turn the sound on.", "s": "landscape", "a": "A small orange speaker on a dry plain, blue grains around it jump into rings, stars and circles, and at the end into the word oomph"}, "nudge": {"t": "Nudge", "k": "A web app demo, 14 seconds. A film by Framotion", "d": "Every task on the departure board is delayed. One click on the bell, and the whole board turns.", "s": "landscape", "a": "A departure board in a station at night lists tasks as delayed, a bell rings, everything turns to on time and then to the word Nudge"}, "cut-short": {"t": "Cut Short", "k": "A reel, 11 seconds. A film by Framotion", "d": "Three rules for a short film, in letters as tall as houses. The film keeps all three, so do not wait for the end.", "s": "portrait", "a": "Huge letters stand on a road, above the clouds and in the hills: Start in the middle. Say one thing. Stop before they do."}}
+const FILMS = {"lull": {"t": "Lull", "k": "A launch film, 17 seconds. A film by Framotion", "d": "Fourteen meetings stand on a foggy road. One tap on <i>Make room</i>, and they fly. The places are real, the rest is made in code.", "s": "landscape", "a": "Meetings stand in the fog like tall coloured blocks, fly away, and three of them are left on a beach at sunrise"}, "linger": {"t": "Linger", "k": "A product film, 18 seconds. A film by Framotion", "d": "The sun sets behind a glass lamp, and the lamp keeps it. The places are real, the lamp and its light are made in code.", "s": "portrait", "a": "A glass lamp keeps the sun when night falls, then glows in snow, on a pier, in a forest and all over a valley under the Milky Way"}, "still": {"t": "Still", "k": "A product film, 16 seconds. A film by Framotion", "d": "A whole street rushes past, and one old camera holds still. Slow shutter, tracking, cut-outs, colour hits: fourteen camera effects, all made in code.", "s": "landscape", "a": "An old film camera on a cobblestone street at night: blurred, cut out in black on red, outlined in white, and at the end on white next to the word Still"}, "knock-twice": {"t": "Knock Twice", "k": "A film trailer, 17 seconds. A film by Framotion", "d": "Every door leads to another real place, and you walk through without a cut. Turn the sound on: the knocks are the music.", "s": "portrait", "a": "A red door on a beach opens into snow, the next into a forest, and then a night full of doors opens at once"}, "open": {"t": "Open", "k": "A film poster that moves, 10 seconds. A film by Framotion", "d": "Forty tiles that can only turn. They make pattern after pattern, and then a word.", "s": "landscape", "a": "Coloured tiles turn into patterns and then into the word open"}, "pow": {"t": "Pow", "k": "A product video, 10 seconds. A film by Framotion", "d": "One can, three flavours. With each of them the whole world changes.", "s": "portrait", "a": "A soda can spins, fruit flies around it, and the colour of the world changes with every flavour"}, "last-train": {"t": "Last Train Out", "k": "A cinema trailer, 12 seconds. A film by Framotion", "d": "Five shots, like a director cuts them: far away, along the windows, straight at us, from above, and the title in the sun.", "s": "landscape", "a": "A train crosses red dunes under a huge sun, seen in five shots, then the title Last Train Out"}, "again": {"t": "Again", "k": "A launch film, 17 seconds. A film by Framotion", "d": "Bad drafts are crumpled and thrown on a road. At night they light up, and they are the runway. Draft 32 takes off.", "s": "landscape", "a": "Crumpled pages glow along a road at night, a paper plane takes off between them and writes the word again in the sky"}, "oomph": {"t": "Oomph", "k": "A product film, 14 seconds. A film by Framotion", "d": "A small speaker stands on a very large floor. Every beat throws the grains up, and they land in a new pattern. Turn the sound on.", "s": "landscape", "a": "A small orange speaker on a dry plain, blue grains around it jump into rings, stars and circles, and at the end into the word oomph"}, "nudge": {"t": "Nudge", "k": "A web app demo, 14 seconds. A film by Framotion", "d": "Every task on the departure board is delayed. One click on the bell, and the whole board turns.", "s": "landscape", "a": "A departure board in a station at night lists tasks as delayed, a bell rings, everything turns to on time and then to the word Nudge"}, "cut-short": {"t": "Cut Short", "k": "A reel, 11 seconds. A film by Framotion", "d": "Three rules for a short film, in letters as tall as houses. The film keeps all three, so do not wait for the end.", "s": "portrait", "a": "Huge letters stand on a road, above the clouds and in the hills: Start in the middle. Say one thing. Stop before they do."}}
 const player = $('player'), one = player.querySelector('video')
 const watch = k => {
   const f = FILMS[k]

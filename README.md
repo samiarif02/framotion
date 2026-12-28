@@ -2,24 +2,25 @@
 
 **Your AI agent makes the video. You say yes.**
 
-Tell your agent what the video is about. It takes one of our ten finished films, 3D and sound included, and puts in your words, names and colours. Or it [makes one from nothing](#make-a-film-from-nothing). Framotion renders it on your computer. Then it checks the finished file, and nothing goes out until a person has said yes to exactly that file.
+Tell your agent what the video is about. It takes one of our eleven finished films, 3D and sound included, and puts in your words, names and colours. Or it [makes one from nothing](#make-a-film-from-nothing). Framotion renders it on your computer. Then it checks the finished file, and nothing goes out until a person has said yes to exactly that file.
 
 ```
 "Make a launch video for my app Crumb"  ->  film  ->  check  ->  your yes
 ```
 
-[![Six of the ten films by Framotion: Lull, Linger, Again, Oomph, Knock Twice and Nudge](.github/media/films.jpg)](https://framotion.vercel.app/#films)
+[![Six of the eleven films by Framotion: Lull, Linger, Again, Still, Knock Twice and Nudge](.github/media/films.jpg)](https://framotion.vercel.app/#films)
 
-[See and hear all ten films](https://framotion.vercel.app/#films), or [start with one](#films-by-framotion).
+[See and hear all eleven films](https://framotion.vercel.app/#films), or [start with one](#films-by-framotion).
 
 ## Films by Framotion
 
-Ten films we made ourselves, 3D and sound included. [See and hear them](https://framotion.vercel.app/#films). Your agent puts in your words, names and colours.
+Eleven films we made ourselves, 3D and sound included. [See and hear them](https://framotion.vercel.app/#films). Your agent puts in your words, names and colours.
 
 | | Style | Shape | |
 |---|---|---|---|
 | `lull` | launch | landscape | Meetings stand on a foggy road, one tap and they fly, and three are left by the sea |
 | `linger` | product | portrait | The sun sets behind a glass lamp, night falls, and the lamp has kept the sun |
+| `still` | product | landscape | Everything rushes past, one old camera holds still, and the flash of its picture stays. With fourteen camera effects |
 | `knock-twice` | director | portrait | A trailer: a red door on a beach, and every door leads to another real place |
 | `again` | launch | landscape | Bad drafts are thrown on a road, at night they light up, and they are the runway for a paper plane |
 | `oomph` | product | landscape | A small speaker on a dry plain: every beat throws blue grains up, and they land in a new pattern |
@@ -40,7 +41,7 @@ framotion ask my-film             # a link for you: watch it, say yes
 
 `framotion: command not found`? The installer ends with the one line that puts it on your PATH. `new` gives each film a file of its own, `films/src/my-film.film.tsx`, with the words at the top.
 
-Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. Nine of them run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license). `open` is one HTML file, needs no Node.js and runs on [PostyFrames](https://github.com/xhusnain/postyframes): install that with `--films --postyframes`.
+Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. Ten of them run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license). `open` is one HTML file, needs no Node.js and runs on [PostyFrames](https://github.com/xhusnain/postyframes): install that with `--films --postyframes`.
 
 ## It also checks videos you already have
 
@@ -173,7 +174,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.11.1
+- uses: samiarif02/framotion@v0.12.0
   with:
     files: out/*.mp4
     options: --for reels

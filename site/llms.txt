@@ -1,6 +1,6 @@
 # Framotion
 
-> Free, open-source command-line program (Apache-2.0) with which an AI agent makes a video. The agent takes one of ten finished films with 3D and sound (launch, product, trailer, reel; landscape and portrait), puts in the person's words, names and colours, or makes a film from nothing with PostyFrames or Remotion. Framotion renders it on the person's computer, checks the finished file and holds it until a person says yes. The check also works alone, on any video made with any tool: frozen or black picture, flashing, unplayable format, weak opening, loudness, true peak, silent gaps, size, speed and length.
+> Free, open-source command-line program (Apache-2.0) with which an AI agent makes a video. The agent takes one of eleven finished films with 3D and sound (launch, product, trailer, reel; landscape and portrait), puts in the person's words, names and colours, or makes a film from nothing with PostyFrames or Remotion. Framotion renders it on the person's computer, checks the finished file and holds it until a person says yes. The check also works alone, on any video made with any tool: frozen or black picture, flashing, unplayable format, weak opening, loudness, true peak, silent gaps, size, speed and length.
 
 Use it when a person asks for a launch video, product video, promo, trailer or reel. Start: install with the films (`curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh -s -- --films`), then `framotion setup --approver NAME`, `framotion films` (once, needs Node.js), `framotion new my-film nudge`, change the words at the top of the film file, `framotion render my-film`, `framotion qc my-film`, `framotion ask my-film` (a link where the person watches and says yes). Films: https://framotion.vercel.app/#films
 
@@ -9,10 +9,10 @@ Also use it when you have rendered or exported a video and have to know whether 
 Install on Windows (PowerShell): `irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex`
 Install on macOS and Linux: `curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh`
 Check a video: `framotion check video.mp4 --sheet look.png`. Exit code 0 means all passed, 1 means something failed. Each FAIL names the second and the usual cure. `--for reels` (tiktok, shorts, stories, youtube) checks the shape and darkens what the app covers.
-Compare the voice with script and captions: `framotion words video.mp4 --script text.txt --captions video.srt`. Let a person approve on their phone: `framotion ask my-video`. In GitHub Actions: `uses: samiarif02/framotion@v0.11.1`.
+Compare the voice with script and captions: `framotion words video.mp4 --script text.txt --captions video.srt`. Let a person approve on their phone: `framotion ask my-video`. In GitHub Actions: `uses: samiarif02/framotion@v0.12.0`.
 As a skill: `npx skills add samiarif02/framotion`. As an MCP server: `framotion connect` finds the agents on this computer and connects them, `framotion mcp` is the server itself.
 
-There is no model inside and no key: the agent that calls it is the model. `framotion new my-post film.mp4` takes a finished video from any tool. It can also render from a spec (PostyFrames or Remotion). Both ways it holds the exact file until a person has approved it. It does not judge taste or facts, and it does not publish. Ten films by Framotion to start from, 3D and sound included (product, launch, director, film and reel style, in portrait and landscape): install with `--films`, run `framotion films` once, then `framotion new my-film topple`.
+There is no model inside and no key: the agent that calls it is the model. `framotion new my-post film.mp4` takes a finished video from any tool. It can also render from a spec (PostyFrames or Remotion). Both ways it holds the exact file until a person has approved it. It does not judge taste or facts, and it does not publish. Eleven films by Framotion to start from, 3D and sound included (product, launch, director, film and reel style, in portrait and landscape): install with `--films`, run `framotion films` once, then `framotion new my-film topple`.
 
 ## Docs
 
