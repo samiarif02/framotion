@@ -90,7 +90,14 @@ An agent with a terminal needs none of this. Tell it: *run `framotion guide` and
 
 **You use Claude?** Add [Framotion from Claude's directory](https://claude.ai/customize/plugins/id/4c89e26d-f43a-44d7-9768-ae8319e88223%40anthropic-plugin-directory?via=directory). Then Claude checks a finished video when you ask for it. It needs only ffmpeg. The films, the full check and the yes of a person come with the program below.
 
-It needs [ffmpeg](https://ffmpeg.org/download.html). On macOS and Linux this puts one program in `~/.framotion/bin`:
+With Node.js, on macOS, Linux and Windows, nothing to install:
+
+```
+npx framotion check video.mp4
+npx framotion films                   # once, after `npx framotion setup --approver ada`
+```
+
+Without Node.js: it needs [ffmpeg](https://ffmpeg.org/download.html). On macOS and Linux this puts one program in `~/.framotion/bin`:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/samiarif02/framotion/main/install.sh | sh
@@ -102,7 +109,7 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
 ```
 
-Or teach your agent to check every video it makes:
+Or teach it to your agent. Two skills: one makes a film, one checks any video:
 
 ```
 npx skills add samiarif02/framotion                               # Claude Code, Codex, Cursor and others

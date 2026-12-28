@@ -11,7 +11,7 @@ jobs:
         with: { persist-credentials: false }
       - run: |
           test "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" = "$GITHUB_REF_NAME"
-          for f in mcpb/manifest.json server.json .claude-plugin/plugin.json; do test "v$(jq -r .version $f)" = "$GITHUB_REF_NAME"; done
+          for f in mcpb/manifest.json server.json .claude-plugin/plugin.json npm/package.json; do test "v$(jq -r .version $f)" = "$GITHUB_REF_NAME"; done
       - run: python3 -m venv /tmp/zig && /tmp/zig/bin/pip install -q cargo-zigbuild==0.25.1 ziglang==0.17.1 && echo /tmp/zig/bin >> "$GITHUB_PATH"
       - run: |
           mkdir -p out bundle/server
