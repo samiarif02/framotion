@@ -1,16 +1,45 @@
 # When a release is published, the same programs go to npm as `framotion`. npm trusts this file (trusted publishing), so there is no key to keep.
+# Then it is tried like a stranger would: with npx, on three systems. By hand it only tries.
 name: npm
 on:
   release: { types: [published] }
-permissions: { contents: read, id-token: write }
+  workflow_dispatch: { inputs: { version: { description: "which version to try", default: latest } } }
+permissions: { contents: read }
 jobs:
   publish:
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.release.tag_name }}", persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
-      - run: sh tools/npm.sh "${{ github.event.release.tag_name }}" out
+      - run: sh tools/npm.sh "$TAG" out
+        env: { TAG: "${{ github.event.release.tag_name }}" }
       - run: node out/bin/framotion.js version
       - run: npm publish ./out --access public
+  try:
+    needs: publish
+    if: always() && needs.publish.result != 'failure'
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest], node: [18, 24], exclude: [{ os: macos-latest, node: 18 }] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { TAG: "${{ github.event.release.tag_name || inputs.version }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}" }
+      - run: if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -yq ffmpeg; elif [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress; else brew install ffmpeg; fi
+      - run: |
+          v=${TAG#v}
+          # npm needs a few minutes until everybody can have a new version.
+          for i in $(seq 1 40); do npm view "framotion@$v" version 2>/dev/null | grep -q . && break; sleep 15; done
+          mkdir "$RUNNER_TEMP/stranger" && cp site/films/pow.mp4 "$RUNNER_TEMP/stranger" && cd "$RUNNER_TEMP/stranger"
+          npx -y "framotion@$v" version
+          npx -y "framotion@$v" check pow.mp4
+          npx -y "framotion@$v" setup --approver ci
+          npx -y "framotion@$v" films
+          npx -y "framotion@$v" new hello pow
+          ls films/src/hello.film.tsx
