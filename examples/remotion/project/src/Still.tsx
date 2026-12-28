@@ -95,6 +95,7 @@ export const Still: React.FC = () => {
     return all;
   }, [hero]);
   if (!places || !hero) return <AbsoluteFill style={{ background: "#000" }} />;
+  places.cobble.sky.anisotropy = 4; // the ground is mostly soft here, and this is a lot faster without a graphics card
   const pose = (t: number, c: THREE.PerspectiveCamera) => {
     // The shutter never opens over a cut.
     const cut = [0, A, B, B + 15, B + 30, B + 45, C, D, D + 7.5, D + 15, D + 22.5, E, F, G, CLICK, LAST + 9].filter((x) => x <= f + 0.01).pop()!, v = view(Math.max(cut, t));

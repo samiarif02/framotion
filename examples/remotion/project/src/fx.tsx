@@ -43,19 +43,21 @@ export const Shoot: React.FC<{ frame: number; pose: (t: number, camera: THREE.Pe
   const { size, gl } = useThree();
   const k = useMemo(() => {
     const [w, h] = [size.width * gl.getPixelRatio(), size.height * gl.getPixelRatio()], half = { type: THREE.HalfFloatType, samples: 4 };
+    // Without a graphics card every picture takes long: then fewer and smaller ones have to do.
+    const c = gl.getContext(), slow = /swiftshader|llvmpipe|software/i.test(String(c.getParameter(c.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? c.RENDERER))), part = slow ? 0.7 : 1;
     const quad = (m: THREE.ShaderMaterial) => { const s = new THREE.Scene(); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; s.add(q); return s; };
     const add = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, a: { value: 1 } }, vertexShader: plain, fragmentShader: "uniform sampler2D t; uniform float a; varying vec2 u; void main(){ gl_FragColor = vec4(texture2D(t, u).rgb * a, 1.); }", blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true });
     const v = { value: 0 as unknown };
     const last = new THREE.ShaderMaterial({ uniforms: Object.fromEntries(["hole", "shot", "who", "size", "duo", "invert", "cut", "solid", "line", "keep", "split", "zoom", "curve", "dark", "light", "back", "ink", "lineColor"].map((n) => [n, { ...v }])), vertexShader: plain, fragmentShader: FRAG, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
-    return { one: new THREE.WebGLRenderTarget(w, h, half), sum: new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType }), who: new THREE.WebGLRenderTarget(w, h, half), who1: new THREE.WebGLRenderTarget(w, h, half), add, last, addScene: quad(add), lastScene: quad(last), flat: new THREE.MeshBasicMaterial({ color: "#fff", toneMapped: false }), eye: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), w, h };
+    return { one: new THREE.WebGLRenderTarget(w, h, half), quick: new THREE.WebGLRenderTarget(w * part, h * part, { type: THREE.HalfFloatType }), slow, sum: new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType }), who: new THREE.WebGLRenderTarget(w, h, half), add, last, addScene: quad(add), lastScene: quad(last), flat: new THREE.MeshBasicMaterial({ color: "#fff", toneMapped: false }), eye: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), w, h };
   }, [size.width, size.height, gl]);
   useFrame(({ gl, scene, camera }) => {
     const cam = camera as THREE.PerspectiveCamera, need = (look.cut || look.solid || look.line || look.keep) ? 1 : 0, auto = gl.autoClear;
     const clear = (t: THREE.WebGLRenderTarget) => { gl.setRenderTarget(t); gl.setClearColor(0, 1); gl.clear(); };
     clear(k.sum); clear(k.who);
-    // Without a graphics card every picture takes long: then a quarter of them has to do.
-    const slow = /swiftshader|llvmpipe|software/i.test(String(gl.getContext().getParameter(gl.getContext().getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.getContext().RENDERER)));
-    const n = slow ? Math.max(Math.min(times, 4), Math.round(times / 4)) : times, shade = gl.shadowMap.autoUpdate;
+    const n = k.slow ? Math.min(times, times > 50 ? 10 : times > 20 ? 8 : 4) : times, shade = gl.shadowMap.autoUpdate;
+    // Many pictures, each moved by less than a pixel, make smooth edges by themselves.
+    const many = n >= (k.slow ? 4 : 8), one = many ? k.quick : k.one;
     for (let i = 0; i < n; i++) {
       const sharp = pose(frame + ((i + 0.5) / n - 0.5) * open, cam);
       if (blur) {
@@ -64,20 +66,22 @@ export const Shoot: React.FC<{ frame: number; pose: (t: number, camera: THREE.Pe
         cam.position.addScaledVector(side, Math.cos(a) * d).addScaledVector(up, Math.sin(a) * d); cam.lookAt(aim);
       }
       gl.shadowMap.autoUpdate = i === 0;
+      if (many) cam.setViewOffset(k.w, k.h, ((i * 0.7548777) % 1) - 0.5, ((i * 0.5698403) % 1) - 0.5, k.w, k.h);
       cam.updateProjectionMatrix(); cam.updateMatrixWorld(); hero.updateMatrixWorld(true);
       gl.autoClear = true;
-      gl.setRenderTarget(k.one); gl.render(scene, cam);
-      const pile = (to: THREE.WebGLRenderTarget) => { gl.autoClear = false; k.add.uniforms.t.value = k.one.texture; k.add.uniforms.a.value = 1 / n; gl.setRenderTarget(to); gl.render(k.addScene, k.eye); gl.autoClear = true; };
+      gl.setRenderTarget(one); gl.render(scene, cam);
+      const pile = (to: THREE.WebGLRenderTarget) => { gl.autoClear = false; k.add.uniforms.t.value = one.texture; k.add.uniforms.a.value = 1 / n; gl.setRenderTarget(to); gl.render(k.addScene, k.eye); gl.autoClear = true; };
       pile(k.sum);
       if (need) {
         const env = scene.environment, seen: [THREE.Object3D, boolean][] = [];
         scene.children.forEach((c) => { seen.push([c, c.visible]); let mine = false; hero.traverseAncestors((a) => { if (a === c) mine = true; }); c.visible = c === hero || mine; });
-        scene.overrideMaterial = k.flat; gl.setClearColor(0, 1); gl.setRenderTarget(k.one); gl.render(scene, cam); scene.overrideMaterial = null; scene.environment = env;
+        scene.overrideMaterial = k.flat; gl.setClearColor(0, 1); gl.setRenderTarget(one); gl.render(scene, cam); scene.overrideMaterial = null; scene.environment = env;
         seen.forEach(([c, v]) => { c.visible = v; });
         pile(k.who);
       }
     }
     gl.shadowMap.autoUpdate = shade;
+    cam.clearViewOffset();
     pose(frame, cam);
     const u = k.last.uniforms, l = look;
     u.shot.value = k.sum.texture; u.who.value = k.who.texture; u.size.value = new THREE.Vector2(k.w, k.h);
