@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>56,000 small balls, drawn one by one: how our film got four times faster</title>
+<meta name="description" content="Why a three.js InstancedMesh can be slow on a computer without a graphics card, and what helped.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/instanced-mesh-slow-without-gpu">
+<meta property="og:title" content="56,000 small balls, drawn one by one: how our film got four times faster">
+<meta property="og:description" content="Why a three.js InstancedMesh can be slow on a computer without a graphics card, and what helped.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/instanced-mesh-slow-without-gpu">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/instanced-mesh-slow-without-gpu.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>56,000 small balls, drawn one by one: how our film got four times faster</h1><p>Why a three.js InstancedMesh can be slow on a computer without a graphics card, and what helped.</p><p class="date">29 December 2026</p></header>
+<article>
+<p>In our film <a href="https://framotion.vercel.app/#films">Oomph</a> a small speaker stands on a dry plain, and every beat throws blue grains into the air. There are 56,000 of them.</p>
+<p>On a Mac with its graphics chip this renders in about half a minute. On GitHub's test machines, which have no graphics card, it took 22 minutes on Linux and 39 on Windows. Many people render on machines like that: a server, a cloud job, an agent in a container.</p>
+<h2>Measure first</h2>
+<p>Without a graphics card, the browser draws with the processor. You can force that on any computer, for example with Remotion:</p>
+<pre tabindex="0"><code>npx remotion render Oomph out --sequence --frames=30-34 --gl=swangle --concurrency=1</code></pre>
+<p>One frame took about 3 seconds. Close or far away made no difference, and that was the first clue.</p>
+<h2>What did not help</h2>
+<p>We changed one thing at a time and measured the same frame:</p>
+<div class="table" tabindex="0"><table><tr><th>Change</th><th>Seconds per frame</th></tr><tr><td>As it was: 80 sides on each ball</td><td>3.1</td></tr><tr><td>20 sides</td><td>2.0</td></tr><tr><td>8 sides</td><td>1.9</td></tr><tr><td>4 sides</td><td>2.0</td></tr><tr><td>20 sides, shadow picture at a quarter of the size</td><td>2.0</td></tr><tr><td>4 sides, only a quarter of the balls</td><td>0.7</td></tr></table></div>
+<p>From 20 sides down, the shape did not matter any more. The size of the shadow did not matter either. Only the number of balls did.</p>
+<p>That was a surprise, because we used <code>InstancedMesh</code>, the usual advice for many equal things in three.js. A graphics card is good at it. In our measurements without one, every single ball had its price, however simple it was.</p>
+<h2>What helped</h2>
+<p><b>One shape instead of 56,000.</b> For each frame we now work out where the corners of all balls are and write them into one <code>BufferGeometry</code>. More work for JavaScript, much less for the drawing.</p>
+<p><b>Leave out what nobody sees.</b> Balls outside the picture are skipped. With one exception that we first forgot: a ball high in the air can be out of the picture while its shadow is in it.</p>
+<p><b>Round only where it counts.</b> Balls close to the camera keep 80 sides, all others get 20.</p>
+<p>One frame now takes 0.6 to 0.7 seconds. The test on GitHub takes 10 to 16 minutes, on both systems. It swings because those machines are not always equally fast.</p>
+<h2>Does it look the same?</h2>
+<p>Old on the left, new on the right:</p>
+<p><img src="oomph-before-after.jpg" alt="Two parts of the film, before and after, side by side" loading="lazy"></p>
+<p>We compared six frames by numbers too: the similarity (SSIM) was between 0.979 and 0.995, where 1 means equal.</p>
+<h2>When this is worth it</h2>
+<p>If your film only ever runs on a graphics card, keep <code>InstancedMesh</code>. It is simpler. If it may run on a server, measure one frame with <code>--gl=swangle</code> before you make the shapes simpler. We would have made the balls simpler and simpler, for nothing.</p>
+<p>The code is <a href="https://github.com/samiarif02/framotion/blob/main/examples/remotion/project/src/Oomph.tsx">open source</a>. Look for <code>heap</code>.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>
