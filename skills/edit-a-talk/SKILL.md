@@ -76,12 +76,14 @@ python3 films/talk/picture.py stones.jpg my-talk stone --at 0.5,0.4
 
 `--at` picks one thing out of many. When it is small in the image, crop the image first. Free sources: museums with open access (the Cleveland Museum of Art marks its free works CC0), NASA, the person's own photos. Write down where each one comes from. No pictures of private people, and nobody famous who seems to recommend something. Without a Mac, put PNG files with a transparent background into `films/public/talks/my-talk/`.
 
+Read [references/craft.md](references/craft.md) before your first plan: what we learned from our own edits, and two whole plans that worked.
+
 How a good plan looks:
 
 - **Show the word, not the topic.** "I lost three hours" is a clock on "three hours", not a sad face. No picture says it? Then the person says it better: `low`.
 - **The first beat is the strongest one.** `behind` with the word that makes people stay.
 - **Use the big ones once.** `crowd`, `form`, `scale` and the wall of phones are the moments people remember. One or two in half a minute, on the words that carry the talk; `form` needs 0.9 s to stand.
-- **Change every one to three seconds, and come back to the person.** About half of the time belongs to their face. Never more than two bright rooms in a row, never the same kind twice in a row except `low`.
+- **Change every one to three seconds, and come back to the person.** About half of the time belongs to their face. Never more than two bright rooms in a row, never the same kind twice in a row except `low` and `around`.
 - **A key word needs at least half a second** before the next beat begins. When the person hurries on, take the next words into the same beat.
 - **One key word for each beat**, except in `tags` and `things`. It is the word the person leans on.
 - **Move the camera** with `near`: 1 is far, 1.5 is close. Close for what is personal.
@@ -103,7 +105,7 @@ npx -y framotion render my-talk
 npx -y framotion qc my-talk
 ```
 
-A plan that does not fit stops with the beat and the reason, for example that a word stands too short to be read. `qc` also wants the text of the post: write it in `my-talk/spec.json`, at `caption`. Then open `my-talk/look.jpg`, and for the moments between them take pictures out of the film with ffmpeg. Look at every beat: Is a word cut off or on top of the face? Does each picture show what is said there? Is the cut-out clean around the hair? Change the plan and render again until you would post it yourself.
+A plan that does not fit stops with the beat and the reason, for example that a word stands too short to be read. `qc` also wants the text of the post: write it in `my-talk/spec.json`, at `caption`. Then open `my-talk/look.jpg`, and for the moments between them take pictures out of the film with ffmpeg. Look at every beat, and at the half second around every change: Is a word cut off or on top of the face? Does each picture show what is said there? Is the cut-out clean around the hair? Change the plan and render again until you would post it yourself.
 
 ## 5. The person decides
 
