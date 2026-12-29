@@ -21,7 +21,7 @@ The person is cut out with what macOS has built in. On Windows and Linux the wor
 ## 2. Listen first
 
 ```
-python3 films/talk/prepare.py video.mov my-talk --model ggml-large-v3-turbo.bin --words
+python3 films/talk/prepare.py video.mov my-talk --model path/to/ggml-large-v3-turbo.bin --words
 ```
 
 This prints every word with its second. Read it as an editor: where does it really start? Is a sentence said twice? Which half minute is the strongest? Then prepare it, and leave out what is weak with `--drop` (seconds of the original video, as often as you need it). Long pauses go by themselves.
@@ -42,14 +42,16 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 |---|---|---|
 | `low` | the person, words below | the calm parts |
 | `side` | the person, large words in the free space | a question, a thought |
-| `behind` | the key word huge behind the person. `count: true` counts up to a number, `light: true` puts them in black and white in a bright room | the one word that matters |
+| `behind` | the key word behind the person, the shorter the larger: `850` is huge, `Perseverance` is not. `count: true` counts up to a number, `light: true` puts them in black and white in the bright room | the one word that matters |
 | `tags` | each key word becomes a label beside the person | two to four things in a row |
-| `card` | a number beside the person that moves: `title`, `from`, `to`, `unit` | money, time, amounts |
+| `card` | a number on a card that runs from `from` to `to` when the key word is said. `title` says what is counted, `unit` is optional: `"$"`, `"hours"` | money, time, amounts |
 | `things` | an object for each key word: `show: ["clock", "coins"]` | anything one can touch |
 | `many` | one becomes hundreds: `of: "sign"` or `"person"` | a lot, everybody, more |
 | `list` | a list that gets ticked: `items` | work, steps, plans |
 | `map` | the person in the middle, lines to `items` | what belongs together |
 | `knot` | a tangle that is pulled straight | a problem and its solution |
+
+`things`, `many`, `list`, `map` and `knot` play in a bright, empty room. Everywhere else the person stays in colour and their background gets dark, so that the words can be read.
 
 Objects: `rock drill pin person team tower papers coins clock phone box bulb`.
 
@@ -58,6 +60,7 @@ How a good plan looks:
 - **Show the word, not the topic.** "I lost three hours" is a clock on "three hours", not a sad face. No picture says it? Then the person says it better: `low`.
 - **The first beat is the strongest one.** `behind` with the word that makes people stay.
 - **Change every one to three seconds, and come back to the person.** About half of the time belongs to their face. Never more than two bright rooms in a row, never the same kind twice in a row except `low`.
+- **A key word needs at least half a second** before the next beat begins. When the person hurries on, take the next words into the same beat.
 - **One key word for each beat**, except in `tags` and `things`. It is the word the person leans on.
 - **Move the camera** with `near`: 1 is far, 1.5 is close. Close for what is personal.
 - **Only what was said.** Items, titles and numbers come from the voice or from the person. Never invent a number.
@@ -78,7 +81,7 @@ npx -y framotion render my-talk
 npx -y framotion qc my-talk
 ```
 
-A plan that does not fit stops with the beat and the reason, for example that a word stands too short to be read. Then open `my-talk/look.jpg` and look at every moment: Is a word cut off or on top of the face? Does each picture show what is said there? Is the cut-out clean around the hair? Change the plan and render again until you would post it yourself.
+A plan that does not fit stops with the beat and the reason, for example that a word stands too short to be read. `qc` also wants the text of the post: write it in `my-talk/spec.json`, at `caption`. Then open `my-talk/look.jpg`, and for the moments between them take pictures out of the film with ffmpeg. Look at every beat: Is a word cut off or on top of the face? Does each picture show what is said there? Is the cut-out clean around the hair? Change the plan and render again until you would post it yourself.
 
 ## 5. The person decides
 

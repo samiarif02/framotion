@@ -138,10 +138,10 @@ export const talk = (heard: Heard, plan: Plan) => {
   const view = (f: number, b: Ready) => {
     const i = Math.min(LAST - 1, Math.max(0, Math.round(f))), mid = Math.round((b.from + b.to) / 2), free = b.as === "map", near = b.near ?? (free ? 0.8 : 1.15), high = (TALL ? 0.19 : 0.25) * H;
     const come = b.from ? go(f, [b.from, b.from + 9], [1.07, 1]) : 1, z = Math.min(cover * 2.4, Math.max(free ? 0 : cover * 1.02, (near * high) / (face.h[mid] * SH))) * come * (1 + 0.045 * ((f - b.from) / Math.max(60, b.to - b.from)));
-    const wantX = TALL || free ? 0.5 : face.x[mid] > 0.5 ? 0.67 : 0.33, wantY = free ? (TALL ? 0.5 : 0.45) : TALL ? (["behind", "side", "card", "tags"].includes(b.as) ? 0.5 : 0.42) : 0.4;
+    const wantX = TALL || free ? 0.5 : face.x[mid] > 0.5 ? 0.67 : 0.33, wantY = free ? (TALL ? 0.5 : 0.45) : TALL ? (b.as === "side" ? 0.58 : ["behind", "card", "tags"].includes(b.as) ? 0.5 : 0.42) : 0.4;
     let x = wantX * W - face.x[i] * SW * z, y = wantY * H - face.y[i] * SH * z;
-    // Someone who is cut out may stand beside the edge of their own picture: the dark room behind them goes on.
-    const gapX = heard.cut && !TALL ? 0.2 * W : 0, gapY = heard.cut ? (TALL ? 0.4 : 0.12) * H : 0;
+    // Someone who is cut out may stand beside the edge of their own picture: the dark room behind them goes on. Not where that edge cuts through a shoulder.
+    const gapX = heard.cut && !TALL && Math.abs(face.x[mid] - 0.5) < 0.22 ? 0.2 * W : 0, gapY = heard.cut ? (TALL ? 0.4 : 0.12) * H : 0;
     if (!free) { x = Math.min(gapX, Math.max(W - SW * z - gapX, x)); y = Math.min(gapY, Math.max(H - SH * z, y)); }
     return { x, y, z, fx: x + face.x[i] * SW * z, fy: y + face.y[i] * SH * z, fh: face.h[i] * SH * z, end: y + SH * z };
   };
@@ -183,7 +183,7 @@ export const talk = (heard: Heard, plan: Plan) => {
 
   const Side: React.FC<{ beat: Ready }> = ({ beat }) => {
     const v = still(beat), left = v.fx > W / 2, room = (left ? v.fx - v.fh * 0.95 : W - v.fx - v.fh * 0.95) - W * 0.07;
-    const place: React.CSSProperties = TALL ? { left: "8%", right: "8%", textAlign: "center", ...(v.fy - v.fh * 0.95 > H * 0.27 ? { top: H * 0.1 } : { bottom: H * 0.2 }) } : { top: v.fy, transform: "translateY(-50%)", width: room, [left ? "left" : "right"]: W * 0.07 };
+    const place: React.CSSProperties = TALL ? { left: "8%", right: "8%", textAlign: "center", ...(v.fy - v.fh * 0.95 > H * 0.24 ? { top: H * 0.11 } : { bottom: H * 0.2 }) } : { top: v.fy, transform: "translateY(-50%)", width: room, [left ? "left" : "right"]: W * 0.07 };
     return <div style={{ position: "absolute", color: "#fff", textShadow: glow, ...place }}><Text words={beat.words} em={TALL ? 80 : 76} keyEm={1.9} style={{ textWrap: TALL ? "balance" : "wrap", lineHeight: 1.1 }} /></div>;
   };
 
@@ -193,7 +193,7 @@ export const talk = (heard: Heard, plan: Plan) => {
     const em = TALL ? Math.min(H * 0.24, (W * 0.95) / (text.length * 0.53)) : Math.min(H * 0.5, ((left ? v.fx : W - v.fx) - W * 0.05 + v.fh * 0.1) / (text.length * 0.53));
     const n = parseFloat(text.replace(/[^\d.]/g, "")), shown = beat.count ? text.replace(/[\d.,]*\d/, Math.round(n * go(f, [at - 6, at + 16], [0, 1])).toLocaleString("en-US")) : text;
     return (
-      <div style={{ position: "absolute", ...(TALL ? { left: 0, right: 0, textAlign: "center", top: Math.max(H * (beat.light ? 0.2 : 0.1) + em * 0.4, v.fy - v.fh * 0.92 - em * 0.2) } : { top: v.fy + v.fh * 0.1, [left ? "left" : "right"]: W * 0.05 }), transform: `translateY(-50%) scale(${go(f, [at - 4, at + 14], [1.12, 1]) + (f - at) * 0.0006})`, transformOrigin: TALL ? "50% 50%" : left ? "0% 50%" : "100% 50%",
+      <div style={{ position: "absolute", ...(TALL ? { left: 0, right: 0, textAlign: "center", top: Math.max(H * (beat.light ? 0.2 : 0.1) + em * 0.4, v.fy - v.fh * 0.86 - em * 0.12) } : { top: v.fy + v.fh * 0.1, [left ? "left" : "right"]: W * 0.05 }), transform: `translateY(-50%) scale(${go(f, [at - 4, at + 14], [1.12, 1]) + (f - at) * 0.0006})`, transformOrigin: TALL ? "50% 50%" : left ? "0% 50%" : "100% 50%",
         fontFamily: SANS, fontWeight: 700, fontSize: em, letterSpacing: "-0.06em", lineHeight: 0.9, whiteSpace: "pre", fontVariantNumeric: "tabular-nums", color: beat.light ? accent : "#f3f2ee", opacity: go(f, [at - 4, at + 2], [0, 1]), filter: `blur(${go(f, [at - 4, at + 6], [22, 0])}px)` }}>{shown}</div>
     );
   };

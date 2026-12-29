@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as d:
     words = [w for w in words if any(c.isalnum() for c in w[0])]
     if not words: fail("there are no words in this video")
     if o.words:
-        for i in range(0, len(words), 10): print(f"{words[i][1]:7.2f}  " + " ".join(w for w, _ in words[i:i + 10]))
+        for i in range(0, len(words), 8): print("  ".join(f"{t:.1f} {w}" for w, t in words[i:i + 8]))
         sys.exit()
     # ---- what stays
     total = float(run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", d / "a.wav")); gone = []

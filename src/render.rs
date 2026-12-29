@@ -22,7 +22,7 @@ fn noise(line: &str) -> bool {
 /// What went wrong, in 8 lines: from the first error on, or the last lines when none is called an error.
 fn gist<'a>(lines: impl Iterator<Item = &'a str>) -> String {
     let lines: Vec<&str> = lines.filter(|l| !noise(l)).collect();
-    let from = lines.iter().position(|l| l.to_lowercase().contains("error:")).unwrap_or(lines.len().saturating_sub(8));
+    let from = lines.iter().position(|l| l.to_lowercase().contains("error:") || l.trim_start().starts_with("Error  ")).unwrap_or(lines.len().saturating_sub(8));
     lines[from..].iter().take(8).copied().collect::<Vec<_>>().join("\n")
 }
 
@@ -270,6 +270,9 @@ mod tests {
         let shown = gist(said.lines());
         assert!(shown.contains("crumb.film.tsx:18:22: ERROR: Expected"), "{shown}");
         assert!(!shown.contains("undefined") && !shown.contains("    at ") && !shown.contains("Bundling"), "{shown}");
+        // Remotion writes an error of the film itself without a colon, and lines of code after it.
+        let said = "Getting composition\nRendered 0/1\n\nAn error occurred:\n Error  beat 4 (\"This is where\"): \"engineers\" stands for 0.3 s only\n\n65 | if (x) y;\nat lay (src/talk.tsx:66)";
+        assert!(gist(said.lines()).trim_start().starts_with("Error  beat 4"), "{}", gist(said.lines()));
         let plain: Vec<String> = (1..=20).map(|n| format!("line {n}")).collect();
         assert_eq!(gist(plain.iter().map(String::as_str)).lines().next(), Some("line 13"));
     }

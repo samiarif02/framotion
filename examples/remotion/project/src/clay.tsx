@@ -130,15 +130,15 @@ export const Field: React.FC<{ of: "sign" | "person"; at: [number, number][]; gr
     if (of === "person") { const [a, b] = figure(); return [make(a, () => "#b4b6b9"), make(b, (i) => (i ? "#b4b6b9" : accent))]; }
     const post = new THREE.CylinderGeometry(0.022, 0.022, 0.62, 12); post.translate(0, 0.31, 0);
     const plate = new RoundedBoxGeometry(0.72, 0.26, 0.05, 4, 0.024); plate.translate(0, 0.72, 0.01);
-    const word = new THREE.BoxGeometry(1, 0.055, 0.01); word.translate(0.5, 0.72, 0.034);
-    return [make(post, () => "#9b9da0"), make(plate, (i) => (i ? "#c6c8ca" : accent)), make(word, (i) => (i ? "#77797c" : "#ffffff"))];
+    const word = new THREE.BoxGeometry(1, 0.05, 0.01); word.translate(0.5, 0.765, 0.034); const small = new THREE.BoxGeometry(0.62, 0.026, 0.01); small.translate(0.31, 0.685, 0.034);
+    return [make(post, () => "#9b9da0"), make(plate, (i) => (i ? "#c6c8ca" : accent)), make(word, (i) => (i ? "#77797c" : "#ffffff")), make(small, (i) => (i ? "#9a9c9f" : "#ffffff"))];
   }, [at, accent, of]);
   const o = new THREE.Object3D();
   at.forEach(([x, z], i) => {
     const g = grown(i), turn = (random(`t${i}`) - 0.5) * 0.24;
     o.position.set(x, -1.1 * (1 - g), z); o.rotation.set(0, turn, 0); o.scale.setScalar(g < 0.01 ? 0.0001 : 1); o.updateMatrix();
     parts[0].setMatrixAt(i, o.matrix); parts[1].setMatrixAt(i, o.matrix);
-    if (parts[2]) { o.translateX(-0.29); o.scale.x *= 0.3 + 0.26 * random(`l${i}`); o.updateMatrix(); parts[2].setMatrixAt(i, o.matrix); }
+    if (parts[2]) { o.translateX(-0.29); o.scale.x *= 0.28 + 0.2 * random(`l${i}`); o.updateMatrix(); parts[2].setMatrixAt(i, o.matrix); parts[3].setMatrixAt(i, o.matrix); }
   });
   parts.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
   return <>{parts.map((m, i) => <primitive key={i} object={m} />)}</>;
