@@ -3,7 +3,7 @@
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Img, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Field, Pile, Swarm, Thing, type PileName, type Spot, type ThingName } from "./clay";
@@ -13,6 +13,9 @@ import { go, inOut } from "./kit";
 /** In `say`, `*word*` is a key word. Two key words side by side need their own stars: `*rocks* and *drills*`. `near` is how close the camera is: 1 far, 1.5 close. */
 export type Beat = { say: string; near?: number } & (
   | { as: "low" | "side" } // words below, or large in the free space beside the face
+  | { as: "around" } // small words left and right of the face, the key word large behind the head. Nothing at the bottom
+  | { as: "picture"; show: string | string[]; on?: "accent" | "paper" | "ink" } // cut-out pictures (talk/picture.py) on one flat colour, the key word behind them. Several: one for each key word
+  | { as: "chapter"; nr: number; on?: "accent" | "paper" | "ink" } // the number of a new part, alone on one colour
   | { as: "behind"; count?: boolean; light?: boolean } // the key word stands large behind the person; `count` counts up to it, `light` puts both into the bright room
   | { as: "crowd"; count?: boolean } // as `behind`, and hundreds of figures rise behind the person at the key word
   | { as: "tags" } // every key word becomes a label beside the person
@@ -26,17 +29,24 @@ export type Beat = { say: string; near?: number } & (
   | { as: "map"; items: string[] } // the person in the middle, lines to everything they talk about
   | { as: "knot" } // a tangled line that becomes straight at the key word
 );
-export type Plan = { clip: string; shape: "landscape" | "portrait"; accent: string; paper: string; beats: Beat[] };
+export type Plan = { clip: string; shape: "landscape" | "portrait"; accent: string; paper: string; look?: "clay" | "print"; beats: Beat[] }; // `print`: the person in black and white, one accent colour, grain
 type Heard = { width: number; height: number; fps: number; frames: number; words: (string | number)[][]; cut: boolean; face: { x: number[]; y: number[]; h: number[] } };
 
 const SANS = "Host Grotesk, sans-serif", SERIF = "Newsreader, serif";
 const wait = delayRender("typefaces");
-const typefaces = Promise.all([new FontFace("Host Grotesk", `url(${staticFile("host-grotesk.woff2")})`, { weight: "300 800" }).load(), new FontFace("Newsreader", `url(${staticFile("newsreader-italic.woff2")})`, { weight: "300 600", style: "italic" }).load()])
+const typefaces = Promise.all([new FontFace("Host Grotesk", `url(${staticFile("host-grotesk.woff2")})`, { weight: "300 800" }).load(), new FontFace("Newsreader", `url(${staticFile("newsreader-italic.woff2")})`, { weight: "300 600", style: "italic" }).load(), new FontFace("Roboto Serif Narrow", `url(${staticFile("roboto-serif-narrow.woff2")})`, { weight: "300 800" }).load()])
   .then((f) => { f.forEach((x) => (document.fonts as unknown as Set<FontFace>).add(x)); continueRender(wait); }).catch(cancelRender);
 
+/** False until the typefaces are there: whoever measures letters has to wait for them. */
+const useType = () => {
+  const [ok, set] = useState(false), [hold] = useState(() => delayRender("typefaces to measure"));
+  useLayoutEffect(() => { typefaces.then(() => set(true)); }, []);
+  useLayoutEffect(() => { if (ok) continueRender(hold); }, [ok, hold]);
+  return ok;
+};
 type Word = { text: string; at: number; key: number; nr: number }; // key: 0, or the number of the key word; nr: its place in the whole talk
 const plain = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-const BRIGHT = ["things", "many", "form", "scale", "phone", "list", "map", "knot"], INK = "#17181b", glow = "0 0.03em 0.5em rgba(0,0,0,0.55)";
+const BRIGHT = ["things", "many", "form", "scale", "phone", "list", "map", "knot", "picture", "chapter"], INK = "#17181b", glow = "0 0.03em 0.5em rgba(0,0,0,0.55)";
 /** Is the person themselves in this moment, or only their voice? */
 const seen = (b?: Ready) => !!b && (b.as === "map" || !BRIGHT.includes(b.as));
 const lit = (b?: Ready) => !!b && (BRIGHT.includes(b.as) || (b.as === "behind" && !!b.light));
@@ -64,8 +74,11 @@ const lay = (plan: Plan, heard: Heard) => {
   beats.forEach((b, i) => { if (i) { b.from = b.words[0].at - 2; b.prev = beats[i - 1]; b.prev.to = b.from; b.prev.next = b; } });
   beats.forEach((b, i) => {
     const say = (t: string) => problems.push(`beat ${i + 1} ("${b.say}"): ${t}`), last = b.keys[b.keys.length - 1];
-    if (!last && b.as !== "low" && b.as !== "side") return say(`"${b.as}" needs a *key word*`);
+    if (!last && !["low", "side", "around", "chapter"].includes(b.as)) return say(`"${b.as}" needs a *key word*`);
     if (b.as !== "low" && last && b.to - last[0].at < 0.45 * fps) say(`"${last.map((w) => w.text).join(" ")}" stands for ${((b.to - last[0].at) / fps).toFixed(1)} s only, nobody can read that. Take the next words into this beat, or make it "low"`);
+    if (b.as === "around" && b.keys.length > 1) say("only one word can stand behind the head");
+    if (b.as === "around" && last && !heard.cut) say('"around" with a *key word* needs the person cut out, and this talk was prepared without it');
+    if (b.as === "picture") { const n = ([] as string[]).concat(b.show as string | string[]).length; if (n !== b.keys.length) say(`${n} pictures for ${b.keys.length} key words`); if (n > 4) say("at most four pictures"); }
     if (b.as === "form") {
       const t = bare(last.map((w) => w.text).join(" ")), most = plan.shape === "portrait" ? 5 : 8;
       if (t.length > most) say(`"${t}" is too long for figures to form it, at most ${most} letters`);
@@ -82,13 +95,14 @@ const lay = (plan: Plan, heard: Heard) => {
   if (problems.length) throw new Error(problems.join("\n"));
   return beats;
 };
-type Ready = Omit<Beat, "from" | "to"> & { as: Beat["as"]; words: Word[]; keys: Word[][]; from: number; to: number; items: string[]; show: ThingName[]; light?: boolean; count?: boolean; of?: "sign" | "person"; title: string; unit?: string; from_: number; to_: number; small: ThingName; large: PileName; many?: boolean; prev?: Ready; next?: Ready };
+type Ready = Omit<Beat, "from" | "to"> & { as: Beat["as"]; words: Word[]; keys: Word[][]; from: number; to: number; items: string[]; show: ThingName[] | string | string[]; light?: boolean; count?: boolean; of?: "sign" | "person"; title: string; unit?: string; from_: number; to_: number; small: ThingName; large: PileName; nr: number; on?: "accent" | "paper" | "ink"; many?: boolean; prev?: Ready; next?: Ready };
 type As<T extends Beat["as"]> = Ready & { as: T };
 
 /** Sound where something happens: [file, frame, how loud]. */
 const hits = (beats: Ready[]) => beats.flatMap((b, i): [string, number, number][] => {
   const at = b.keys.map((k) => k[0].at), light = lit;
   const own: [string, number, number][] = b.as === "behind" ? [["thump", at[0] - 1, 0.6]] : b.as === "crowd" ? [["thump", at[0] - 1, 0.6], ["grow", at[0] - 4, 0.6]] : b.as === "form" ? [["grow", at[0] - 9, 0.7], ["land", at[0] + 14, 0.6]] : b.as === "scale" ? [["land", landing(b)[0] + 1, 0.7], ["grow", at[1] - 5, 0.8], ["thump", at[1] + 17, 0.5]] : b.as === "phone" ? [["pop", b.from + 3, 0.4], ...(b.many ? [["grow", at[0] - 6, 0.7] as [string, number, number]] : [])]
+    : b.as === "around" ? at.slice(0, 1).map((t) => ["thump", t - 1, 0.32]) : b.as === "picture" ? (b.keys.length > 1 ? at.map((t) => ["land", t + 2, 0.5]) : [["land", b.from + 6, 0.45], ["thump", at[0] - 1, 0.3]]) : b.as === "chapter" ? [["thump", b.from, 0.55]]
     : b.as === "things" ? landing(b).map((t) => ["land", t + 1, 0.8]) : b.as === "many" ? [["pop", b.from + 1, 0.4], ["grow", at[0] - 8, 0.7]]
     : b.as === "tags" ? at.map((t) => ["pop", t, 0.5]) : b.as === "list" ? b.items.map((_, n) => ["tick", at[0] + 2 + n * 4, 0.6]) : b.as === "map" ? b.items.map((_, n) => ["pop", mapAt(b, n), 0.32])
     : b.as === "card" ? [["thump", at[0], 0.4], ...[0, 3, 6, 9, 12].map((n): [string, number, number] => ["tick", at[0] + n, 0.35])] : b.as === "knot" ? [["whoosh", at[0] - 5, 0.5], ["thump", at[0] + 6, 0.45]] : at.slice(0, 1).map((t) => ["tick", t, 0.3]);
@@ -147,6 +161,87 @@ export const talk = (heard: Heard, plan: Plan) => {
     return <div style={{ position: "absolute", left: W * 0.07, right: W * 0.07, top: H * (TALL ? 0.12 : 0.09), color: INK, ...style }}><Text words={beat.words.slice(0, first)} em={em} /><Text words={key.map((w) => ({ ...w, key: 1 }))} em={em} keyEm={big} keyColor={accent} style={{ margin: `${0.2 * em}px 0`, lineHeight: 1.0 }} /><Text words={beat.words.slice(last + 1)} em={em} /></div>;
   };
 
+  // ---- words as large as they can stand
+  const measure = document.createElement("canvas").getContext("2d")!;
+  type Face = { font: string; weight: number; tight: number; color: string };
+  /** How wide this is, in ems. */
+  const wideOf = (t: string, s: Face) => { measure.font = `${s.weight} 200px "${s.font}"`; return measure.measureText(t).width / 200 + s.tight * t.length; };
+  const css = (s: Face): React.CSSProperties => ({ fontFamily: s.font, fontWeight: s.weight, letterSpacing: `${s.tight}em`, color: s.color, fontFeatureSettings: '"lnum"', whiteSpace: "pre", lineHeight: 0.9 });
+  /** The lettering changes from beat to beat: narrow in the accent colour, plain in white, narrow in white. */
+  const faces = (color: string, plainColor = color): Face[] => [{ font: "Roboto Serif Narrow", weight: 680, tight: -0.045, color }, { font: "Host Grotesk", weight: 750, tight: -0.062, color: plainColor }, { font: "Roboto Serif Narrow", weight: 330, tight: -0.05, color: plainColor }];
+  const nth = (b: Ready) => beats.filter((x) => x.as === b.as).indexOf(b);
+  const SMALL: React.CSSProperties[] = [{ fontWeight: 500 }, { fontFamily: SERIF, fontStyle: "italic", fontWeight: 460, fontSize: "1.1em", letterSpacing: "-0.02em" }, { fontWeight: 720 }];
+  const Little: React.FC<{ words: Word[]; em: number; kind: number; style?: React.CSSProperties }> = ({ words, em, kind, style }) => <div style={{ position: "absolute", fontFamily: SANS, letterSpacing: "-0.035em", lineHeight: 1.08, ...style, fontSize: em }}><div style={{ ...SMALL[kind % 3], textWrap: "balance" }}>{words.map((w, i) => <React.Fragment key={i}><One w={w} />{" "}</React.Fragment>)}</div></div>;
+  /** Letters that come out of the dark. */
+  const Big: React.FC<{ text: string; s: Face; em: number; at: number; style?: React.CSSProperties }> = ({ text, s, em, at, style }) => { const f = useCurrentFrame(); return <div style={{ position: "absolute", ...css(s), fontSize: em, opacity: go(f, [at - 3, at + 5], [0, 1], (q) => q), filter: `blur(${go(f, [at - 3, at + 6], [em * 0.05, 0])}px)`, ...style }}>{text}</div>; };
+
+  /** Nothing stands at the bottom: small words left and right of the face, and the key word behind the head. A long word opens in the middle, so that the head covers no letter. */
+  const Around: React.FC<{ beat: Ready; part: "behind" | "front" }> = ({ beat, part }) => {
+    const ok = useType(), f = useCurrentFrame(), v = still(beat), k = nth(beat), s = faces(accent, "#f5f4f7")[k % 3], first = beat.words.findIndex((w) => w.key), key = beat.keys[0], before = first < 0 ? beat.words : beat.words.slice(0, first), after = first < 0 ? [] : beat.words.slice(first + key.length), text = key ? bare(key.map((w) => w.text).join(" ")) : "", at = key?.[0].at ?? 0, em = TALL ? 70 : 58, M = W * 0.045;
+    if (!ok) return null;
+    const drift = (f - at) * 0.12;
+    if (TALL) {
+      const size = Math.min(H * 0.25, (W * 0.92) / Math.max(0.1, wideOf(text, s))), top = Math.max(H * 0.17, v.fy - v.fh * 0.8 - size * 0.68);
+      if (part === "behind") return key ? <Big text={text} s={s} em={size} at={at} style={{ left: 0, right: 0, textAlign: "center", top, transform: `scale(${1 + drift * 0.0012})` }} /> : null;
+      return <>{before.length > 0 && <Little words={before} em={em} kind={k} style={{ color: "#fff", textShadow: glow, ...(key ? { left: "8%", right: "8%", bottom: H - top + H * 0.012 } : { left: "8%", right: "8%", textAlign: "center", top: Math.min(H * 0.76, v.fy + v.fh * 1.25) }) }} />}{after.length > 0 && <Little words={after} em={em} kind={k + 1} style={{ color: "#fff", textShadow: glow, left: "8%", right: "8%", textAlign: "center", top: Math.min(H * 0.76, v.fy + v.fh * 1.25) }} />}</>;
+    }
+    // The room left and right of the head.
+    const gap = v.fh * 0.6, L = v.fx - gap - M, R = W - v.fx - gap - M, under = v.fh * 0.06, space = text.indexOf(" ");
+    let cut = 0, size = 0;
+    for (let i = 0; i <= text.length; i++) {
+      if (space > 0 && i !== space + 1) continue; // two words: one left, one right
+      const a = text.slice(0, i), b = text.slice(i), whole = !a || !b, e = Math.min(H * (whole ? 0.36 : 0.4), a ? (L + under) / wideOf(a, s) : 1e9, b ? (R + under) / wideOf(b, s) : 1e9) * (whole && text.length < 7 ? 1.7 : i === 1 || i === text.length - 1 ? 0.8 : 1);
+      if (e > size) { size = e; cut = i; }
+    }
+    const whole = !cut || cut === text.length; if (whole && text.length < 7) size /= 1.7;
+    const y = v.fy + v.fh * 0.12;
+    if (part === "behind") return key ? <>{cut > 0 && <Big text={text.slice(0, cut)} s={s} em={size} at={at} style={{ right: W - (v.fx - gap + under) + drift, top: y, transform: "translateY(-50%)" }} />}{cut < text.length && <Big text={text.slice(cut)} s={s} em={size} at={at + (whole ? 0 : 3)} style={{ left: v.fx + gap - under + drift, top: y, transform: "translateY(-50%)" }} />}</> : null;
+    // Small words: the first ones left, the others right, at the height of the eyes. Next to a word that stands on one side only they stay on its side.
+    const half = whole && key ? (cut ? before.length : 0) : before.length > 3 ? Math.ceil(before.length / 2) : before.length, high = key ? y - size * 0.44 - em * 0.2 : v.fy, room = (n: number): React.CSSProperties => ({ maxWidth: n, color: "#fff", textShadow: glow });
+    const left: React.CSSProperties = key ? { bottom: H - high } : { top: high, transform: "translateY(-50%)" };
+    return <>
+      {half > 0 && <Little words={before.slice(0, half)} em={em} kind={k} style={{ ...room(L), ...left, right: W - (v.fx - gap - v.fh * 0.04), textAlign: "right" }} />}
+      {half < before.length && <Little words={before.slice(half)} em={em} kind={k} style={{ ...room(R), ...left, left: v.fx + gap + v.fh * 0.04 }} />}
+      {after.length > 0 && <Little words={after} em={em} kind={k + 1} style={{ ...room(R), top: y + size * 0.42 + em * 0.25, ...(whole && cut ? { left: M, maxWidth: L - v.fh * 0.3 } : { left: v.fx + gap + v.fh * 0.4, maxWidth: R - v.fh * 0.36 }) }} />}
+    </>;
+  };
+
+  /** One flat colour, a cut-out picture, and the word behind it. Several pictures come up one after the other, each with its word. */
+  const GROUND = { accent: { back: accent, ink: "#15151a", pop: "#15151a" }, paper: { back: "#f3f2f5", ink: "#15151a", pop: "#15151a" }, ink: { back: "#17161c", ink: "#f5f4f7", pop: accent } };
+  const ground = (b: Ready) => GROUND[b.on ?? (["accent", "paper", "ink"] as const)[beats.filter((x) => x.as === "picture" || x.as === "chapter").indexOf(b) % 3]];
+  const Picture: React.FC<{ beat: Ready }> = ({ beat }) => {
+    const ok = useType(), f = useCurrentFrame(), names = ([] as string[]).concat(beat.show as string | string[]), g = ground(beat), [dims, setDims] = useState<Record<string, number>>({}), k = nth(beat);
+    const src = (n: string) => staticFile(`${plan.clip.replace(/[^/]+$/, "")}${n}.png`), full = names.every((n) => dims[n]);
+    const imgs = (n: string, style: React.CSSProperties) => <Img src={src(n)} onLoad={(e) => { const i = e.currentTarget; if (!dims[n]) setDims((d) => ({ ...d, [n]: i.naturalWidth / i.naturalHeight })); }} style={{ position: "absolute", ...style }} />;
+    const slow = (q: number) => 1 - (1 - q) ** 3.4;
+    if (names.length > 1) {
+      const n = names.length, wide = (W * (TALL ? 0.98 : 0.92)) / n, em = TALL ? 54 : 58;
+      return <AbsoluteFill style={{ background: g.back }}>{names.map((name, i) => { const at = beat.keys[i][0].at, up = go(f, [at - 6, at + 7], [1, 0], slow), h = Math.min(H * (TALL ? 0.4 : 0.74), (wide * 1.12) / (dims[name] || 1)), x = W / 2 + (i - (n - 1) / 2) * wide; return f < at - 6 ? <React.Fragment key={i}>{imgs(name, { opacity: 0, width: 10 })}</React.Fragment> : <React.Fragment key={i}>{imgs(name, { height: h, left: x - (h * (dims[name] || 1)) / 2, top: H * (TALL ? 0.72 : 0.94) - h + up * H * 0.9, opacity: full ? 1 : 0, transform: `scale(${1 + (f - at) * 0.0005})`, transformOrigin: "50% 100%" })}<div style={{ position: "absolute", left: x, top: H * (TALL ? 0.735 : 0.86), transform: `translate(-50%, ${up * 60}px)`, background: g.ink, color: g.back, padding: "0.2em 0.45em 0.26em", fontSize: ok ? Math.min(em, (wide * 0.94) / (wideOf(bare(beat.keys[i].map((w) => w.text).join(" ")), { font: "Host Grotesk", weight: 700, tight: -0.04, color: "" }) + 0.95)) : em, ...css({ font: SANS.split(",")[0], weight: 700, tight: -0.04, color: g.back }), opacity: go(f, [at, at + 4], [0, 1]) }}>{bare(beat.keys[i].map((w) => w.text).join(" "))}</div></React.Fragment>; })}
+        <Little words={beat.words.filter((w) => !w.key)} em={em} kind={k} style={{ color: g.ink, left: 0, right: 0, textAlign: "center", top: H * (TALL ? 0.13 : 0.06) }} /></AbsoluteFill>;
+    }
+    const name = names[0], ratio = dims[name] || 1, s = faces(g.pop, g.ink)[(k + 1) % 3], key = beat.keys[0], text = bare(key.map((w) => w.text).join(" ")), at = key[0].at, first = beat.words.indexOf(key[0]), before = beat.words.slice(0, first), after = beat.words.slice(first + key.length), em = TALL ? 70 : 64;
+    const slim = ratio < 0.8, h = Math.min(H * (TALL ? (slim ? 0.72 : 0.56) : slim ? 1.32 : 0.93), (W * (TALL ? 0.94 : 0.56)) / ratio), w = h * ratio, cx = TALL ? W / 2 : W * 0.93 - Math.max(w / 2, W * 0.13), come = (t: number) => go(t, [beat.from - 1, beat.from + 10], [W * 0.62, 0], slow) - (t - beat.from) * 0.35, vx = come(f + 0.5) - come(f - 0.5), y = TALL ? (slim ? H * 0.42 : H * 0.9 - h) : slim ? H * 0.05 : ratio > 1.25 ? (H - h) * 0.62 : H - h + H * 0.012;
+    // The word may reach behind the picture, but not by more than a letter or so.
+    const room = TALL ? W * 0.88 : cx - w * (ratio > 1.25 ? 0.42 : 0.3) - W * 0.05, size = ok ? Math.min(H * (TALL ? 0.2 : 0.42), room / wideOf(text, s)) : 10, top = TALL ? H * 0.2 : H * 0.5 - size * 0.5;
+    return (
+      <AbsoluteFill style={{ background: g.back }}>
+        <svg width={0} height={0} style={{ position: "absolute" }}><filter id="fast" x="-20%" width="140%"><feGaussianBlur stdDeviation={`${Math.abs(vx) * 0.25} 0`} /></filter></svg>
+        {ok && full && <Big text={text} s={s} em={size} at={at} style={{ left: W * 0.05 + (f - at) * 0.1, top }} />}
+        {imgs(name, { height: h, left: cx - w / 2, top: y, opacity: full ? 1 : 0, transform: `translateX(${come(f)}px) scale(${1.0 + (f - beat.from) * 0.0006})`, transformOrigin: "50% 100%", filter: Math.abs(vx) > 5 ? "url(#fast)" : undefined })}
+        {before.length > 0 && <Little words={before} em={em} kind={k} style={{ color: g.ink, left: W * 0.055, maxWidth: TALL ? W * 0.88 : room, bottom: H - top + em * 0.1 }} />}
+        {after.length > 0 && <Little words={after} em={em} kind={k + 1} style={{ color: g.ink, left: W * 0.055, maxWidth: TALL ? W * 0.88 : room, top: top + size * 0.98 }} />}
+      </AbsoluteFill>
+    );
+  };
+
+  /** A new part of the talk: its number, alone on one colour. */
+  const Chapter: React.FC<{ beat: Ready }> = ({ beat }) => {
+    const f = useCurrentFrame(), ok = useType(), g = ground(beat), k = go(f, [beat.from, beat.from + 9], [0, 1]), t = String(beat.nr), s = faces(g.pop)[2];
+    return <AbsoluteFill style={{ background: g.back }}>{ok && <div style={{ position: "absolute", left: 0, right: 0, textAlign: "center", top: H * (TALL ? 0.44 : 0.46), transform: `translateY(-50%) scale(${1.25 - 0.25 * k})`, opacity: k, ...css(s), fontSize: H * (TALL ? 0.34 : 0.62) }}>{t}</div>}<Little words={beat.words} em={TALL ? 70 : 60} kind={1} style={{ color: g.ink, left: 0, right: 0, textAlign: "center", bottom: H * (TALL ? 0.2 : 0.07) }} /></AbsoluteFill>;
+  };
+  /** The fine grain of a print, over everything. */
+  const Grain: React.FC = () => { const f = useCurrentFrame(); return <AbsoluteFill style={{ mixBlendMode: "multiply", opacity: 0.16 }}><svg width={W} height={H}><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed={Math.floor(f / 2) % 9} /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -0.45" /></filter><rect width={W} height={H} filter="url(#grain)" /></svg></AbsoluteFill>; };
+
   // ---- the camera on the person
   const face = heard.face, SW = heard.width, SH = heard.height, cover = Math.max(W / SW, H / SH);
   const view = (f: number, b: Ready): View => {
@@ -160,7 +255,7 @@ export const talk = (heard: Heard, plan: Plan) => {
   const place = (f: number, b: Ready): View => {
     const i = Math.min(LAST - 1, Math.max(0, Math.round(f))), mid = Math.round((b.from + b.to) / 2), free = b.as === "map", near = b.near ?? (free ? 0.8 : 1.15), high = (TALL ? 0.19 : 0.25) * H;
     const come = b.from && !(heard.cut && b.prev && (lit(b.prev) !== lit(b))) ? go(f, [b.from, b.from + 9], [1.07, 1]) : 1, z = Math.min(cover * 2.4, Math.max(free ? 0 : cover * 1.02, (near * high) / (face.h[mid] * SH))) * come * (1 + 0.045 * ((f - b.from) / Math.max(60, b.to - b.from)));
-    const wantX = TALL || free ? 0.5 : face.x[mid] > 0.5 ? 0.67 : 0.33, wantY = free ? (TALL ? 0.5 : 0.45) : TALL ? (b.as === "side" ? 0.58 : ["behind", "crowd", "card", "tags"].includes(b.as) ? 0.5 : 0.42) : 0.4;
+    const wantX = TALL || free ? 0.5 : b.as === "around" ? 0.53 : face.x[mid] > 0.5 ? 0.67 : 0.33, wantY = free ? (TALL ? 0.5 : 0.45) : TALL ? (b.as === "side" ? 0.58 : ["behind", "around", "crowd", "card", "tags"].includes(b.as) ? 0.5 : 0.42) : 0.4;
     let x = wantX * W - face.x[i] * SW * z, y = wantY * H - face.y[i] * SH * z;
     // Someone who is cut out may stand beside the edge of their own picture: the dark room behind them goes on. Not where that edge cuts through a shoulder.
     const gapX = heard.cut && !TALL && Math.abs(face.x[mid] - 0.5) < 0.22 ? 0.2 * W : 0, gapY = heard.cut ? (TALL ? 0.4 : 0.12) * H : 0;
@@ -193,12 +288,12 @@ export const talk = (heard: Heard, plan: Plan) => {
       p.putImageData(c, 0, 0);
     }, [v.x, v.y, v.z, part, light, !over]);
     const fade = light ? `linear-gradient(to top, transparent ${H - Math.min(H, v.end)}px, #000 ${H - Math.min(H, v.end) + H * 0.16}px)` : undefined;
-    const grey = light ? go(f, [beat.from, beat.from + 9], [beat.prev && seen(beat.prev) ? 0 : 1, 1]) : 0, look = light ? `grayscale(${grey}) contrast(${1.05 + 0.07 * grey}) brightness(${1 + 0.04 * grey})` : "contrast(1.05) saturate(1.02)";
+    const grey = light ? go(f, [beat.from, beat.from + 9], [beat.prev && seen(beat.prev) ? 0 : 1, 1]) : 0, look = light ? `grayscale(${grey}) contrast(${1.05 + 0.07 * grey}) brightness(${1 + 0.04 * grey})` : plan.look === "print" ? "grayscale(1) contrast(1.16) brightness(1.03)" : "contrast(1.05) saturate(1.02)";
     return (
       <AbsoluteFill style={{ background: over ? undefined : light ? paper : "#0c0c0e" }}>
         <OffthreadVideo src={staticFile(plan.clip)} muted onVideoFrame={draw} style={{ position: "absolute", width: 2, height: 2, opacity: 0 }} />
         {over ? null : light ? <Shine /> : <>
-          <canvas ref={back} width={W} height={H} style={{ position: "absolute", transform: "scale(1.012)", filter: heard.cut ? "brightness(0.42) saturate(0.6) contrast(1.06) blur(3px)" : "brightness(0.8) contrast(1.05)" }} />
+          <canvas ref={back} width={W} height={H} style={{ position: "absolute", transform: "scale(1.012)", filter: heard.cut ? `brightness(0.42) saturate(${plan.look === "print" ? 0 : 0.6}) contrast(1.06) blur(3px)` : `brightness(0.8) contrast(1.05) saturate(${plan.look === "print" ? 0 : 1})` }} />
           <AbsoluteFill style={{ background: `radial-gradient(ellipse 75% 85% at ${v.fx}px ${v.fy}px, transparent 30%, rgba(8,8,11,0.62) 100%)` }} />{behind}</>}
         {children}
         {over && <svg width={0} height={0} style={{ position: "absolute" }}><filter id="smear" x="-20%" width="140%" y="-20%" height="140%"><feGaussianBlur stdDeviation={`${Math.abs(over.vx ?? 0) * 0.22} ${Math.abs(over.vy ?? 0) * 0.22}`} /></filter></svg>}
@@ -281,7 +376,7 @@ export const talk = (heard: Heard, plan: Plan) => {
     const move = (t: number) => groups.current.forEach((g, i) => { if (!g) return; const k = go(t, [at[i] - 7, at[i] + 2], [1, 0], (q) => 1 - (1 - q) ** 2), hop = Math.max(0, Math.sin(Math.min(1, Math.max(0, (t - at[i] - 2) / 7)) * Math.PI)) * 0.06; g.position.y = k * 3.6 + hop; g.rotation.y = -0.35 + (t - at[i]) * 0.006 + k * 1.2; g.visible = t > at[i] - 7; });
     return (
       <Light>
-        <Stage pose={pose} move={move} blur={0.035}>{(t) => beat.show.map((s, i) => <group key={i} position-x={x(i)}><Touch k={go(t, [at[i] - 7, at[i] + 2], [0, 1])} wide={s === "pin" || s === "person" || s === "bulb" ? 1 : s === "team" || s === "coins" ? 2.4 : 1.8} /><group ref={(g) => { groups.current[i] = g; }}><Thing name={s} accent={accent} t={t - at[i]} /></group></group>)}</Stage>
+        <Stage pose={pose} move={move} blur={0.035}>{(t) => (beat.show as ThingName[]).map((s, i) => <group key={i} position-x={x(i)}><Touch k={go(t, [at[i] - 7, at[i] + 2], [0, 1])} wide={s === "pin" || s === "person" || s === "bulb" ? 1 : s === "team" || s === "coins" ? 2.4 : 1.8} /><group ref={(g) => { groups.current[i] = g; }}><Thing name={s} accent={accent} t={t - at[i]} /></group></group>)}</Stage>
         {beat.keys.map((k, i) => { const s = spot(new THREE.Vector3(x(i), 0, 0.75), pose, f); return <div key={i} style={{ position: "absolute", left: s.x, top: s.y + (TALL ? 24 : 0), transform: "translateX(-50%)", color: INK, whiteSpace: "nowrap" }}><Text words={k.map((w) => ({ ...w, text: bare(w.text) }))} em={n === 1 ? 108 : TALL ? 92 : 84} keyEm={1} keyColor={n === 1 ? accent : undefined} style={{ textWrap: "nowrap" }} /></div>; })}
         {lead.length > 1 && <Low words={lead} dark top />}
       </Light>
@@ -309,9 +404,7 @@ export const talk = (heard: Heard, plan: Plan) => {
   /** Figures walk about, and at the key word they run together and form it. */
   const Form: React.FC<{ beat: Ready }> = ({ beat }) => {
     const f = useCurrentFrame(), at = beat.keys[0][0].at, drive = useRef<(t: number) => void>(() => {}), text = bare(beat.keys[0].map((w) => w.text).join(" ")).toUpperCase();
-    const [font, setFont] = useState(false), [hold] = useState(() => delayRender("the letters the figures stand on"));
-    useLayoutEffect(() => { typefaces.then(() => setFont(true)); }, []);
-    useLayoutEffect(() => { if (font) continueRender(hold); }, [font, hold]);
+    const font = useType();
     const plan = useMemo(() => {
       if (!font) return null;
       const c = document.createElement("canvas"), x = c.getContext("2d")!, S = 200, name = `800 ${S}px "Host Grotesk"`; x.font = name;
@@ -421,6 +514,9 @@ export const talk = (heard: Heard, plan: Plan) => {
   const Part: React.FC<{ b: Ready }> = ({ b }) => {
     if (b.as === "things") return <Things beat={b as As<"things">} />;
     if (b.as === "many") return <Many beat={b as As<"many">} />;
+    if (b.as === "around") return <><Speaker beat={b}>{b.keys.length > 0 && <Around beat={b} part="behind" />}</Speaker><Around beat={b} part="front" /></>;
+    if (b.as === "picture") return <Picture beat={b} />;
+    if (b.as === "chapter") return <Chapter beat={b} />;
     if (b.as === "form") return <Form beat={b} />;
     if (b.as === "scale") return <Scale beat={b} />;
     if (b.as === "phone") return <Phones beat={b} />;
@@ -433,7 +529,7 @@ export const talk = (heard: Heard, plan: Plan) => {
   };
   /** The person walks out of the picture through the new room, and comes back in before their own room is there. */
   const Walk: React.FC<{ b: Ready }> = ({ b }) => {
-    const f = useCurrentFrame(), { prev: p, next: n } = b, IN = 7, OUT = 11;
+    const f = useCurrentFrame(), { prev: p, next: n } = b, print = plan.look === "print", IN = print ? 0 : 7, OUT = print ? 8 : 11;
     if (!heard.cut || seen(b)) return null;
     const quick = (q: number) => q * q * (1.6 * q - 0.6), slow = (q: number) => 1 - (1 - q) ** 2.6;
     if (p && seen(p) && b.as === "phone" && f < b.from + 15) {
@@ -447,7 +543,7 @@ export const talk = (heard: Heard, plan: Plan) => {
   };
   const Film: React.FC = () => {
     const f = useCurrentFrame(), b = beats.find((x) => f >= x.from && f < x.to) ?? beats[beats.length - 1];
-    return <AbsoluteFill style={{ background: "#0c0c0e" }}><Audio src={staticFile(plan.clip)} />{sounds.map(([s, at, v], i) => <Sequence key={i} from={Math.max(0, at)}><Audio src={staticFile(`talk/${s}.wav`)} volume={v} /></Sequence>)}<Part key={b.from} b={b} /><Walk b={b} /></AbsoluteFill>;
+    return <AbsoluteFill style={{ background: "#0c0c0e" }}><Audio src={staticFile(plan.clip)} />{sounds.map(([s, at, v], i) => <Sequence key={i} from={Math.max(0, at)}><Audio src={staticFile(`talk/${s}.wav`)} volume={v} /></Sequence>)}<Part key={b.from} b={b} /><Walk b={b} />{plan.look === "print" && <Grain />}</AbsoluteFill>;
   };
   return { Film, size };
 };

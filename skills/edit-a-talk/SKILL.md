@@ -42,6 +42,9 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 |---|---|---|
 | `low` | the person, words below | the calm parts |
 | `side` | the person, large words in the free space | a question, a thought |
+| `around` | small words left and right of the face at the height of the eyes, the key word large behind the head. Nothing at the bottom | the heart of the print look; also without a key word |
+| `picture` | a cut-out picture on one flat colour, the key word behind it: `show: "thinker"`. Several (`show: ["a", "b"]`) come up one after the other, one for each key word. `on`: `accent`, `paper` or `ink`, else they take turns | anything one can see: a thing, a person of history, a place |
+| `chapter` | the number of a new part, alone on one colour: `nr: 1` | "first of all", "and lastly" |
 | `behind` | the key word behind the person, the shorter the larger: `850` is huge, `Perseverance` is not. `count: true` counts up to a number, `light: true` puts them in black and white in the bright room | the one word that matters |
 | `crowd` | as `behind`, and hundreds of figures rise out of the dark behind the person. `count: true` works here too | a team, customers, everybody |
 | `tags` | each key word becomes a label beside the person | two to four things in a row |
@@ -58,6 +61,20 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 `things`, `many`, `form`, `scale`, `phone`, `list`, `map` and `knot` play in a bright, empty room. When the person is cut out they walk out of the picture through that room and come back by themselves. Everywhere else the person stays in colour and their background gets dark, so that the words can be read.
 
 Objects: `rock drill pin person team tower papers coins clock phone box bulb`.
+
+Two looks. Choose one for the whole talk:
+
+- **clay** (nothing to write): the person in colour, a bright room with clay objects. For products, work, numbers.
+- **print** (`look: "print"`): the person in black and white, one light accent colour, grain, changing lettering, hard cuts. For opinions, stories, advice. Use `around` for most beats and `picture` for every third or so; leave the clay objects out. The accent has to be light enough for black letters, for example `#9fb6ff`, `#d8f36a`, `#ff9d7a`.
+
+Pictures for the print look: find an image the person may use, then cut it out. It turns black and white by itself.
+
+```
+python3 films/talk/picture.py thinker.jpg my-talk thinker
+python3 films/talk/picture.py stones.jpg my-talk stone --at 0.5,0.4
+```
+
+`--at` picks one thing out of many. When it is small in the image, crop the image first. Free sources: museums with open access (the Cleveland Museum of Art marks its free works CC0), NASA, the person's own photos. Write down where each one comes from. No pictures of private people, and nobody famous who seems to recommend something. Without a Mac, put PNG files with a transparent background into `films/public/talks/my-talk/`.
 
 How a good plan looks:
 
