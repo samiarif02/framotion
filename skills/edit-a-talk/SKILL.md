@@ -1,0 +1,91 @@
+---
+name: edit-a-talk
+description: Edit a plain video of someone talking to the camera (UGC, selfie video, talking head, podcast clip, founder video) into a finished reel. Use when someone gives a video of a person speaking and wants it edited, wants captions word by word, big words behind the person, motion graphics or cutaways that show what is said, or wants pauses and slips cut out. Works on their own computer and keeps their real voice and face.
+---
+
+# Edit a talk
+
+Someone gives you a video of a person talking. You give back an edit in which every picture shows the word that is being said. The tool listens, finds the time of every word, cuts the person out and places the sounds. Your work is what a tool can't do: understand what the person says, and decide what each phrase becomes.
+
+## 1. Get ready, once
+
+You need Node.js 18 or newer, Python 3, `ffmpeg` and `whisper-cli` (on a Mac: `brew install ffmpeg whisper-cpp`) and a model for it, best `ggml-large-v3-turbo.bin` (1.6 GB) from https://huggingface.co/ggerganov/whisper.cpp. Tell the person before you load anything that big. Then, in the folder where the edits shall live (`ada` stands for the person who will say yes):
+
+```
+npx -y framotion setup --approver ada
+npx -y framotion films
+```
+
+The person is cut out with what macOS has built in. On Windows and Linux the words can't stand behind them, and everything else works. Whoever has a black and white film of the person (white where they are) can pass it with `--matte`.
+
+## 2. Listen first
+
+```
+python3 films/talk/prepare.py video.mov my-talk --model ggml-large-v3-turbo.bin --words
+```
+
+This prints every word with its second. Read it as an editor: where does it really start? Is a sentence said twice? Which half minute is the strongest? Then prepare it, and leave out what is weak with `--drop` (seconds of the original video, as often as you need it). Long pauses go by themselves.
+
+```
+python3 films/talk/prepare.py video.mov my-talk --model ggml-large-v3-turbo.bin --drop 0-3.2 --drop 41-55
+```
+
+Never cut so that the person says something they did not mean. To cut again later, delete `films/src/my-talk.film.tsx` first, or the old plan stays.
+
+A name is spelled wrong? Correct it in `films/src/talks/my-talk.json`.
+
+## 3. Write the plan
+
+Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in its order, cut into beats. Never write a time: a beat starts when its first word is said. `*stars*` make a key word. Change where the beats begin and end, and what each one becomes (`as`):
+
+| `as` | What one sees | For |
+|---|---|---|
+| `low` | the person, words below | the calm parts |
+| `side` | the person, large words in the free space | a question, a thought |
+| `behind` | the key word huge behind the person. `count: true` counts up to a number, `light: true` puts them in black and white in a bright room | the one word that matters |
+| `tags` | each key word becomes a label beside the person | two to four things in a row |
+| `card` | a number beside the person that moves: `title`, `from`, `to`, `unit` | money, time, amounts |
+| `things` | an object for each key word: `show: ["clock", "coins"]` | anything one can touch |
+| `many` | one becomes hundreds: `of: "sign"` or `"person"` | a lot, everybody, more |
+| `list` | a list that gets ticked: `items` | work, steps, plans |
+| `map` | the person in the middle, lines to `items` | what belongs together |
+| `knot` | a tangle that is pulled straight | a problem and its solution |
+
+Objects: `rock drill pin person team tower papers coins clock phone box bulb`.
+
+How a good plan looks:
+
+- **Show the word, not the topic.** "I lost three hours" is a clock on "three hours", not a sad face. No picture says it? Then the person says it better: `low`.
+- **The first beat is the strongest one.** `behind` with the word that makes people stay.
+- **Change every one to three seconds, and come back to the person.** About half of the time belongs to their face. Never more than two bright rooms in a row, never the same kind twice in a row except `low`.
+- **One key word for each beat**, except in `tags` and `things`. It is the word the person leans on.
+- **Move the camera** with `near`: 1 is far, 1.5 is close. Close for what is personal.
+- **Only what was said.** Items, titles and numbers come from the voice or from the person. Never invent a number.
+- `accent` is the colour of the person or their brand. One colour is enough.
+
+```
+beats: [
+  { say: "I lost *three hours* every single day", as: "behind" },
+  { say: "to *email,* *meetings* and *paperwork.*", as: "things", show: ["phone", "team", "papers"] },
+  { say: "And honestly? I thought that was normal.", as: "low", near: 1.45 },
+]
+```
+
+## 4. Render, check, look
+
+```
+npx -y framotion render my-talk
+npx -y framotion qc my-talk
+```
+
+A plan that does not fit stops with the beat and the reason, for example that a word stands too short to be read. Then open `my-talk/look.jpg` and look at every moment: Is a word cut off or on top of the face? Does each picture show what is said there? Is the cut-out clean around the hair? Change the plan and render again until you would post it yourself.
+
+## 5. The person decides
+
+It is their face and their voice. `npx -y framotion ask my-talk` prints a link; they watch it with sound and say yes or what to change. Never approve for them and never post it without their yes. Edit videos of other people only when the person has the right to use them.
+
+## If something stops
+
+- `the plan says "x", the voice says "y"`: a word is missing, doubled or in another order. Copy the words as they stand in the json.
+- `no face found`: the person is too small or turned away. Take another part of the video.
+- The background is busy or the light is poor, and the cut-out flickers: use `low` and `side`, and leave out `behind` and `map`.

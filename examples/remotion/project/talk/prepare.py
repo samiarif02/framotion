@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""A plain video of someone talking -> all that the edit needs. Everything happens on this computer, nothing is sent anywhere.
+
+  python3 prepare.py my-video.mov ada --model ggml-large-v3-turbo.bin
+
+It listens to every word, takes out long pauses, cuts the person out, follows the face, and writes a first plan:
+  src/ada.film.tsx        the plan: change this one
+  src/talks/ada.json      the words with their times. A name was misheard? Correct it here, and the captions are right.
+  public/talks/ada/       the picture and the voice
+  ada/spec.json           in the folder where you are: so `framotion render ada` and `framotion qc ada` work
+Needs ffmpeg and whisper-cli (whisper.cpp). The person is cut out with what macOS has built in; elsewhere bring your own black and white film with --matte."""
+import argparse, json, math, os, pathlib, platform, re, shutil, subprocess as sp, sys, tempfile, time
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument("video"); p.add_argument("name", help="small letters, numbers and -")
+p.add_argument("--model", default=os.environ.get("WHISPER_MODEL"), help="a whisper.cpp model, large-v3-turbo is best")
+p.add_argument("--language", default="auto")
+p.add_argument("--shape", choices=["portrait", "landscape"], help="as the video, when you say nothing")
+p.add_argument("--drop", action="append", default=[], metavar="FROM-TO", help="seconds of the video that go: a slip, a second try. Can stand several times")
+p.add_argument("--pause", type=float, default=0.45, help="pauses longer than this are cut to it (0: keep all)")
+p.add_argument("--matte", help="a film as long as the finished cut, white where the person is")
+p.add_argument("--words", action="store_true", help="only listen, print the words with their seconds, and stop")
+o = p.parse_args(); here = pathlib.Path(__file__).resolve().parent; proj = here.parent; FPS = 30; began = time.time()
+def fail(t): sys.exit("prepare: " + t)
+def run(*c):
+    r = sp.run([str(x) for x in c], capture_output=True, text=True, errors="replace")
+    if r.returncode: fail(f"{c[0]} stopped: {(r.stderr.strip() or r.stdout.strip())[-600:]}")
+    return r.stdout
+say = lambda t: print(f"[{time.time() - began:4.0f} s] {t}", flush=True)
+if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", o.name): fail("the name takes small letters, numbers and -")
+if not pathlib.Path(o.video).is_file(): fail(f"{o.video}: there is no such file")
+for t in ("ffmpeg", "ffprobe", "whisper-cli"):
+    if not shutil.which(t): fail(f"{t} is not installed" + (". On a Mac: brew install whisper-cpp" if t == "whisper-cli" else ""))
+if not o.model or not pathlib.Path(o.model).expanduser().is_file(): fail("give a whisper.cpp model with --model, for example ggml-large-v3-turbo.bin from https://huggingface.co/ggerganov/whisper.cpp")
+model = pathlib.Path(o.model).expanduser(); mac = platform.system() == "Darwin"
+probe = json.loads(run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", o.video)); kinds = [s["codec_type"] for s in probe["streams"]]
+if "video" not in kinds or "audio" not in kinds: fail("the video needs a picture and a voice")
+if float(probe["format"]["duration"]) > 600: fail("this video is longer than ten minutes. Cut out the best minute first")
+hdr = next(s for s in probe["streams"] if s["codec_type"] == "video").get("color_transfer") in ("arib-std-b67", "smpte2084")
+
+with tempfile.TemporaryDirectory() as d:
+    d = pathlib.Path(d); src = o.video
+    if hdr:  # phones film brighter than a normal screen shows
+        if not mac: fail("this is an HDR video. Export it as SDR first")
+        say("HDR video: making normal colours"); run("avconvert", "--source", o.video, "--preset", "Preset1920x1080", "--output", d / "sdr.mov", "--replace"); src = d / "sdr.mov"
+    # ---- listen
+    run("ffmpeg", "-v", "error", "-y", "-i", src, "-vn", "-ac", "1", "-ar", "16000", d / "a.wav")
+    say("listening"); preset = re.sub(r"^ggml-|\.bin$|-q\d.*$", "", model.name).replace("-", ".")
+    known = {"tiny", "tiny.en", "base", "base.en", "small", "small.en", "medium", "medium.en", "large.v1", "large.v2", "large.v3", "large.v3.turbo"}
+    exact = ["-dtw", preset, "-nfa"] if preset in known else []
+    run("whisper-cli", "-m", model, "-f", d / "a.wav", "-l", o.language, *exact, "-ojf", "-np", "-of", d / "a")
+    words = []
+    for s in json.loads((d / "a.json").read_bytes().decode("utf8", "replace"))["transcription"]:
+        for t in s["tokens"]:
+            w = t["text"]
+            if w.startswith(("[_", "<|")) or not w.strip(): continue
+            at = t["t_dtw"] / 100 - .05 if t.get("t_dtw", -1) >= 0 else t["offsets"]["from"] / 1000
+            if w.startswith(" ") or not words: words.append([w.strip(), max(0, at)])
+            else: words[-1][0] += w
+    words = [w for w in words if any(c.isalnum() for c in w[0])]
+    if not words: fail("there are no words in this video")
+    if o.words:
+        for i in range(0, len(words), 10): print(f"{words[i][1]:7.2f}  " + " ".join(w for w, _ in words[i:i + 10]))
+        sys.exit()
+    # ---- what stays
+    total = float(run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", d / "a.wav")); gone = []
+    for x in o.drop:
+        m = re.fullmatch(r"([\d.]+)-([\d.]+)", x)
+        if not m or float(m[1]) >= float(m[2]): fail(f"--drop {x}: write two seconds, like 12.4-15")
+        gone.append((float(m[1]), float(m[2])))
+    said = [w for w in words if not any(a <= w[1] < b for a, b in gone)]
+    if not said: fail("nothing is left after --drop")
+    r = sp.run(["ffmpeg", "-v", "info", "-i", str(d / "a.wav"), "-af", "highpass=f=90,loudnorm=I=-16,silencedetect=n=-36dB:d=0.3", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
+    quiet = list(zip([max(0, float(x)) for x in re.findall(r"silence_start: (-?[\d.]+)", r)], [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r)] + [total]))
+    start = max(0, said[0][1] - .3); ends = [a for a, b in quiet if a > said[-1][1] + .1]; end = min(total, (ends[0] if ends else total) + .55)
+    gone += [(0, start), (end, total + 1)]
+    if o.pause: gone += [(a + o.pause * .45, b - o.pause * .55) for a, b in quiet if b - a > o.pause + .1 and a > start and b < end]
+    keep, at = [], 0.0
+    for a, b in sorted(gone):
+        if a - at > .08: keep.append((round(at * FPS) / FPS, round(a * FPS) / FPS))
+        at = max(at, b)
+    where = lambda t: sum(min(b, max(a, t)) - a for a, b in keep)
+    words = [[w, round(where(t), 2)] for w, t in said]
+    say(f"{len(words)} words, {total:.1f} s become {sum(b - a for a, b in keep):.1f} s in {len(keep)} pieces")
+    # ---- cut, and bring the voice to an even level
+    size = f"fps={FPS},scale='if(gte(iw,ih),min(1920,iw),-2)':'if(gte(iw,ih),-2,min(1920,ih))',setsar=1,format=yuv420p"
+    parts = "".join(f"[v{i}]trim={a:.4f}:{b:.4f},setpts=PTS-STARTPTS[p{i}];[s{i}]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={max(0, b - a - .012):.4f}:d=0.012[q{i}];" for i, (a, b) in enumerate(keep)); n = len(keep)
+    graph = (f"[0:v]{size},split={n}" + "".join(f"[v{i}]" for i in range(n)) + f";[0:a]aresample=48000,asplit={n}" + "".join(f"[s{i}]" for i in range(n)) + ";" + parts + "".join(f"[p{i}][q{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][w];[w]highpass=f=70,loudnorm=I=-15:TP=-2:LRA=9[a]")
+    run("ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-ar", "48000", "-c:a", "pcm_s16le", d / "c.mov"); say("cut")
+    W, H, n = map(int, run("ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=width,height,nb_read_packets", "-of", "csv=p=0", d / "c.mov").strip().strip(",").split(","))
+    # ---- the person and the face
+    seen, matte = [], pathlib.Path(o.matte) if o.matte else None
+    if mac and shutil.which("swiftc"):
+        tool = pathlib.Path.home() / ".framotion" / "matte"; tool.parent.mkdir(exist_ok=True)
+        if not tool.exists() or tool.stat().st_mtime < (here / "matte.swift").stat().st_mtime: run("swiftc", "-O", here / "matte.swift", "-o", tool)
+        seen = [list(map(float, l.split())) for l in run(tool, d / "c.mov", d / "m.mov").splitlines()]; matte = matte or d / "m.mov"; say("person cut out")
+    elif mac: say("the person is not cut out: that needs Apple's command line tools (xcode-select --install)")
+    face = {round(t * FPS): (x + w / 2, y + h / 2, h) for t, x, y, w, h in seen}; keys = sorted(face)
+    if seen is not None and not keys: say("no face found: I take the middle of the picture"); face, keys = {0: (.5, .4, .24 if H >= W else .3)}, [0]
+    j, near = 0, []
+    for i in range(n):
+        while j + 1 < len(keys) and abs(keys[j + 1] - i) <= abs(keys[j] - i): j += 1
+        near.append(face[keys[j]])
+    bell = [math.exp(-(k / 7) ** 2 / 2) for k in range(-14, 15)]
+    soft = lambda c: [round(sum(bell[k + 14] * near[min(n - 1, max(0, i + k))][c] for k in range(-14, 15)) / sum(bell), 4) for i in range(n)]
+    out = proj / "public" / "talks" / o.name; out.mkdir(parents=True, exist_ok=True); (proj / "src" / "talks").mkdir(exist_ok=True)
+    # The picture above, the person as a white shape below: one file, so they can never drift apart.
+    both = ["-i", matte, "-filter_complex", f"[1]fps={FPS},scale={W}:{H},format=yuv420p[m];[0:v][m]vstack=shortest=1[v]", "-map", "[v]"] if matte else ["-map", "0:v"]
+    run("ffmpeg", "-v", "error", "-y", "-i", d / "c.mov", *both, "-map", "0:a", "-c:a", "aac", "-b:a", "192k", "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-g", "15", "-pix_fmt", "yuv420p", out / "talk.mp4")
+(proj / "src" / "talks" / f"{o.name}.json").write_text(json.dumps({"width": W, "height": H, "fps": FPS, "frames": n, "cut": bool(matte), "face": {"x": soft(0), "y": soft(1), "h": soft(2)}, "words": words}, ensure_ascii=False).replace('"words": ', '\n"words": ').replace("], [\"", "],\n[\"") + "\n")
+
+# ---- a first plan, so that there is something to change
+film = proj / "src" / f"{o.name}.film.tsx"; shape = o.shape or ("portrait" if H > W else "landscape")
+if film.exists(): say(f"{film.name} is there already, I leave it as it is")
+else:
+    lines, now = [], []
+    for w, t in words:
+        now.append(w)
+        if re.search(r"[.!?]$", w) or len(now) >= 9 or (len(now) >= 4 and w.endswith((",", ";", ":"))): lines.append(now); now = []
+    if now: lines.append(now)
+    if len(lines) > 1 and len(lines[-1]) < 3: lines[-2] += lines.pop()
+    beats = "\n".join("    { say: " + json.dumps(" ".join(l), ensure_ascii=False) + ', as: "' + ("side" if i % 3 == 2 else "low") + f'", near: {[1.15, 1.4, 1.25][i % 3]} }},' for i, l in enumerate(lines))
+    film.write_text(f'''// The plan of this edit. Every word of the voice stands here once, in its order. `*word*` is a key word. What `as` can be stands in talk.tsx, at `Beat`.
+import {{ talk }} from "./talk";
+import heard from "./talks/{o.name}.json";
+
+const film = talk(heard, {{
+  clip: "talks/{o.name}/talk.mp4",
+  shape: "{shape}",
+  accent: "#ff4a1c",
+  paper: "#dcdedf",
+  beats: [
+{beats}
+  ],
+}});
+export default film.Film;
+export const size = film.size;
+''')
+spec = pathlib.Path(o.name) / "spec.json"
+if not spec.exists() and pathlib.Path.cwd().resolve() not in (proj, here):
+    spec.parent.mkdir(exist_ok=True); w, h = (1080, 1920) if shape == "portrait" else (1920, 1080)
+    spec.write_text(json.dumps({"version": 1, "kind": "video", "id": o.name, "hook": " ".join(w for w, _ in words[:8]), "content_type": "reel", "template": "talk", "width": w, "height": h, "fps": FPS, "scenes": [{"id": "film", "duration_ms": round(n / FPS * 1000)}], "silent": False,
+        "renderer": {"kind": "remotion", "composition": o.name}, "post": {"caption": "Write your own words here", "link": "", "channels": ["website"]}}, indent=2, ensure_ascii=False) + "\n")
+say(f"done: {n / FPS:.1f} s, {W}x{H}. Now the plan: {film}")
+for i in range(0, len(words), 10): print(f"{words[i][1]:7.2f}  " + " ".join(w for w, _ in words[i:i + 10]))
