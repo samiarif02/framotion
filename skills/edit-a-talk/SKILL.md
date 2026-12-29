@@ -43,15 +43,19 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 | `low` | the person, words below | the calm parts |
 | `side` | the person, large words in the free space | a question, a thought |
 | `behind` | the key word behind the person, the shorter the larger: `850` is huge, `Perseverance` is not. `count: true` counts up to a number, `light: true` puts them in black and white in the bright room | the one word that matters |
+| `crowd` | as `behind`, and hundreds of figures rise out of the dark behind the person. `count: true` works here too | a team, customers, everybody |
 | `tags` | each key word becomes a label beside the person | two to four things in a row |
 | `card` | a number on a card that runs from `from` to `to` when the key word is said. `title` says what is counted, `unit` is optional: `"$"`, `"hours"` | money, time, amounts |
 | `things` | an object for each key word: `show: ["clock", "coins"]` | anything one can touch |
 | `many` | one becomes hundreds: `of: "sign"` or `"person"` | a lot, everybody, more |
+| `form` | figures walk about, and at the key word they run together and form it. Up to 8 letters, upright 5 | the one number of the whole talk |
+| `scale` | two key words: something small (`small`, any object), then a pile that grows until the first one is tiny (`large`: `papers`, `coins` or `tower`) | "we had three, they needed three hundred" |
+| `phone` | the person steps into a phone. `many: true` makes it a wall of phones at the key word | viewers, posts, calls, "everyone who is watching" |
 | `list` | a list that gets ticked: `items` | work, steps, plans |
 | `map` | the person in the middle, lines to `items` | what belongs together |
 | `knot` | a tangle that is pulled straight | a problem and its solution |
 
-`things`, `many`, `list`, `map` and `knot` play in a bright, empty room. Everywhere else the person stays in colour and their background gets dark, so that the words can be read.
+`things`, `many`, `form`, `scale`, `phone`, `list`, `map` and `knot` play in a bright, empty room. When the person is cut out they walk out of the picture through that room and come back by themselves. Everywhere else the person stays in colour and their background gets dark, so that the words can be read.
 
 Objects: `rock drill pin person team tower papers coins clock phone box bulb`.
 
@@ -59,6 +63,7 @@ How a good plan looks:
 
 - **Show the word, not the topic.** "I lost three hours" is a clock on "three hours", not a sad face. No picture says it? Then the person says it better: `low`.
 - **The first beat is the strongest one.** `behind` with the word that makes people stay.
+- **Use the big ones once.** `crowd`, `form`, `scale` and the wall of phones are the moments people remember. One or two in half a minute, on the words that carry the talk; `form` needs 0.9 s to stand.
 - **Change every one to three seconds, and come back to the person.** About half of the time belongs to their face. Never more than two bright rooms in a row, never the same kind twice in a row except `low`.
 - **A key word needs at least half a second** before the next beat begins. When the person hurries on, take the next words into the same beat.
 - **One key word for each beat**, except in `tags` and `things`. It is the word the person leans on.
@@ -91,4 +96,4 @@ It is their face and their voice. `npx -y framotion ask my-talk` prints a link; 
 
 - `the plan says "x", the voice says "y"`: a word is missing, doubled or in another order. Copy the words as they stand in the json.
 - `no face found`: the person is too small or turned away. Take another part of the video.
-- The background is busy or the light is poor, and the cut-out flickers: use `low` and `side`, and leave out `behind` and `map`.
+- The background is busy or the light is poor, and the cut-out flickers: use `low` and `side`, and leave out `behind`, `crowd` and `map`.

@@ -124,10 +124,10 @@ export const Thing: React.FC<{ name: ThingName; accent: string; t: number }> = (
 };
 
 /** A sign or a figure, many times. `grown` says how far number i is out of the floor. The first one has the accent colour. */
-export const Field: React.FC<{ of: "sign" | "person"; at: [number, number][]; grown: (i: number) => number; accent: string }> = ({ of, at, grown, accent }) => {
+export const Field: React.FC<{ of: "sign" | "person"; at: [number, number][]; grown: (i: number) => number; accent: string; tint?: (i: number) => boolean }> = ({ of, at, grown, accent, tint = (i) => !i }) => {
   const parts = useMemo(() => {
     const make = (g: THREE.BufferGeometry, color: (i: number) => string) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#fff", roughness: 0.8 }), at.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; at.forEach((_, i) => m.setColorAt(i, new THREE.Color(color(i)))); return m; };
-    if (of === "person") { const [a, b] = figure(); return [make(a, () => "#b4b6b9"), make(b, (i) => (i ? "#b4b6b9" : accent))]; }
+    if (of === "person") { const [a, b] = figure(); return [make(a, () => "#b4b6b9"), make(b, (i) => (tint(i) ? accent : "#b4b6b9"))]; }
     const post = new THREE.CylinderGeometry(0.022, 0.022, 0.62, 12); post.translate(0, 0.31, 0);
     const plate = new RoundedBoxGeometry(0.72, 0.26, 0.05, 4, 0.024); plate.translate(0, 0.72, 0.01);
     const word = new THREE.BoxGeometry(1, 0.05, 0.01); word.translate(0.5, 0.765, 0.034); const small = new THREE.BoxGeometry(0.62, 0.026, 0.01); small.translate(0.31, 0.685, 0.034);
@@ -142,4 +142,38 @@ export const Field: React.FC<{ of: "sign" | "person"; at: [number, number][]; gr
   });
   parts.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
   return <>{parts.map((m, i) => <primitive key={i} object={m} />)}</>;
+};
+
+export type Spot = { x: number; z: number; y?: number; turn?: number; on?: number };
+/** Figures that move. `place(i, t)` says where number i is; `on` from 0 to 1 gives it the accent colour. Call `drive.current(t)` for every moment that is drawn. */
+export const Swarm: React.FC<{ n: number; place: (i: number, t: number) => Spot; drive: React.MutableRefObject<(t: number) => void>; accent: string }> = ({ n, place, drive, accent }) => {
+  const parts = useMemo(() => figure().map((g) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#fff", roughness: 0.8 }), n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; }), [n]);
+  drive.current = (t) => {
+    const o = new THREE.Object3D(), grey = new THREE.Color("#b4b6b9"), full = new THREE.Color(accent), c = new THREE.Color();
+    for (let i = 0; i < n; i++) { const p = place(i, t); o.position.set(p.x, p.y ?? 0, p.z); o.rotation.set(0.9 * (p.y ?? 0), p.turn ?? 0, 0); o.updateMatrix(); c.copy(grey).lerp(full, p.on ?? 0); parts.forEach((m) => { m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); }); }
+    parts.forEach((m) => { m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; });
+  };
+  return <>{parts.map((m, i) => <primitive key={i} object={m} />)}</>;
+};
+
+export type PileName = "papers" | "coins" | "tower";
+const PILES = { papers: { n: 300, step: 0.027 }, coins: { n: 112, step: 0.072 }, tower: { n: 118, step: 0.0685 } };
+export const PILE = 8.1; // how high a full pile is
+/** A pile that grows piece by piece, eight times as high as the other things. `grown` from 0 to 1. */
+export const Pile: React.FC<{ of: PileName; grown: number; accent: string }> = ({ of, grown, accent }) => {
+  const { n, step } = PILES[of];
+  const mesh = useMemo(() => {
+    const g = of === "papers" ? new RoundedBoxGeometry(1.24, 0.021, 1.6, 2, 0.004) : of === "coins" ? new THREE.CylinderGeometry(0.62, 0.62, 0.062, 72) : new RoundedBoxGeometry(1.3, 0.092, 1.3, 3, 0.02);
+    const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#fff", roughness: 0.82 }), n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+    for (let i = 0; i < n; i++) m.setColorAt(i, new THREE.Color(of === "tower" ? (i % 2 ? "#6f7174" : i % 24 === 20 ? accent : "#b4b6b9") : i % (of === "papers" ? 41 : 17) === 12 ? accent : of === "papers" ? (i % 3 ? "#dcddde" : "#c3c5c8") : "#b4b6b9"));
+    return m;
+  }, [of, accent, n]);
+  const o = new THREE.Object3D(), wild = of === "tower" ? 0 : of === "coins" ? 0.09 : 0.14;
+  for (let i = 0; i < n; i++) {
+    const k = Math.min(1, Math.max(0, (grown * (n + 14) - i) / 14)), lean = Math.sin(i * step * 1.1) * (of === "tower" ? 0 : 0.07);
+    o.position.set((random(`px${i}`) - 0.5) * wild + lean, (i + 0.5) * step + (1 - k) ** 2 * 1.1, (random(`pz${i}`) - 0.5) * wild); o.rotation.set(0, of === "tower" ? 0 : (random(`pr${i}`) - 0.5) * 0.24 + (1 - k) * 0.8, 0);
+    o.scale.setScalar(k > 0 ? 1 : 0.0001); if (of === "tower" && i % 2) o.scale.multiply(new THREE.Vector3(0.84, 0.5, 0.84)); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  return <primitive object={mesh} />;
 };

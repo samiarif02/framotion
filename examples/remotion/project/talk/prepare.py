@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as d:
     if not said: fail("nothing is left after --drop")
     r = sp.run(["ffmpeg", "-v", "info", "-i", str(d / "a.wav"), "-af", "highpass=f=90,loudnorm=I=-16,silencedetect=n=-36dB:d=0.3", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
     quiet = list(zip([max(0, float(x)) for x in re.findall(r"silence_start: (-?[\d.]+)", r)], [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r)] + [total]))
-    start = max(0, said[0][1] - .3); ends = [a for a, b in quiet if a > said[-1][1] + .1]; end = min(total, (ends[0] if ends else total) + .55)
+    start = max(0, said[0][1] - .1); ends = [a for a, b in quiet if a > said[-1][1] + .1]; end = min(total, min(ends[0] if ends else total, said[-1][1] + 1.2) + .55)  # music may go on after the last word
     gone += [(0, start), (end, total + 1)]
     if o.pause: gone += [(a + o.pause * .45, b - o.pause * .55) for a, b in quiet if b - a > o.pause + .1 and a > start and b < end]
     keep, at = [], 0.0
@@ -103,8 +103,8 @@ with tempfile.TemporaryDirectory() as d:
     bell = [math.exp(-(k / 7) ** 2 / 2) for k in range(-14, 15)]
     soft = lambda c: [round(sum(bell[k + 14] * near[min(n - 1, max(0, i + k))][c] for k in range(-14, 15)) / sum(bell), 4) for i in range(n)]
     out = proj / "public" / "talks" / o.name; out.mkdir(parents=True, exist_ok=True); (proj / "src" / "talks").mkdir(exist_ok=True)
-    # The picture above, the person as a white shape below: one file, so they can never drift apart.
-    both = ["-i", matte, "-filter_complex", f"[1]fps={FPS},scale={W}:{H},format=yuv420p[m];[0:v][m]vstack=shortest=1[v]", "-map", "[v]"] if matte else ["-map", "0:v"]
+    # A smudge that is there for one picture only goes (tmedian). The picture above, the person as a white shape below: one file, so they can never drift apart.
+    both = ["-i", matte, "-filter_complex", f"[1]fps={FPS},scale={W}:{H},format=yuv420p,tpad=start=1:stop=1:start_mode=clone:stop_mode=clone,tmedian=radius=1,setpts=PTS-STARTPTS[m];[0:v][m]vstack=shortest=1[v]", "-map", "[v]"] if matte else ["-map", "0:v"]
     run("ffmpeg", "-v", "error", "-y", "-i", d / "c.mov", *both, "-map", "0:a", "-c:a", "aac", "-b:a", "192k", "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-g", "15", "-pix_fmt", "yuv420p", out / "talk.mp4")
 (proj / "src" / "talks" / f"{o.name}.json").write_text(json.dumps({"width": W, "height": H, "fps": FPS, "frames": n, "cut": bool(matte), "face": {"x": soft(0), "y": soft(1), "h": soft(2)}, "words": words}, ensure_ascii=False).replace('"words": ', '\n"words": ').replace("], [\"", "],\n[\"") + "\n")
 
