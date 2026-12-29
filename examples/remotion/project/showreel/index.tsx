@@ -1,6 +1,6 @@
 // The film at the top of framotion.vercel.app, made only of our own films. Not part of the templates.
 //   npx remotion render showreel/index.tsx Showreel out.mp4 --public-dir=<folder with the films, showreel.m4a and host-grotesk.woff2>
-// Each film hands over to the next in its own way: a beat, a bell, a runway, a knock, a light, and at the end all of them at once.
+// Each film hands over to the next in its own way: a beat, a bell, a runway, a knock, a shutter, a light, and at the end all of them at once.
 import React from "react";
 import { AbsoluteFill, Audio, Composition, continueRender, delayRender, OffthreadVideo, registerRoot, Sequence, staticFile, useCurrentFrame } from "remotion";
 
@@ -34,7 +34,7 @@ const cuts: Cut[] = [
   { film: "again", from: 188, start: 272, long: 80, enter: { how: "slats", long: 18 } },
   { film: "lull", from: 254, start: 222, long: 68, enter: { how: "lift", long: 14 } },
   { film: "knock-twice", from: 304, start: 34, long: 102, tall: "#8d86a0", enter: { how: "push", long: 16 } },
-  { film: "open", from: 388, start: 82, long: 72, enter: { how: "hole", long: 16, x: 50, y: 40 } },
+  { film: "still", from: 388, start: 101, long: 72, enter: { how: "hole", long: 16, x: 50, y: 40 } },
   { film: "linger", from: 444, start: 84, long: 62, tall: "#2a2320", enter: { how: "slats", long: 16 } },
 ];
 const WALL = 500, NAME = 564, LAST = 648;
@@ -62,10 +62,10 @@ const Shot: React.FC<{ cut: Cut }> = ({ cut }) => {
 };
 
 /** All our films at once. Each has its own place, and gets its tick. */
-const G = 18, TILES = [["last-train", "pow", "lull", "linger", "open"], ["nudge", "knock-twice", "oomph", "cut-short", "again"]].flatMap((row, r) => {
+const G = 18, TILES = [["last-train", "pow", "lull", "linger", "still"], ["nudge", "knock-twice", "oomph", "cut-short", "again"]].flatMap((row, r) => {
   let x = 0;
   return row.map((film) => {
-    const w = ["pow", "linger", "knock-twice", "cut-short"].includes(film) ? 152 : 480, t = { film, x, y: r * (270 + G), w, h: 270, start: { "last-train": 262, nudge: 214, open: 100, lull: 110, "knock-twice": 330, oomph: 168, "cut-short": 60, again: 236, pow: 40 }[film] ?? 0 };
+    const w = ["pow", "linger", "knock-twice", "cut-short"].includes(film) ? 152 : 480, t = { film, x, y: r * (270 + G), w, h: 270, start: { "last-train": 262, nudge: 214, still: 262, lull: 110, "knock-twice": 330, oomph: 168, "cut-short": 60, again: 236, pow: 40 }[film] ?? 0 };
     x += w + G;
     return t;
   });

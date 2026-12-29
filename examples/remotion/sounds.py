@@ -40,6 +40,11 @@ def hat(k=70): t = T(.09); return high(rng.normal(size=len(t)), 7000) * decay(t,
 def kick(): t = T(.34); return np.sin(2 * np.pi * (48 * t + 3.4 * (1 - decay(t, 32)))) * decay(t, 11) + .25 * tick_pad(len(t))
 def tick_pad(n): x = np.zeros(n); k = tick(); x[: len(k)] = k; return x
 def bass(hz, sec=.22): t = T(sec); return np.tanh(2 * np.sin(2 * np.pi * hz * t) + .5 * np.sin(4 * np.pi * hz * t)) * decay(t, 7) * np.minimum(1, t * 300) * np.minimum(1, (sec - t) * 80)
+def shutter(k=1.0):
+    # Two curtains, a spring and the body that holds them.
+    x = np.zeros(int(.3 * R))
+    for at, v, p in ((0, 1, 1.5), (.018, .5, 2.2), (.062, .9, 1.25), (.078, .4, 1.9)): a = thock(p * k, 1.8) * v; i = int(at * R); x[i:i + len(a)] += a[: len(x) - i]
+    t = T(.3); return x + .07 * np.sin(2 * np.pi * 2900 * t) * decay(t, 26)
 def room(frames, vol=.012):
     n = rng.normal(size=int(frames / FPS * R)); return low(n, 700) * 2.2 * vol + n * vol * .12
 def pad(notes, sec, vol=.1):
@@ -335,11 +340,6 @@ def still():
     f = Film(480); f.put(0, room(390), 1.5)
     def hit(hz, sec=.42): t = T(sec); return np.tanh(2.8 * np.sin(2 * np.pi * (hz * t + 3.2 * (1 - decay(t, 34))))) * decay(t, 5.5) * np.minimum(1, (sec - t) * 40) + .3 * tick_pad(len(t))
     def snap(): t = T(.2); return high(rng.normal(size=len(t)), 1300) * decay(t, 30)
-    def shutter(k=1.0):
-        # Two curtains, a spring and the body that holds them.
-        x = np.zeros(int(.3 * R))
-        for at, v, p in ((0, 1, 1.5), (.018, .5, 2.2), (.062, .9, 1.25), (.078, .4, 1.9)): a = thock(p * k, 1.8) * v; i = int(at * R); x[i:i + len(a)] += a[: len(x) - i]
-        t = T(.3); return x + .07 * np.sin(2 * np.pi * 2900 * t) * decay(t, 26)
     def rise(sec, a, b): t = T(sec); hz = a * (b / a) ** (t / sec); return np.sin(2 * np.pi * np.cumsum(hz) / R) * (t / sec) ** 1.6 * np.minimum(1, (sec - t) * 200)
     line = [55, 55, 65.4, 55, 73.4, 55, 82.4, 49]
     # The street rushes round and round.
@@ -400,8 +400,8 @@ def showreel():
     for i in range(14): f.put(258 + 26 * (i / 14) ** .8, low(thock(.7 + .04 * i, .5), 1800), .3 * np.exp(-i * .06), rng.uniform(-.7, .7))
     for at in (306, 317): f.put(at, thock(.5, .8), 1.2); f.put(at, boom(66, 9), .7)
     f.put(352, whoosh(1.15, 200, 4200, .94), .6); f.put(386, boom(50, 5), .9)
-    for k in range(4):
-        for i in range(7): f.put(392 + k * 15 + i * .9, thock(.85 + .09 * i, .7), .28, -.5 + i * .16)
+    # Four close looks at the camera, and a shutter for each.
+    for k in range(4): f.put(392 + k * 15, shutter(.9 + .08 * k), .75, -.2 + k * .13); f.put(392 + k * 15, hit([55, 55, 65.4, 55][k]), .7); f.put(399.5 + k * 15, hat(55), .14, .3)
     f.put(458, boom(47, 4), .7)
     for i, h in enumerate((329.6, 493.9, 659.3, 987.8)): f.put(458 + i * 1.6, bell(h, 2.2, 2.4), .3, -.3 + i * .2)
     f.put(472, whoosh(1.2, 300, 5200, .9), .36)
