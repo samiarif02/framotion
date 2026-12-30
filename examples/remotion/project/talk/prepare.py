@@ -27,6 +27,14 @@ def run(*c):
     r = sp.run([str(x) for x in c], capture_output=True, text=True, errors="replace")
     if r.returncode: fail(f"{c[0]} stopped: {(r.stderr.strip() or r.stdout.strip())[-600:]}")
     return r.stdout
+def even(film, marks, out):
+    """The voice of every clip at the same level. Measured on what stays in the film: a knock on the phone before the first word would count otherwise."""
+    end = float(run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", film)); marks = [0, *marks, end]; parts = []
+    calm = "highpass=f=75,acompressor=threshold=-26dB:ratio=2.6:attack=6:release=140:knee=6"
+    for i, (a, b) in enumerate(zip(marks, marks[1:])):
+        r = sp.run(["ffmpeg", "-v", "info", "-i", str(film), "-vn", "-af", f"atrim={a:.4f}:{b:.4f},{calm},ebur128", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
+        loud = re.findall(r"I:\s+(-?[\d.]+) LUFS", r); gain = max(-12, min(18, -15 - float(loud[-1]))) if loud else 0; parts.append(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,{calm},volume={gain:.2f}dB,afade=t=in:d=0.01,afade=t=out:st={max(0, b - a - .01):.4f}:d=0.01[e{i}]")
+    n = len(parts); run("ffmpeg", "-v", "error", "-y", "-i", film, "-filter_complex", ";".join(parts) + ";" + "".join(f"[e{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,alimiter=limit=0.72:attack=3:release=60:level=0,aresample=48000[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", *(["-c:a", "pcm_s16le"] if str(out).endswith(".mov") else ["-c:a", "aac", "-b:a", "192k"]), out)
 say = lambda t: print(f"[{time.time() - began:4.0f} s] {t}", flush=True)
 if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", o.name): fail("the name takes small letters, numbers and -")
 if not pathlib.Path(o.video).is_file(): fail(f"{o.video}: there is no such file")
@@ -104,6 +112,7 @@ with tempfile.TemporaryDirectory() as d:
     parts = "".join(f"[v{i}]trim={a:.4f}:{b:.4f},setpts=PTS-STARTPTS[p{i}];[s{i}]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={max(0, b - a - .012):.4f}:d=0.012[q{i}];" for i, (a, b) in enumerate(keep)); n = len(keep)
     graph = (f"[0:v]{size},split={n}" + "".join(f"[v{i}]" for i in range(n)) + f";[0:a]aresample=48000,asplit={n}" + "".join(f"[s{i}]" for i in range(n)) + ";" + parts + "".join(f"[p{i}][q{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][w];[w]highpass=f=70,loudnorm=I=-15:TP=-2:LRA=9[a]")
     run("ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-ar", "48000", "-c:a", "pcm_s16le", d / "c.mov"); say("cut")
+    if joins: even(d / "c.mov", [where(x) for x in joins[:-1]], d / "e.mov"); (d / "e.mov").replace(d / "c.mov")
     W, H, n = map(int, run("ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=width,height,nb_read_packets", "-of", "csv=p=0", d / "c.mov").strip().strip(",").split(","))
     # ---- the person and the face
     seen, matte = [], pathlib.Path(o.matte) if o.matte else None
