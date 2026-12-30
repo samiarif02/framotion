@@ -410,4 +410,20 @@ def showreel():
     for i, h in enumerate((196, 294, 392, 494, 784)): f.put(564 + i * 1.6, bell(h, 2, 2.8), .3, -.3 + i * .15)
     f.save("../showreel/showreel.m4a", -14.2, .5)
 
-trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); oomph(); still(); showreel()
+def talk():
+    """Small sounds that the edit of a talk puts under its pictures."""
+    def one(name, x, peak=.5):
+        x = np.asarray(x) * np.minimum(1, np.arange(len(x)) / 60) * np.minimum(1, np.arange(len(x))[::-1] / 900); x = low(x, 9000); x = x / np.abs(x).max() * peak
+        (pub / "talk").mkdir(exist_ok=True)
+        assert subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "pcm_s16le", str(pub / "talk" / f"{name}.wav")], input=x.astype("<f8").tobytes()).returncode == 0
+    def mix(sec, *parts):
+        a = np.zeros(int(sec * R))
+        for at, x, v in parts: i = int(at * R); a[i:i + len(x)] += (np.asarray(x) * v)[: len(a) - i]
+        return a
+    one("tick", tick(), .3); one("pop", pop(430), .35)
+    one("whoosh", low(whoosh(.42, 240, 2600, .58), 3200), .3)
+    one("thump", mix(.7, (0, boom(54, 8), 1), (0, thock(.7, .25), .35)))
+    one("land", mix(.5, (0, thock(.62, .5), 1), (0, boom(70, 14), .6), (.13, thock(.8, .3), .22)))
+    one("grow", mix(1.5, (.27, boom(48, 5), .9), *[(.27 + .9 * (i / 34) ** .8, pop(360 + 9 * i + rng.uniform(-40, 40)), .34 * (1 - i / 42)) for i in range(34)]))
+
+trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); oomph(); still(); talk(); showreel()
