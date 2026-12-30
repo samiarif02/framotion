@@ -8,15 +8,18 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Field, Pile, Swarm, Thing, type PileName, type Spot, type ThingName } from "./clay";
 import { Shoot } from "./fx";
+import { isOwn, Obj, type ObjectName, wideness } from "./objects";
 import { go, inOut } from "./kit";
 
 /** In `say`, `*word*` is a key word. Two key words side by side need their own stars: `*rocks* and *drills*`. `near` is how close the camera is: 1 far, 1.5 close. */
 /** `name`: a name tag on this beat, "Ada Lovelace | Founder, Engine Co". */
-export type Beat = { say: string; near?: number; name?: string } & (
+/** `turn`: from this beat on the second colour of the palette leads, for example where the problem ends and the answer begins. */
+export type Beat = { say: string; near?: number; name?: string; turn?: boolean } & (
   | { as: "low" | "side" } // words below, or large in the free space beside the face
   | { as: "around" } // small words left and right of the face, the key word large behind the head. Nothing at the bottom
-  | { as: "picture"; show: string | string[]; on?: "accent" | "paper" | "ink" } // cut-out pictures (talk/picture.py) on one flat colour, the key word behind them. Several: one for each key word
-  | { as: "chapter"; nr: number; on?: "accent" | "paper" | "ink" } // the number of a new part, alone on one colour
+  | { as: "picture"; show: string | string[]; on?: Ground } // cut-out pictures (talk/picture.py) on one flat colour, the key word behind them. Several: one for each key word
+  | { as: "object"; show: ObjectName | (string & {}); on?: Ground; from?: number } // a thing of today that acts when the key word is said (objects.tsx), or a real model (talk/thing.py). `from`: how it is turned, in degrees
+  | { as: "chapter"; nr: number; on?: Ground } // the number of a new part, alone on one colour
   | { as: "behind"; count?: boolean; light?: boolean } // the key word stands large behind the person; `count` counts up to it, `light` puts both into the bright room
   | { as: "crowd"; count?: boolean } // as `behind`, and hundreds of figures rise behind the person at the key word
   | { as: "tags" } // every key word becomes a label beside the person
@@ -30,7 +33,20 @@ export type Beat = { say: string; near?: number; name?: string } & (
   | { as: "map"; items: string[] } // the person in the middle, lines to everything they talk about
   | { as: "knot" } // a tangled line that becomes straight at the key word
 );
-export type Plan = { clip: string; shape: "landscape" | "portrait"; accent: string; paper: string; look?: "clay" | "print"; beats: Beat[] }; // `print`: the person in black and white, one accent colour, grain
+type Ground = "accent" | "paper" | "ink" | "second";
+/** Pairs of colours that carry black letters. The first one leads until a beat with `turn`, then the second one. */
+export const PALETTES = {
+  alarm: ["#ff5a3d", "#4be08a"], // danger, then safe: fraud, loss, risk, health
+  money: ["#ffcf33", "#3ddc84"], // finance, sales, saving
+  night: ["#8f7bff", "#ffd84d"], // technology, learning, sleep
+  ocean: ["#2fc4f0", "#c6f24e"], // software, travel, calm
+  berry: ["#ff6f9f", "#ffd166"], // people, love, beauty
+  citrus: ["#ffb01f", "#ff6b4a"], // food, energy, sport
+  forest: ["#7ed957", "#ffe08a"], // nature, growth, home
+  mint: ["#5fe3c0", "#ff9d7a"], // care, medicine, a fresh start
+  steel: ["#c9d2da", "#ff5a3d"], // news, law, hard facts
+} as const;
+export type Plan = { clip: string; shape: "landscape" | "portrait"; accent?: string; colors?: keyof typeof PALETTES; paper?: string; look?: "clay" | "print"; beats: Beat[] }; // `print`: the person in black and white, one accent colour, grain
 type Heard = { width: number; height: number; fps: number; frames: number; words: (string | number)[][]; cut: boolean; light?: number; face: { x: number[]; y: number[]; h: number[] } };
 
 /** How much brighter the person has to be: `light` is how bright their face is in the video, from 0 to 1. */
@@ -49,7 +65,7 @@ const useType = () => {
 };
 type Word = { text: string; at: number; key: number; nr: number }; // key: 0, or the number of the key word; nr: its place in the whole talk
 const plain = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-const BRIGHT = ["things", "many", "form", "scale", "phone", "list", "map", "knot", "picture", "chapter"], INK = "#17181b", glow = "0 0.03em 0.5em rgba(0,0,0,0.55)";
+const BRIGHT = ["things", "many", "form", "scale", "phone", "list", "map", "knot", "picture", "object", "chapter"], INK = "#17181b", glow = "0 0.03em 0.5em rgba(0,0,0,0.55)";
 /** Is the person themselves in this moment, or only their voice? */
 const seen = (b?: Ready) => !!b && (b.as === "map" || !BRIGHT.includes(b.as));
 const lit = (b?: Ready) => !!b && (BRIGHT.includes(b.as) || (b.as === "behind" && !!b.light));
@@ -71,7 +87,7 @@ const lay = (plan: Plan, heard: Heard) => {
       if (/\*[.,!?;:]*$/.test(raw.slice(1))) open = false;
       return w;
     });
-    return { ...b, ...(b.as === "card" ? { from_: b.from, to_: b.to } : {}), words, keys: Array.from({ length: key }, (_, i) => words.filter((w) => w.key === i + 1)), from: 0, to: frames } as unknown as Ready;
+    return { ...b, ...(b.as === "card" ? { from_: b.from, to_: b.to } : {}), ...(b.as === "object" ? { spin: b.from } : {}), words, keys: Array.from({ length: key }, (_, i) => words.filter((w) => w.key === i + 1)), from: 0, to: frames, turned: plan.beats.slice(0, n + 1).some((x) => x.turn) } as unknown as Ready;
   });
   if (next < heard.words.length) throw new Error(`the plan ends before the voice. Missing: "${heard.words.slice(next).map((w) => w[0]).join(" ")}"`);
   beats.forEach((b, i) => { if (i) { b.from = b.words[0].at - 2; b.prev = beats[i - 1]; b.prev.to = b.from; b.prev.next = b; } });
@@ -98,14 +114,14 @@ const lay = (plan: Plan, heard: Heard) => {
   if (problems.length) throw new Error(problems.join("\n"));
   return beats;
 };
-type Ready = Omit<Beat, "from" | "to"> & { as: Beat["as"]; words: Word[]; keys: Word[][]; from: number; to: number; items: string[]; show: ThingName[] | string | string[]; light?: boolean; count?: boolean; of?: "sign" | "person"; title: string; unit?: string; from_: number; to_: number; small: ThingName; large: PileName; nr: number; name?: string; on?: "accent" | "paper" | "ink"; many?: boolean; prev?: Ready; next?: Ready };
+type Ready = Omit<Beat, "from" | "to"> & { as: Beat["as"]; words: Word[]; keys: Word[][]; from: number; to: number; items: string[]; show: ThingName[] | string | string[]; light?: boolean; count?: boolean; of?: "sign" | "person"; title: string; unit?: string; from_: number; to_: number; small: ThingName; large: PileName; nr: number; name?: string; on?: Ground; many?: boolean; turn?: boolean; turned: boolean; spin?: number; prev?: Ready; next?: Ready };
 type As<T extends Beat["as"]> = Ready & { as: T };
 
 /** Sound where something happens: [file, frame, how loud]. */
 const hits = (beats: Ready[]) => beats.flatMap((b, i): [string, number, number][] => {
   const at = b.keys.map((k) => k[0].at), light = lit;
   const own: [string, number, number][] = b.as === "behind" ? [["thump", at[0] - 1, 0.6]] : b.as === "crowd" ? [["thump", at[0] - 1, 0.6], ["grow", at[0] - 4, 0.6]] : b.as === "form" ? [["grow", at[0] - 9, 0.7], ["land", at[0] + 14, 0.6]] : b.as === "scale" ? [["land", landing(b)[0] + 1, 0.7], ["grow", at[1] - 5, 0.8], ["thump", at[1] + 17, 0.5]] : b.as === "phone" ? [["pop", b.from + 3, 0.4], ...(b.many ? [["grow", at[0] - 6, 0.7] as [string, number, number]] : [])]
-    : b.as === "around" ? at.slice(0, 1).map((t) => ["thump", t - 1, 0.32]) : b.as === "picture" ? (b.keys.length > 1 ? at.map((t) => ["land", t + 2, 0.5]) : [["land", b.from + 6, 0.45], ["thump", at[0] - 1, 0.3]]) : b.as === "chapter" ? [["thump", b.from, 0.55]]
+    : b.as === "around" ? at.slice(0, 1).map((t) => ["thump", t - 1, 0.32]) : b.as === "picture" ? (b.keys.length > 1 ? at.map((t) => ["land", t + 2, 0.5]) : [["land", b.from + 6, 0.45], ["thump", at[0] - 1, 0.3]]) : b.as === "chapter" ? [["thump", b.from, 0.55]] : b.as === "object" ? [["land", b.from + 7, 0.4], ...(["clicks", "robots", "cash-gone"].includes(b.show as string) ? Array.from({ length: 9 }, (_, n): [string, number, number] => ["tick", at[0] + 1 + n * 2 + (n % 3), 0.4]) : b.show === "cursor" || b.show === "laptop" ? [["tick", at[0] + 1, 0.8], ["tick", at[0] + 11, 0.6]] as [string, number, number][] : [["thump", at[0], 0.35]] as [string, number, number][])]
     : b.as === "things" ? landing(b).map((t) => ["land", t + 1, 0.8]) : b.as === "many" ? [["pop", b.from + 1, 0.4], ["grow", at[0] - 8, 0.7]]
     : b.as === "tags" ? at.map((t) => ["pop", t, 0.5]) : b.as === "list" ? b.items.map((_, n) => ["tick", at[0] + 2 + n * 4, 0.6]) : b.as === "map" ? b.items.map((_, n) => ["pop", mapAt(b, n), 0.32])
     : b.as === "card" ? [["thump", at[0], 0.4], ...[0, 3, 6, 9, 12].map((n): [string, number, number] => ["tick", at[0] + n, 0.35])] : b.as === "knot" ? [["whoosh", at[0] - 5, 0.5], ["thump", at[0] + 6, 0.45]] : at.slice(0, 1).map((t) => ["tick", t, 0.3]);
@@ -132,12 +148,17 @@ const Tick: React.FC<{ on: number; color: string; em: number }> = ({ on, color, 
 
 /** The film: `const film = talk(heard, plan)`, then `film.Film` and `film.size`. */
 export const talk = (heard: Heard, plan: Plan) => {
-  const TALL = plan.shape === "portrait", W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080, FPS = heard.fps, LAST = heard.frames, { accent, paper } = plan;
+  const TALL = plan.shape === "portrait", W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080, FPS = heard.fps, LAST = heard.frames, PRINT = plan.look === "print", pair: readonly [string, string] = plan.colors ? [plan.accent ?? PALETTES[plan.colors][0], PALETTES[plan.colors][1]] : [plan.accent ?? "#ff4a1c", plan.accent ?? "#ff4a1c"];
   const size = { durationInFrames: LAST, fps: FPS, width: W, height: H };
   let beats: Ready[] = [];
   // A plan that does not fit stops its own film only, not all the others in this folder.
   try { beats = lay(plan, heard); } catch (e) { const Stop: React.FC = () => { useLayoutEffect(() => cancelRender(e), []); return null; }; return { Film: Stop, size }; }
   const sounds = hits(beats);
+  /** Everything one sees, in one leading colour. */
+  const world = (accent: string, second: string) => {
+  const blend = (a: string, b: string, k: number) => `#${new THREE.Color().lerpColors(new THREE.Color(a), new THREE.Color(b), k).getHexString()}`;
+  // White and black take a little of the colour, so that every palette has its own air.
+  const paper = plan.paper ?? (PRINT ? blend("#f5f4f3", accent, 0.03) : "#dcdedf"), night = blend("#101013", accent, 0.035);
 
   const Text: React.FC<{ words: Word[]; em: number; keyEm?: number; keyColor?: string; style?: React.CSSProperties }> = ({ words, em, keyEm = 1.14, keyColor, style }) => (
     <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: em, letterSpacing: "-0.022em", lineHeight: 1.16, textWrap: "balance", ...style }}>
@@ -212,8 +233,8 @@ export const talk = (heard: Heard, plan: Plan) => {
   };
 
   /** One flat colour, a cut-out picture, and the word behind it. Several pictures come up one after the other, each with its word. */
-  const GROUND = { accent: { back: accent, ink: "#15151a", pop: "#15151a" }, paper: { back: "#f3f2f5", ink: "#15151a", pop: "#15151a" }, ink: { back: "#17161c", ink: "#f5f4f7", pop: accent } };
-  const ground = (b: Ready) => GROUND[b.on ?? (["accent", "paper", "ink"] as const)[beats.filter((x) => x.as === "picture" || x.as === "chapter").indexOf(b) % 3]];
+  const GROUND = { accent: { back: accent, ink: "#15151a", pop: "#15151a" }, paper: { back: paper, ink: "#15151a", pop: "#15151a" }, ink: { back: night, ink: "#f5f4f7", pop: accent }, second: { back: second, ink: "#15151a", pop: "#15151a" } };
+  const ground = (b: Ready) => GROUND[b.on ?? (["accent", "paper", "ink"] as const)[beats.filter((x) => ["picture", "object", "chapter"].includes(x.as)).indexOf(b) % 3]];
   const Picture: React.FC<{ beat: Ready }> = ({ beat }) => {
     const ok = useType(), f = useCurrentFrame(), names = ([] as string[]).concat(beat.show as string | string[]), g = ground(beat), [dims, setDims] = useState<Record<string, number>>({}), k = nth(beat);
     const src = (n: string) => staticFile(`${plan.clip.replace(/[^/]+$/, "")}${n}.png`), full = names.every((n) => dims[n]);
@@ -237,6 +258,38 @@ export const talk = (heard: Heard, plan: Plan) => {
         {after.length > 0 && <Little words={after} em={em} kind={k + 1} style={{ color: g.ink, left: W * 0.055, maxWidth: TALL ? W * 0.88 : room, top: top + size * 0.98 }} />}
       </AbsoluteFill>
     );
+  };
+
+  /** A thing that acts on its word. The word stands behind it. */
+  const Thingy: React.FC<{ beat: Ready }> = ({ beat }) => {
+    const ok = useType(), f = useCurrentFrame(), g = ground(beat), k = nth(beat), name = beat.show as string, own = isOwn(name), hero = useMemo(() => new THREE.Group(), []), s = faces(g.pop, g.ink)[(k + 1) % 3], key = beat.keys[0], text = bare(key.map((w) => w.text).join(" ")), at = key[0].at, first = beat.words.indexOf(key[0]), before = beat.words.slice(0, first), after = beat.words.slice(first + key.length), em = TALL ? 70 : 64;
+    const wide = wideness(name), h = Math.min(H * (TALL ? 0.44 : 0.68), (W * (TALL ? 0.86 : 0.47)) / wide), w = h * wide, cx = TALL ? W / 2 : W * 0.94 - Math.max(w / 2, W * 0.17), cy = H * (TALL ? 0.64 : 0.51);
+    // One unit is as high as `h`, seen from far enough that nothing is bent.
+    const D = 11, seen_ = 2 * D * Math.tan((9 * Math.PI) / 180), u = seen_ / H, slow = (q: number) => 1 - (1 - q) ** 3.2, spin = ((beat.spin ?? (own ? -14 : -28)) * Math.PI) / 180;
+    const pose: Pose = (t, c) => {
+      const inn = go(t, [beat.from - 1, beat.from + 11], [1, 0], slow), on = t - beat.from;
+      hero.position.set((cx - W / 2) * u + inn * seen_ * 1.1, (H / 2 - cy) * u + 0.02 * Math.sin(on / 14), 0); hero.scale.setScalar(h * u * (1 + on * 0.0006)); hero.rotation.set(0.1 - 0.03 * Math.sin(on / 22), spin + inn * 1.3 + on * (own ? 0.0022 : 0.008), inn * -0.25);
+      c.position.set(0, 0, D); c.lookAt(0, 0, 0); return new THREE.Vector3(0, 0, 0);
+    };
+    const room = TALL ? W * 0.86 : cx - w * 0.5 - W * 0.055, size = ok ? Math.min(H * (TALL ? 0.2 : 0.42), room / wideOf(text, s)) : 10, top = TALL ? H * 0.2 : H * 0.5 - size * 0.5;
+    return (
+      <AbsoluteFill style={{ background: g.back }}>
+        <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 80% at 60% 45%, rgba(255,255,255,0.13), transparent 60%, rgba(0,0,0,0.1) 120%)" }} />
+        {ok && <Big text={text} s={s} em={size} at={at} style={{ left: W * (TALL ? 0.07 : 0.05) + (f - at) * 0.1, top }} />}
+        {ok && <AbsoluteFill style={{ filter: `${own ? "" : "grayscale(1) contrast(1.18) brightness(1.08) "}drop-shadow(0 ${H * 0.03}px ${H * 0.035}px rgba(0,0,0,0.28))` }}>
+          <ThreeCanvas width={W} height={H} shadows="soft" camera={{ fov: 18, near: 0.5, far: 40 }} gl={{ antialias: true, alpha: true }}>
+            <Studio back={g.back} /><primitive object={hero}><Obj name={name} folder={plan.clip.replace(/[^/]+$/, "")} accent={beat.on === "accent" || g.back === accent ? second : accent} t={f - at} /></primitive>
+            <Shoot frame={f} hero={hero} open={0.6} times={12} look={{ cut: 1, back: "none", edge: g.back, curve: 0.25 }} pose={pose} />
+          </ThreeCanvas></AbsoluteFill>}
+        {before.length > 0 && <Little words={before} em={em} kind={k} style={{ color: g.ink, left: W * (TALL ? 0.075 : 0.055), maxWidth: TALL ? W * 0.86 : room, bottom: H - top + em * 0.1 }} />}
+        {after.length > 0 && <Little words={after} em={em} kind={k + 1} style={{ color: g.ink, left: W * (TALL ? 0.075 : 0.055), maxWidth: TALL ? W * 0.86 : room, top: top + size * 0.98 }} />}
+      </AbsoluteFill>
+    );
+  };
+  const Studio: React.FC<{ back: string }> = ({ back }) => {
+    const { scene, gl } = useThree();
+    useLayoutEffect(() => { const p = new THREE.PMREMGenerator(gl); scene.environment = p.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = 0.62; gl.toneMapping = THREE.NoToneMapping; scene.background = new THREE.Color(back); return () => { p.dispose(); }; }, [scene, gl, back]);
+    return <><directionalLight position={[-4, 6, 6]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={6} shadow-bias={-0.0004} shadow-normalBias={0.02} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3} /><directionalLight position={[5, 2, -4]} intensity={1.6} /></>;
   };
 
   /** A new part of the talk: its number, alone on one colour. */
@@ -299,12 +352,12 @@ export const talk = (heard: Heard, plan: Plan) => {
       p.putImageData(c, 0, 0);
     }, [v.x, v.y, v.z, part, light, !over]);
     const fade = light || flat ? `linear-gradient(to top, transparent ${H - Math.min(H, v.end)}px, #000 ${H - Math.min(H, v.end) + H * 0.16}px)` : undefined;
-    const grey = light ? go(f, [beat.from, beat.from + 9], [beat.prev && seen(beat.prev) ? 0 : 1, 1]) : 0, look = light ? `grayscale(${grey}) brightness(${(1 + 0.04 * grey) * (1 + (lift(heard) - 1) * 0.8)}) contrast(${1.05 + 0.07 * grey})` : plan.look === "print" ? `grayscale(1) brightness(${1.03 * lift(heard)}) contrast(1.16)` : `brightness(${1 + (lift(heard) - 1) * 0.7}) contrast(1.05) saturate(1.02)`;
+    const grey = light ? go(f, [beat.from, beat.from + 9], [beat.prev && seen(beat.prev) ? 0 : 1, 1]) : 0, look = light ? `grayscale(${grey}) brightness(${(1 + 0.04 * grey) * (1 + (lift(heard) - 1) * 0.8)}) contrast(${1.05 + 0.07 * grey})` : PRINT ? `grayscale(1) brightness(${1.03 * lift(heard)}) contrast(1.16)` : `brightness(${1 + (lift(heard) - 1) * 0.7}) contrast(1.05) saturate(1.02)`;
     return (
       <AbsoluteFill style={{ background: over ? undefined : light ? paper : "#0c0c0e" }}>
         <OffthreadVideo src={staticFile(plan.clip)} muted onVideoFrame={draw} style={{ position: "absolute", width: 2, height: 2, opacity: 0 }} />
         {over ? null : light ? <Shine /> : <>
-          <canvas ref={back} width={W} height={H} style={{ position: "absolute", transform: "scale(1.012)", filter: heard.cut ? `brightness(0.42) saturate(${plan.look === "print" ? 0 : 0.6}) contrast(1.06) blur(3px)` : `brightness(0.8) contrast(1.05) saturate(${plan.look === "print" ? 0 : 1})` }} />
+          <canvas ref={back} width={W} height={H} style={{ position: "absolute", transform: "scale(1.012)", filter: heard.cut ? `brightness(0.42) saturate(${PRINT ? 0 : 0.6}) contrast(1.06) blur(3px)` : `brightness(0.8) contrast(1.05) saturate(${PRINT ? 0 : 1})` }} />
           <AbsoluteFill style={{ background: `radial-gradient(ellipse 75% 85% at ${v.fx}px ${v.fy}px, transparent 30%, rgba(8,8,11,0.62) 100%)` }} />{behind}</>}
         {children}
         {over && <svg width={0} height={0} style={{ position: "absolute" }}><filter id="smear" x="-20%" width="140%" y="-20%" height="140%"><feGaussianBlur stdDeviation={`${Math.abs(over.vx ?? 0) * 0.22} ${Math.abs(over.vy ?? 0) * 0.22}`} /></filter></svg>}
@@ -528,6 +581,7 @@ export const talk = (heard: Heard, plan: Plan) => {
     if (b.as === "many") return <Many beat={b as As<"many">} />;
     if (b.as === "around") return <><Speaker beat={b}>{b.keys.length > 0 && <Around beat={b} part="behind" />}</Speaker><Around beat={b} part="front" /></>;
     if (b.as === "picture") return <Picture beat={b} />;
+    if (b.as === "object") return <Thingy beat={b} />;
     if (b.as === "chapter") return <Chapter beat={b} />;
     if (b.as === "form") return <Form beat={b} />;
     if (b.as === "scale") return <Scale beat={b} />;
@@ -541,7 +595,7 @@ export const talk = (heard: Heard, plan: Plan) => {
   };
   /** The person walks out of the picture through the new room, and comes back in before their own room is there. */
   const Walk: React.FC<{ b: Ready }> = ({ b }) => {
-    const f = useCurrentFrame(), { prev: p, next: n } = b, print = plan.look === "print", IN = print ? 0 : 7, OUT = print ? 8 : 11;
+    const f = useCurrentFrame(), { prev: p, next: n } = b, print = PRINT, IN = print ? 0 : 7, OUT = print ? 8 : 11;
     if (!heard.cut || seen(b)) return null;
     const quick = (q: number) => q * q * (1.6 * q - 0.6), slow = (q: number) => 1 - (1 - q) ** 2.6;
     if (p && seen(p) && b.as === "phone" && f < b.from + 15) {
@@ -553,9 +607,12 @@ export const talk = (heard: Heard, plan: Plan) => {
     if (n && seen(n) && f >= b.to - IN) { const y = (t: number) => H * 0.85 * go(t, [b.to - IN - 1, b.to], [1, 0], slow); return <Speaker beat={n} light={lit(n)} over={{ x: 0, y: y(f), vy: y(f + 0.5) - y(f - 0.5) }} />; }
     return null;
   };
+  return { Part, Walk, Name, Grain };
+  };
+  const worlds = [world(pair[0], pair[1]), world(pair[1], pair[0])];
   const Film: React.FC = () => {
-    const f = useCurrentFrame(), b = beats.find((x) => f >= x.from && f < x.to) ?? beats[beats.length - 1];
-    return <AbsoluteFill style={{ background: "#0c0c0e" }}><Audio src={staticFile(plan.clip)} />{sounds.map(([s, at, v], i) => <Sequence key={i} from={Math.max(0, at)}><Audio src={staticFile(`talk/${s}.wav`)} volume={v} /></Sequence>)}<Part key={b.from} b={b} /><Walk b={b} />{b.name && <Name key={`n${b.from}`} beat={b} />}{plan.look === "print" && <Grain />}</AbsoluteFill>;
+    const f = useCurrentFrame(), b = beats.find((x) => f >= x.from && f < x.to) ?? beats[beats.length - 1], { Part, Walk, Name, Grain } = worlds[b.turned ? 1 : 0];
+    return <AbsoluteFill style={{ background: "#0c0c0e" }}><Audio src={staticFile(plan.clip)} />{sounds.map(([s, at, v], i) => <Sequence key={i} from={Math.max(0, at)}><Audio src={staticFile(`talk/${s}.wav`)} volume={v} /></Sequence>)}<Part key={b.from} b={b} /><Walk b={b} />{PRINT && seen(b) && !lit(b) && <AbsoluteFill style={{ background: pair[b.turned ? 1 : 0], mixBlendMode: "color", opacity: 0.09 }} />}{b.name && <Name key={`n${b.from}`} beat={b} />}{PRINT && <Grain />}</AbsoluteFill>;
   };
   return { Film, size };
 };

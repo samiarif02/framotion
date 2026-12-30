@@ -11,6 +11,7 @@ export type Look = {
   invert?: number;
   cut?: number; // 0 to 1: everything around the hero becomes `back`
   back?: string; // "none": nothing there, so that words behind the canvas show
+  edge?: string; // with back "none": the colour that lies behind the canvas, so that soft edges fit to it
   solid?: number; // 0 to 1: the hero becomes one flat colour, `ink`
   ink?: string;
   line?: number; // a line around the hero, in pixels
@@ -73,9 +74,10 @@ export const Shoot: React.FC<{ frame: number; pose: (t: number, camera: THREE.Pe
       const pile = (to: THREE.WebGLRenderTarget) => { gl.autoClear = false; k.add.uniforms.t.value = one.texture; k.add.uniforms.a.value = 1 / n; gl.setRenderTarget(to); gl.render(k.addScene, k.eye); gl.autoClear = true; };
       pile(k.sum);
       if (need) {
-        const env = scene.environment, seen: [THREE.Object3D, boolean][] = [];
+        const env = scene.environment, ground = scene.background, seen: [THREE.Object3D, boolean][] = [];
         scene.children.forEach((c) => { seen.push([c, c.visible]); let mine = false; hero.traverseAncestors((a) => { if (a === c) mine = true; }); c.visible = c === hero || mine; });
-        scene.overrideMaterial = k.flat; gl.setClearColor(0, 1); gl.setRenderTarget(one); gl.render(scene, cam); scene.overrideMaterial = null; scene.environment = env;
+        if (look.edge) scene.background = null; // it is not part of the hero
+        scene.overrideMaterial = k.flat; gl.setClearColor(0, 1); gl.setRenderTarget(one); gl.render(scene, cam); scene.overrideMaterial = null; scene.environment = env; scene.background = ground;
         seen.forEach(([c, v]) => { c.visible = v; });
         pile(k.who);
       }
@@ -88,7 +90,7 @@ export const Shoot: React.FC<{ frame: number; pose: (t: number, camera: THREE.Pe
     (["duo", "invert", "cut", "solid", "line", "keep", "split"] as const).forEach((n) => { u[n].value = l[n] ?? 0; });
     u.hole.value = l.back === "none" ? 1 : 0;
     u.zoom.value = l.zoom ?? 1; u.curve.value = l.curve ?? 0.85;
-    u.dark.value = color(l.dark ?? "#0b0203"); u.light.value = color(l.light ?? "#ff2a1f"); u.back.value = color(l.back && l.back !== "none" ? l.back : "#e3170d"); u.ink.value = color(l.ink ?? "#0a0606"); u.lineColor.value = color(l.lineColor ?? "#fff");
+    u.dark.value = color(l.dark ?? "#0b0203"); u.light.value = color(l.light ?? "#ff2a1f"); u.back.value = color(l.edge ?? (l.back && l.back !== "none" ? l.back : "#e3170d")); u.ink.value = color(l.ink ?? "#0a0606"); u.lineColor.value = color(l.lineColor ?? "#fff");
     gl.setRenderTarget(null); gl.render(k.lastScene, k.eye); gl.autoClear = auto;
   }, 1);
   return null;

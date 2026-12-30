@@ -26,8 +26,8 @@ Learned from edits that we made, looked at picture by picture, and made again. R
 ## Pictures and colour
 
 - **A picture shows the word that is said.** "Where did these *names* come from?" is a thinking figure. A nice picture that does not fit the word is worse than the face alone.
-- **One look and one accent for the whole video.**
-- **All pictures through `picture.py`,** so that they look like one print. Old sculptures, tools and instruments are strong there, and many museums give them away.
+- **One look and one palette for the whole video,** and a new palette for the next one. A second colour comes only where the story turns: red for the problem, green for the answer.
+- **All pictures through `picture.py`,** so that they look like one print. Old sculptures and tools look strong, but only where the word is about them. For things of today take `object`.
 
 ## Look here first
 
