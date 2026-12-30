@@ -51,7 +51,7 @@ New, and still being tested with more phones and rooms. Your agent turns a plain
 "Edit talk.mov"  ->  pauses and slips go  ->  every picture shows the word you say  ->  your yes
 ```
 
-- **Two looks.** *Clay*: you in colour, 3D objects, a crowd behind you, figures that run together and form your number. *Print*: you in black and white, one colour, large words around your face, cut-out pictures.
+- **Two looks.** *Clay*: you in colour, 3D objects, a crowd behind you, figures that run together and form your number. *Print*: you in black and white, large words around your face, and things that act on their word: a pointer clicks, money flies away. Nine palettes, and the colour can turn with your story, red for the problem and green for the answer.
 - **Your real voice and face.** It cuts and decorates, it never makes you say anything new.
 - **Words, not seconds.** The plan holds only what you say. A word that would stand too short to be read stops the plan, with the reason.
 
@@ -195,7 +195,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.13.0
+- uses: samiarif02/framotion@v0.13.1
   with:
     files: out/*.mp4
     options: --for reels
