@@ -101,12 +101,14 @@ beats: [
 
 ## 4. Render, check, look
 
+First write the text of the post into `my-talk/spec.json`, at `caption`: `qc` wants it, and a change after the render means one more render.
+
 ```
 npx -y framotion render my-talk
 npx -y framotion qc my-talk
 ```
 
-A plan that does not fit stops with the beat and the reason, for example that a word stands too short to be read. `qc` also wants the text of the post: write it in `my-talk/spec.json`, at `caption`. Then open `my-talk/look.jpg`, and for the moments between them take pictures out of the film with ffmpeg. Look at every beat, and at the half second around every change: Is a word cut off or on top of the face? Does each picture show what is said there? Is the cut-out clean around the hair? Change the plan and render again until you would post it yourself.
+A plan that does not fit stops with the beat and the reason, for example that a word stands too short to be read. Then open `my-talk/look.jpg`, and for the moments between them take pictures out of the film with ffmpeg. Look at every beat, and at the half second around every change: Is a word cut off or on top of the face? Does each picture show what is said there? Is the cut-out clean around the hair? Change the plan and render again until you would post it yourself.
 
 ## 5. The person decides
 
