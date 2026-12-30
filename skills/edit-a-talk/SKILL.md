@@ -32,6 +32,8 @@ python3 films/talk/prepare.py video.mov my-talk --model ggml-large-v3-turbo.bin 
 
 Never cut so that the person says something they did not mean. To cut again later, delete `films/src/my-talk.film.tsx` first, or the old plan stays.
 
+The talk is in several clips? Name the first one and add the others in their order with `--then clip2.mov --then clip3.mov`. Each voice gets the same level, and the camera begins anew at each clip. `--lead 1` keeps a second of picture before the first word, when something happens there.
+
 A name is spelled wrong? Correct it in `films/src/talks/my-talk.json`.
 
 ## 3. Write the plan
@@ -79,7 +81,7 @@ How a beat begins: `cut: "grid"` (the picture changes in tiles that flash), `"bl
 
 Colours: choose the palette that fits the topic, and never the one of the last video. `colors: "alarm"` (danger, then safe), `money`, `night` (technology, learning), `ocean` (software, travel), `berry` (people), `citrus` (food, energy, sport), `forest` (nature, growth), `mint` (care, medicine), `steel` (news, law). Each has two colours. Write `turn: true` on the beat where the story turns, for example where the problem ends and the answer begins: from there on the second one leads. The colour of a brand goes in as `accent`; it has to be light enough for black letters.
 
-Objects (`object`): `cursor clicks ad laptop robot robots cash cash-gone card shield chart live lock gears search mail chat calendar target cart`. `clicks` is many pointers on one ad, `cash-gone` is money that flies away, `live` is a board of what comes in right now, `search` finds the false one among many. Is the thing not there? Poly Haven has more than 500 real models, all CC0:
+Objects (`object`): `cursor clicks ad laptop robot robots cash cash-gone card shield chart live lock gears search mail chat calendar target cart robot-lost robot-says robot-reads robot-learns price dice proof scan`. `clicks` is many pointers on one ad, `cash-gone` is money that flies away, `live` is a board of what comes in right now, `search` finds the false one among many. `robot-lost` shrugs, `robot-says` says what stands in `label` (`"42%|Yes!|Trust me"` runs through all of them), `robot-reads` gets papers, `robot-learns` a cap, `price` has a `label` too, `dice` is a guess, `proof` is checked papers, `scan` reads a page. Is the thing not there? Poly Haven has more than 500 real models, all CC0:
 
 ```
 python3 films/talk/thing.py find trap mouse
