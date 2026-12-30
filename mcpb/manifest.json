@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "framotion",
   "display_name": "Framotion",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Your agent makes the video from eleven finished films with sound. Framotion renders it, checks the file and waits for your yes. Checks videos from any other tool too.",
   "long_description": "Works on any video file, whichever tool made it. Says what fails, at which second and the usual cure. Can also render from a spec with PostyFrames or Remotion and hold the file until a person approves it. Runs on your computer and needs ffmpeg.",
   "author": { "name": "samiarif02", "url": "https://github.com/samiarif02" },

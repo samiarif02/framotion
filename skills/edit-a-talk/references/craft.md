@@ -29,6 +29,13 @@ Learned from edits that we made, looked at picture by picture, and made again. R
 - **One look and one palette for the whole video,** and a new palette for the next one. A second colour comes only where the story turns: red for the problem, green for the answer.
 - **All pictures through `picture.py`,** so that they look like one print. Old sculptures and tools look strong, but only where the word is about them. For things of today take `object`.
 
+## Changes from one picture to the next
+
+- **A change has a reason.** A new thought: `grid`. The same thought from closer: `hard` or `punch`. Time passes, or a softer part begins: `blur`. When every change is a big one, none is.
+- **Loud, quiet, loud.** After two or three full pictures comes `quiet` or the plain face. The next big word then hits twice as hard.
+- **The colour keeps its meaning.** When green is the answer, the shield is green. On a ground of the leading colour an object takes the other colour of the palette, so put it on `ink` or `paper` when that would say the wrong thing.
+- **The first second can show the work:** `reveal: true` with `band` goes from the plain video to the finished look and then to the strip, before anybody can scroll on.
+
 ## Look here first
 
 Mistakes sit where one beat becomes the next. Take every picture of the half second around each change out of the film and look at them one by one:

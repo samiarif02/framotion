@@ -48,6 +48,11 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 | `chapter` | the number of a new part, alone on one colour: `nr: 1` | "first of all", "and lastly" |
 | `behind` | the key word behind the person, the shorter the larger: `850` is huge, `Perseverance` is not. `count: true` counts up to a number, `light: true` puts them in black and white in the bright room | the one word that matters |
 | `crowd` | as `behind`, and hundreds of figures rise out of the dark behind the person. `count: true` works here too | a team, customers, everybody |
+| `band` | everything around the person gets bright, tile by tile, and their scene stays as a strip with the key word in it. Needs 0.95 s from the key word on | the hook, and once more near the end |
+| `facts` | two key words stay while the person talks on: `*20 minutes*` (20 is large) right, what it means left | a number with its meaning |
+| `punch` | the camera jumps closer, the key word large in front | "watch", "stop", the turn |
+| `quiet` | a few small words in the middle of nothing | a breath before or after a big moment |
+| `screen` | your own screen recording or picture in a window: `show: "demo.mp4"` (put it into `films/public/talks/my-talk/`), `start` in seconds, `focus: [0.7, 0.3]` is where the camera goes at the key word, `zoom` | how something works |
 | `tags` | each key word becomes a label beside the person | two to four things in a row |
 | `card` | a number on a card that runs from `from` to `to` when the key word is said. `title` says what is counted, `unit` is optional: `"$"`, `"hours"` | money, time, amounts |
 | `things` | an object for each key word: `show: ["clock", "coins"]` | anything one can touch |
@@ -63,10 +68,14 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 
 Objects: `rock drill pin person team tower papers coins clock phone box bulb`.
 
-Two looks. Choose one for the whole talk:
+Three looks. Choose one for the whole talk:
 
 - **clay** (nothing to write): the person in colour, a bright room with clay objects. For products, work, numbers.
 - **print** (`look: "print"`): the person in black and white, one light accent colour, grain, changing lettering, hard cuts. For opinions, stories, advice, founders. Use `around` for half of the beats and `object` or `picture` for the others; leave the clay objects out.
+
+- **film** (`look: "film"`): the person in warm colours in their real room, only white letters. For tutorials, creators, talks with a good picture. Use `around`, `band`, `facts`, `punch` and `screen`.
+
+How a beat begins: `cut: "grid"` (the picture changes in tiles that flash), `"blur"` (out of focus and back), `"walk"` (the person walks out, as clay and print do it by themselves) or `"hard"` (as film does it). Use `grid` where a new thought begins, about every third change, and `blur` once or twice. `reveal: true` on the first beat lets a line run over the picture: right of it the plain video, left of it the finished look.
 
 Colours: choose the palette that fits the topic, and never the one of the last video. `colors: "alarm"` (danger, then safe), `money`, `night` (technology, learning), `ocean` (software, travel), `berry` (people), `citrus` (food, energy, sport), `forest` (nature, growth), `mint` (care, medicine), `steel` (news, law). Each has two colours. Write `turn: true` on the beat where the story turns, for example where the problem ends and the answer begins: from there on the second one leads. The colour of a brand goes in as `accent`; it has to be light enough for black letters.
 

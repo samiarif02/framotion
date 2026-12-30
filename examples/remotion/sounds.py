@@ -425,5 +425,6 @@ def talk():
     one("thump", mix(.7, (0, boom(54, 8), 1), (0, thock(.7, .25), .35)))
     one("land", mix(.5, (0, thock(.62, .5), 1), (0, boom(70, 14), .6), (.13, thock(.8, .3), .22)))
     one("grow", mix(1.5, (.27, boom(48, 5), .9), *[(.27 + .9 * (i / 34) ** .8, pop(360 + 9 * i + rng.uniform(-40, 40)), .34 * (1 - i / 42)) for i in range(34)]))
+    one("snap", mix(.42, *[(i * .052, shutter(1.0 - .14 * i), v) for i, v in enumerate((1, .8, .62))], (.0, tick(), .5)), .45)
 
 trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); oomph(); still(); talk(); showreel()
