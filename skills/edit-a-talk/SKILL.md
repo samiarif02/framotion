@@ -44,9 +44,15 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 | `side` | the person, large words in the free space | a question, a thought |
 | `around` | small words left and right of the face at the height of the eyes, the key word large behind the head. Nothing at the bottom | the heart of the print look; also without a key word |
 | `picture` | a cut-out picture on one flat colour, the key word behind it: `show: "thinker"`. Several (`show: ["a", "b"]`) come up one after the other, one for each key word. `on`: `accent`, `paper` or `ink`, else they take turns | anything one can see: a thing, a person of history, a place |
+| `object` | a 3D thing of today that acts when the key word is said, the word behind it: `show: "robots"`. `on` as with `picture`, `from`: how it is turned, in degrees | what the talk is about: ads, money, bots, mail, safety |
 | `chapter` | the number of a new part, alone on one colour: `nr: 1` | "first of all", "and lastly" |
 | `behind` | the key word behind the person, the shorter the larger: `850` is huge, `Perseverance` is not. `count: true` counts up to a number, `light: true` puts them in black and white in the bright room | the one word that matters |
 | `crowd` | as `behind`, and hundreds of figures rise out of the dark behind the person. `count: true` works here too | a team, customers, everybody |
+| `band` | everything around the person gets bright, tile by tile, and their scene stays as a strip with the key word in it. Needs 0.95 s from the key word on | the hook, and once more near the end |
+| `facts` | two key words stay while the person talks on: `*20 minutes*` (20 is large) right, what it means left | a number with its meaning |
+| `punch` | the camera jumps closer, the key word large in front | "watch", "stop", the turn |
+| `quiet` | a few small words in the middle of nothing | a breath before or after a big moment |
+| `screen` | your own screen recording or picture in a window: `show: "demo.mp4"` (put it into `films/public/talks/my-talk/`), `start` in seconds, `focus: [0.7, 0.3]` is where the camera goes at the key word, `zoom` | how something works |
 | `tags` | each key word becomes a label beside the person | two to four things in a row |
 | `card` | a number on a card that runs from `from` to `to` when the key word is said. `title` says what is counted, `unit` is optional: `"$"`, `"hours"` | money, time, amounts |
 | `things` | an object for each key word: `show: ["clock", "coins"]` | anything one can touch |
@@ -62,12 +68,25 @@ Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in
 
 Objects: `rock drill pin person team tower papers coins clock phone box bulb`.
 
-Two looks. Choose one for the whole talk:
+Three looks. Choose one for the whole talk:
 
 - **clay** (nothing to write): the person in colour, a bright room with clay objects. For products, work, numbers.
-- **print** (`look: "print"`): the person in black and white, one light accent colour, grain, changing lettering, hard cuts. For opinions, stories, advice. Use `around` for most beats and `picture` for every third or so; leave the clay objects out. The accent has to be light enough for black letters, for example `#9fb6ff`, `#d8f36a`, `#ff9d7a`.
+- **print** (`look: "print"`): the person in black and white, one light accent colour, grain, changing lettering, hard cuts. For opinions, stories, advice, founders. Use `around` for half of the beats and `object` or `picture` for the others; leave the clay objects out.
 
-Pictures for the print look: find an image the person may use, then cut it out. It turns black and white by itself.
+- **film** (`look: "film"`): the person in warm colours in their real room, only white letters. For tutorials, creators, talks with a good picture. Use `around`, `band`, `facts`, `punch` and `screen`.
+
+How a beat begins: `cut: "grid"` (the picture changes in tiles that flash), `"blur"` (out of focus and back), `"walk"` (the person walks out, as clay and print do it by themselves) or `"hard"` (as film does it). Use `grid` where a new thought begins, about every third change, and `blur` once or twice. `reveal: true` on the first beat lets a line run over the picture: right of it the plain video, left of it the finished look.
+
+Colours: choose the palette that fits the topic, and never the one of the last video. `colors: "alarm"` (danger, then safe), `money`, `night` (technology, learning), `ocean` (software, travel), `berry` (people), `citrus` (food, energy, sport), `forest` (nature, growth), `mint` (care, medicine), `steel` (news, law). Each has two colours. Write `turn: true` on the beat where the story turns, for example where the problem ends and the answer begins: from there on the second one leads. The colour of a brand goes in as `accent`; it has to be light enough for black letters.
+
+Objects (`object`): `cursor clicks ad laptop robot robots cash cash-gone card shield chart live lock gears search mail chat calendar target cart`. `clicks` is many pointers on one ad, `cash-gone` is money that flies away, `live` is a board of what comes in right now, `search` finds the false one among many. Is the thing not there? Poly Haven has more than 500 real models, all CC0:
+
+```
+python3 films/talk/thing.py find trap mouse
+python3 films/talk/thing.py get mousetrap my-talk      # then: as: "object", show: "mousetrap"
+```
+
+Pictures (`picture`): find an image the person may use, then cut it out. It turns black and white by itself.
 
 ```
 python3 films/talk/picture.py thinker.jpg my-talk thinker
@@ -80,6 +99,7 @@ Read [references/craft.md](references/craft.md) before your first plan: what we 
 
 How a good plan looks:
 
+- **Would a stranger with the sound off guess the word?** An old iron glove for "bots" is pretty, and nobody guesses it. Robots are right. Take a sculpture or an old thing only when the word itself is about that.
 - **Show the word, not the topic.** "I lost three hours" is a clock on "three hours", not a sad face. No picture says it? Then the person says it better: `low`.
 - **The first beat is the strongest one.** `behind` with the word that makes people stay.
 - **Use the big ones once.** `crowd`, `form`, `scale` and the wall of phones are the moments people remember. One or two in half a minute, on the words that carry the talk; `form` needs 0.9 s to stand.
