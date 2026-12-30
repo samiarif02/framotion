@@ -87,6 +87,7 @@ How a good plan looks:
 - **A key word needs at least half a second** before the next beat begins. When the person hurries on, take the next words into the same beat.
 - **One key word for each beat**, except in `tags` and `things`. It is the word the person leans on.
 - **Move the camera** with `near`: 1 is far, 1.5 is close. Close for what is personal.
+- **Say who speaks** with `name: "Ada Lovelace | Founder, Engine Co"` on one beat, after the hook and not before it.
 - **Only what was said.** Items, titles and numbers come from the voice or from the person. Never invent a number.
 - `accent` is the colour of the person or their brand. One colour is enough.
 

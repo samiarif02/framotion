@@ -43,6 +43,20 @@ framotion ask my-film             # a link for you: watch it, say yes
 
 Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. Ten of them run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license). `open` is one HTML file, needs no Node.js and runs on [PostyFrames](https://github.com/xhusnain/postyframes): install that with `--films --postyframes`.
 
+## Give it a plain video of you talking
+
+New, and still being tested with more phones and rooms. Your agent turns a plain talking video into a finished edit, on your computer:
+
+```
+"Edit talk.mov"  ->  pauses and slips go  ->  every picture shows the word you say  ->  your yes
+```
+
+- **Two looks.** *Clay*: you in colour, 3D objects, a crowd behind you, figures that run together and form your number. *Print*: you in black and white, one colour, large words around your face, cut-out pictures.
+- **Your real voice and face.** It cuts and decorates, it never makes you say anything new.
+- **Words, not seconds.** The plan holds only what you say. A word that would stand too short to be read stops the plan, with the reason.
+
+It needs `whisper-cli` and a speech model of 1.6 GB. Cutting you out works on a Mac; elsewhere bring your own black and white film of the person, or leave those moments out. The whole way: [skills/edit-a-talk](skills/edit-a-talk/SKILL.md), or let your agent install it: `npx skills add samiarif02/framotion#skills`.
+
 ## It also checks videos you already have
 
 Made with anything, by anyone. One command:
@@ -109,7 +123,7 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/samiarif02/framotion/main/install.ps1 | iex
 ```
 
-Or teach it to your agent. Two skills: one makes a film, one checks any video:
+Or teach it to your agent. Three skills: one makes a film, one edits a video of someone talking, one checks any video:
 
 ```
 npx skills add samiarif02/framotion#skills                        # Claude Code, Codex, Cursor and others
@@ -181,7 +195,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.12.0
+- uses: samiarif02/framotion@v0.13.0
   with:
     files: out/*.mp4
     options: --for reels

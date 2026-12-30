@@ -9,6 +9,14 @@ Learned from edits that we made, looked at picture by picture, and made again. R
 - **It stands at least half a second.** Too short? Move the border of the beat. Never touch the times.
 - **Figures that form a word** (`form`) are strongest with a number.
 
+## A video from a phone
+
+- **Start with the strongest sentence, not with "Hi, I am".** `--drop` the greeting and put the name on a tag later. "Imagine spending $10,000 a month" stops people, a name does not.
+- **Names of companies and special words are often heard wrong.** Read every word in the json against what makes sense, and look up how a company writes itself.
+- **A wide video becomes upright** with `--shape portrait`: the person stands in the lower part and the words get the room above.
+- **A dark face gets more light** by itself. Poor light or a small file? The print look hides both.
+- **People who pass by far behind** are taken out of the cut-out by themselves. Look at the edges all the same.
+
 ## Rhythm
 
 - **The first word at once,** and a key word as early as the sentence allows. `prepare.py` cuts what comes before the first word.

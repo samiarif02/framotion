@@ -102,11 +102,15 @@ with tempfile.TemporaryDirectory() as d:
         near.append(face[keys[j]])
     bell = [math.exp(-(k / 7) ** 2 / 2) for k in range(-14, 15)]
     soft = lambda c: [round(sum(bell[k + 14] * near[min(n - 1, max(0, i + k))][c] for k in range(-14, 15)) / sum(bell), 4) for i in range(n)]
+    # How bright is the face? A dark one gets more light in the film.
+    q = n // 2; fx, fy, fh = near[q]; w_, h_ = int(fh * H * .5) // 2 * 2, int(fh * H * .6) // 2 * 2
+    px = sp.run(["ffmpeg", "-v", "error", "-ss", f"{q / FPS:.3f}", "-i", str(d / "c.mov"), "-frames:v", "1", "-vf", f"crop={w_}:{h_}:{max(0, int(fx * W - w_ / 2))}:{max(0, int(fy * H - h_ / 2))},scale=32:32", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    light = round(sum(px) / len(px) / 255, 3) if px and matte else None
     out = proj / "public" / "talks" / o.name; out.mkdir(parents=True, exist_ok=True); (proj / "src" / "talks").mkdir(exist_ok=True)
     # A smudge that is there for one picture only goes (tmedian). The picture above, the person as a white shape below: one file, so they can never drift apart.
     both = ["-i", matte, "-filter_complex", f"[1]fps={FPS},scale={W}:{H},format=yuv420p,tpad=start=1:stop=1:start_mode=clone:stop_mode=clone,tmedian=radius=1,setpts=PTS-STARTPTS[m];[0:v][m]vstack=shortest=1[v]", "-map", "[v]"] if matte else ["-map", "0:v"]
     run("ffmpeg", "-v", "error", "-y", "-i", d / "c.mov", *both, "-map", "0:a", "-c:a", "aac", "-b:a", "192k", "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-g", "15", "-pix_fmt", "yuv420p", out / "talk.mp4")
-(proj / "src" / "talks" / f"{o.name}.json").write_text(json.dumps({"width": W, "height": H, "fps": FPS, "frames": n, "cut": bool(matte), "face": {"x": soft(0), "y": soft(1), "h": soft(2)}, "words": words}, ensure_ascii=False).replace('"words": ', '\n"words": ').replace("], [\"", "],\n[\"") + "\n")
+(proj / "src" / "talks" / f"{o.name}.json").write_text(json.dumps({"width": W, "height": H, "fps": FPS, "frames": n, "cut": bool(matte), "light": light, "face": {"x": soft(0), "y": soft(1), "h": soft(2)}, "words": words}, ensure_ascii=False).replace('"words": ', '\n"words": ').replace("], [\"", "],\n[\"") + "\n")
 
 # ---- a first plan, so that there is something to change
 film = proj / "src" / f"{o.name}.film.tsx"; shape = o.shape or ("portrait" if H > W else "landscape")
