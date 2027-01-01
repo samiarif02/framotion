@@ -20,7 +20,7 @@ Then give your agent the video:
 Edit talk.mov
 ```
 
-That is all. You don't write a long prompt. The agent listens to the video first, then tells you what it understood and asks only what it can't know. We tested this with a fresh agent that got two short clips and nothing else. Its first answer:
+That is all. You don't write a long prompt. The agent listens to the video first, then tells you what it understood and asks only what it can't know. We tested this with a fresh agent that got two short clips and nothing else. Its first answer, shortened and without the name:
 
 > I listened to both: you lost three hours every month writing invoices, and now the app does it in ten seconds. I'd start on "every month" and leave out "hi everyone, um, so". Is that spelling of the name right? Upright, for reels? The clay look?
 
@@ -35,7 +35,7 @@ You can answer "yes". Everything else is its work: where to start, what goes, wh
 
 ```
 { say: "I lost *three hours* every single day", as: "around" },
-{ say: "to *email,* *meetings* and *paperwork.*", as: "object", show: "mail" },
+{ say: "and most of it went to *email.*", as: "object", show: "mail" },
 ```
 
 5. Framotion finds the time of each word in your voice, draws the film and checks the finished file.

@@ -25,13 +25,13 @@
 <pre tabindex="0"><code>npx skills add samiarif02/framotion#skills</code></pre>
 <p>Then give your agent the video:</p>
 <pre tabindex="0"><code>Edit talk.mov</code></pre>
-<p>That is all. You don't write a long prompt. The agent listens to the video first, then tells you what it understood and asks only what it can't know. We tested this with a fresh agent that got two short clips and nothing else. Its first answer:</p>
+<p>That is all. You don't write a long prompt. The agent listens to the video first, then tells you what it understood and asks only what it can't know. We tested this with a fresh agent that got two short clips and nothing else. Its first answer, shortened and without the name:</p>
 <blockquote>I listened to both: you lost three hours every month writing invoices, and now the app does it in ten seconds. I'd start on "every month" and leave out "hi everyone, um, so". Is that spelling of the name right? Upright, for reels? The clay look?</blockquote>
 <p>You can answer "yes". Everything else is its work: where to start, what goes, which pictures, which colours, where the colour changes.</p>
 <h2>What happens in between</h2>
 <ol><li>It listens. whisper.cpp finds the time of every word, on your computer.</li><li>It cuts. Long pauses get shorter, and slips go. Several clips filmed in different places become one talk, every voice equally loud.</li><li>It cuts you out of the picture, so that large words can stand behind you.</li><li>It writes a plan. The plan holds only your words, never seconds:</li></ol>
 <pre tabindex="0"><code>{ say: &quot;I lost *three hours* every single day&quot;, as: &quot;around&quot; },
-{ say: &quot;to *email,* *meetings* and *paperwork.*&quot;, as: &quot;object&quot;, show: &quot;mail&quot; },</code></pre>
+{ say: &quot;and most of it went to *email.*&quot;, as: &quot;object&quot;, show: &quot;mail&quot; },</code></pre>
 <p>5. Framotion finds the time of each word in your voice, draws the film and checks the finished file.</p>
 <p>A plan that can't work stops with its reason. This one came from our own test:</p>
 <pre tabindex="0"><code>beat 1 (&quot;For more than *two years,*&quot;): &quot;two years,&quot; stands for 0.4 s only,

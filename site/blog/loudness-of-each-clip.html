@@ -19,7 +19,7 @@
 <header><h1>The whole film measured −15.9 LUFS. One clip in it was 9 dB quieter.</h1><p>How to check and level the voice of clips filmed in different places with ffmpeg, and why a measurement of the whole film missed a quiet part.</p><p class="date">1 January 2027</p></header>
 <article>
 <p>One talk, three phone clips, filmed in one office: far away, at a desk, close to the camera. We joined them into one 37-second film. The voice measured −15.9 LUFS over the whole film, close to our target of −15. Every check passed.</p>
-<p>Then a person watched it and said: the second part is quiet. It took them a few seconds. No number had noticed.</p>
+<p>Then a person watched it and said: the second part is quiet. No number had noticed.</p>
 <h2>Measure each part</h2>
 <p>ffmpeg measures any stretch of a film with <code>-ss</code> and <code>-t</code>:</p>
 <pre tabindex="0"><code>ffmpeg -ss 4.6 -t 3.5 -i film.mp4 -af ebur128 -f null - 2&gt;&amp;1 | grep &quot; I:&quot; | tail -1</code></pre>

@@ -12,7 +12,7 @@ Both were true.
 
 ## The sound-off test
 
-Most people watch a reel without sound at first. So for every picture we now ask one question: **would a stranger with the sound off guess the word?**
+Many people see a reel without its sound. So for every picture we now ask one question: **would a stranger with the sound off guess the word?**
 
 The glove fails. You need to know that a glove is armour, that armour is a kind of protection, and that bots are what you protect against. Nobody does that in the second they give a reel. Five robots pass: you see them and think "bots".
 
@@ -20,7 +20,7 @@ A picture that doesn't fit the word is worse than none. The face alone at least 
 
 ## Things that act on their word
 
-So we built things of today, in 3D, each about as high as a word and each with a job: a pointer that clicks an ad, a swarm of pointers that keep clicking, a cart that stays empty, money that flies away, a shield that false clicks bounce off, a magnifying glass that finds the odd one out. Twenty of those, and eight more since: a robot that shrugs, one that reads, one that gets a cap, dice for a guess, a price tag that can't make up its mind.
+So we built things of today, in 3D, each with a job: a pointer that clicks an ad, a swarm of pointers that keep clicking, a cart that stays empty, money that flies away, a shield that false clicks bounce off, a magnifying glass that finds the odd one out. Twenty of those, and eight more since: a robot that shrugs, one that reads, one that gets a cap, dice for a guess, a price tag that can't make up its mind.
 
 They move when their word is said, not before. A robot that claims to know says something new every few frames and settles on the most confident answer:
 

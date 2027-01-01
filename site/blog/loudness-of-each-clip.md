@@ -4,7 +4,7 @@
 
 One talk, three phone clips, filmed in one office: far away, at a desk, close to the camera. We joined them into one 37-second film. The voice measured −15.9 LUFS over the whole film, close to our target of −15. Every check passed.
 
-Then a person watched it and said: the second part is quiet. It took them a few seconds. No number had noticed.
+Then a person watched it and said: the second part is quiet. No number had noticed.
 
 ## Measure each part
 
