@@ -7,6 +7,7 @@ import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Img, Of
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Field, Pile, Swarm, Thing, type PileName, type Spot, type ThingName } from "./clay";
+import { cleanEdge } from "./edge";
 import { Shoot } from "./fx";
 import { isOwn, Obj, type ObjectName, wideness } from "./objects";
 import { go, inOut } from "./kit";
@@ -449,8 +450,10 @@ export const talk = (heard: Heard, plan: Plan) => {
       const low = light || over || clean ? 108 : 88; // on a bright room every smudge beside the person shows
       p.clearRect(0, 0, W, H); p.drawImage(img, 0, 0, SW, SH, v.x, v.y, SW * v.z, SH * v.z);
       part.fillStyle = "#000"; part.fillRect(0, 0, W, H); part.drawImage(img, 0, SH, SW, SH, v.x, v.y, SW * v.z, SH * v.z);
-      const m = part.getImageData(0, 0, W, H), c = p.getImageData(0, 0, W, H);
-      for (let i = 0; i < m.data.length; i += 4) { const a = Math.min(1, Math.max(0, (m.data[i] - low) / 140)); c.data[i + 3] = a * a * (3 - 2 * a) * 255; }
+      const m = part.getImageData(0, 0, W, H), c = p.getImageData(0, 0, W, H), who = new Float32Array(W * H), r = b?.getImageData(0, 0, W, H);
+      for (let i = 0; i < who.length; i++) { const a = Math.min(1, Math.max(0, (m.data[i * 4] - low) / 140)); who[i] = a * a * (3 - 2 * a); }
+      cleanEdge(c, who, r);
+      if (b && r) b.putImageData(r, 0, 0);
       p.putImageData(c, 0, 0);
     }, [v.x, v.y, v.z, part, light, !over, clean]);
     const fade = light || flat ? `linear-gradient(to top, transparent ${H - Math.min(H, v.end)}px, #000 ${H - Math.min(H, v.end) + H * 0.16}px)` : undefined;
