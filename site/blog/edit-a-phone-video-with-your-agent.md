@@ -6,6 +6,10 @@ You talk to your phone for half a minute. The video is fine, and nobody stops sc
 
 Framotion now does this with the AI agent you already use, such as Claude Code, Codex or Cursor. You say "edit this", and you get back an edit in which every picture shows the word you are saying. Your voice and your face stay real.
 
+![Left: a man sits on a green sofa, filmed with a phone. Right: the same moment in the finished edit, with the word hard standing large behind his head](/talk-before-after.jpg)
+
+[Watch the whole thing side by side](https://framotion.vercel.app/talk), 37 seconds with sound. Left is the phone video, only cut and joined. Right is the finished edit. We made three versions in different looks, and this one was chosen.
+
 ![Eight scenes from the editor: a chart for profit, an envelope for inbox, a lock for safe, speech bubbles for talked, a target for goal, a calendar for appointment, a mousetrap for trap, gears for run](/talk-palettes.jpg)
 
 ## What you say

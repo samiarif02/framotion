@@ -45,6 +45,10 @@ Use them for anything, under Apache-2.0. If you like, write *Made with Framotion
 
 ## Give it a plain video of you talking
 
+[![Left: a man sits on a green sofa, filmed with a phone. Right: the same moment in the finished edit, with the word hard standing large behind his head](.github/media/talk-before-after.jpg)](https://framotion.vercel.app/talk)
+
+[Watch the before and after with sound](https://framotion.vercel.app/talk), 37 seconds.
+
 New, and still being tested with more phones and rooms. Your agent turns a plain talking video into a finished edit, on your computer:
 
 ```
