@@ -33,7 +33,7 @@ The object in the film stays what it is: a lamp in `linger`, a camera in `still`
 
 Tell the person in one sentence which film you chose and why, with the link where they can see it: https://framotion.vercel.app/#films
 
-No film fits, or the person names a transition ("whip", "flip it", "let it slam in")? `npx -y framotion moves "their words"` finds the one they mean among 29 moves with a name, and a film of your own can be made of them: [references/moves.md](references/moves.md). That is more work than changing words, so look at the eleven films first.
+No film fits, or the person names a transition ("whip", "flip it", "let it slam in")? `npx -y framotion moves "their words"` finds the one they mean among 29 moves with a name, and a film of your own can be made of them: [references/moves.md](references/moves.md). That is more work than changing words, so look at the eleven films first. Two ads were made this way, `films/src/Dorly.tsx` (flat) and `films/src/Kevin.tsx` (3D): read the one that is nearer before you write.
 
 ## 3. Get ready, once
 
@@ -46,7 +46,7 @@ npx -y framotion setup --approver ada
 npx -y framotion films
 ```
 
-`films` takes one to five minutes, so give it that much time or let it run in the background: it brings our films (65 MB), what they need from npm, and the first time a browser for drawing (140 MB). Already there? Then go on.
+`films` takes one to five minutes, so give it that much time or let it run in the background: it brings our films (80 MB), what they need from npm, and the first time a browser for drawing (140 MB). Already there? Then go on.
 
 ## 4. Put the words in
 

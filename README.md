@@ -45,7 +45,7 @@ Use them for anything, under Apache-2.0. If you like, write *Made with Framotion
 
 ## 29 moves it knows by name
 
-"Whip to the next scene." "Flip it, and it's a phone." "Let the price slam in." Your agent knows what you mean: [29 transitions and motions](https://framotion.vercel.app/moves), each with its picture, its meaning and one line of code. Without the name it works too: `framotion moves "page turn"` finds `peel`. Two films show them at work, one flat and one in 3D.
+"Whip to the next scene." "Flip it, and it's a phone." "Let the price slam in." Your agent knows what you mean: [29 transitions and motions](https://framotion.vercel.app/moves), each with its picture, its meaning and one line of code. Without the name it works too: `framotion moves "page turn"` finds `peel`. Two ads are made of them, [Dorly](https://framotion.vercel.app/moves/dorly.mp4) (flat) and [Kevin](https://framotion.vercel.app/moves/kevin.mp4) (3D). Both products are invented.
 
 ## Give it a plain video of you talking
 
@@ -204,7 +204,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.15.0
+- uses: samiarif02/framotion@v0.16.0
   with:
     files: out/*.mp4
     options: --for reels

@@ -86,7 +86,7 @@ They are in `films/src/moves.tsx`, which `npx -y framotion films` brings. Each o
 import {{ Change, Move, css, slam, Say }} from "./moves";
 ```
 
-Two whole films made of them, to read: `films/src/Parcel.tsx` (flat) and `films/src/Pawn.tsx` (3D, with a camera that whips, pulls focus and walks around a frozen moment). The shortest example of each move: `films/src/Singles.tsx`. What they look like: https://framotion.vercel.app/moves
+Two ads made of them, to read before you write one: `films/src/Dorly.tsx` (flat: a parcel, a street, an app) and `films/src/Kevin.tsx` (3D: plants that bend, dry and grow, a sensor with a face, phones, water). Two films that explain the moves: `films/src/Parcel.tsx` (flat) and `films/src/Pawn.tsx` (3D). The shortest example of each move: `films/src/Singles.tsx`. What they look like: https://framotion.vercel.app/moves
 
 """
 RULES = """## When a person names one
@@ -97,6 +97,8 @@ RULES = """## When a person names one
 
 - **A move says something.** Take the one whose meaning is the word that is being said. Two changes that mean the same are one too many.
 - **One large move at a time.** While something slams, nothing else pops.
+- **The story comes first.** In an ad the voice tells what happens to a person, and never names or explains an effect. Every picture shows the word that is said.
+- **A change that belongs to the story is the strongest.** In Dorly the picture opens like a door, because the app is about doors.
 - **Three or four kinds of changes in half a minute.** `whip` for the next thing, and one rare one (`unveil`, `peel`, `iris`) for the turn.
 - **`burst` once.** The second one is worth nothing.
 - **Let it stand.** What arrived stays readable for at least half a second before the next move.
@@ -126,7 +128,7 @@ film = lambda f, t, d, s: f"<figure class=\"film\"><video controls playsinline p
 <meta property="og:description" content="{html.escape(LEAD)}">
 <meta property="og:url" content="https://framotion.vercel.app/moves">
 <meta property="og:image" content="https://framotion.vercel.app/moves/moves.jpg">
-<meta property="og:video" content="https://framotion.vercel.app/moves/parcel.mp4">
+<meta property="og:video" content="https://framotion.vercel.app/moves/kevin.mp4">
 <meta property="og:type" content="article">
 <link rel="alternate" type="text/markdown" href="/moves.md">
 <link rel="stylesheet" href="/blog/blog.css">
@@ -145,7 +147,7 @@ figcaption button {{ margin-top: 12px; font: inherit; font-size: 16px; padding: 
 <nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/talk">Talks</a><a href="/moves">Moves</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
 <header><h1>{n} moves your agent knows by name</h1><p>{e(LEAD)}</p></header>
 <main>
-<div class="films">{film("parcel", "Look twice", "One box, and everything that can happen to it. The voice says each move while you see it.", 26)}{film("pawn", "The smallest piece", "The same idea in 3D, with a real camera: it whips, pulls focus and walks around a frozen moment. The end is the start.", 29)}</div>
+<div class="films">{film("dorly", "Dorly", "A flat ad. A parcel stands alone in the rain, until a neighbour who is home takes it in. The app is invented.", 33)}{film("kevin", "Kevin", "An ad in 3D. Somebody forgets their plants, until the pots can speak up. The sensor is invented.", 31)}{film("parcel", "Look twice", "One box, and everything that can happen to it. The voice says each move while you see it.", 26)}{film("pawn", "The smallest piece", "The same idea in 3D, with a real camera: it whips, pulls focus and walks around a frozen moment. The end is the start.", 29)}</div>
 <section id="how"><h2>Say its name</h2><p>Every move has one short name. Put it into your sentence, and your agent takes exactly that one: "Show the box, then <strong>flip</strong> it into a phone, and <strong>burst</strong> at the end." You don't know the name? Say what it looks like. "Page turn" finds <strong>peel</strong>.</p><label for="find">Find a move</label><input id="find" type="search" placeholder="confetti, zoom in, page turn" autocomplete="off"><p id="none" role="status"></p></section>
 {cards}
 <section><h2>Use them</h2><p>Install the skills once, then ask your agent for a film and name the moves you like.</p><pre tabindex="0"><code>npx skills add samiarif02/framotion#skills</code></pre><p>Writing it yourself? <code>npx framotion films</code> brings <code>films/src/moves.tsx</code>. It is one file for Remotion, under Apache-2.0. Remotion has its own licence: free for individuals and companies of up to 3 people, <a href="https://www.remotion.dev/license">larger ones need one</a>.</p></section>

@@ -6,7 +6,7 @@ They are in `films/src/moves.tsx`, which `npx -y framotion films` brings. Each o
 import { Change, Move, css, slam, Say } from "./moves";
 ```
 
-Two whole films made of them, to read: `films/src/Parcel.tsx` (flat) and `films/src/Pawn.tsx` (3D, with a camera that whips, pulls focus and walks around a frozen moment). The shortest example of each move: `films/src/Singles.tsx`. What they look like: https://framotion.vercel.app/moves
+Two ads made of them, to read before you write one: `films/src/Dorly.tsx` (flat: a parcel, a street, an app) and `films/src/Kevin.tsx` (3D: plants that bend, dry and grow, a sensor with a face, phones, water). Two films that explain the moves: `films/src/Parcel.tsx` (flat) and `films/src/Pawn.tsx` (3D). The shortest example of each move: `films/src/Singles.tsx`. What they look like: https://framotion.vercel.app/moves
 
 ## Changes
 
@@ -73,6 +73,8 @@ They follow the voice.
 
 - **A move says something.** Take the one whose meaning is the word that is being said. Two changes that mean the same are one too many.
 - **One large move at a time.** While something slams, nothing else pops.
+- **The story comes first.** In an ad the voice tells what happens to a person, and never names or explains an effect. Every picture shows the word that is said.
+- **A change that belongs to the story is the strongest.** In Dorly the picture opens like a door, because the app is about doors.
 - **Three or four kinds of changes in half a minute.** `whip` for the next thing, and one rare one (`unveil`, `peel`, `iris`) for the turn.
 - **`burst` once.** The second one is worth nothing.
 - **Let it stand.** What arrived stays readable for at least half a second before the next move.
