@@ -5,6 +5,7 @@ import * as Again from "./Again";
 import * as Board from "./Board";
 import * as Can from "./Can";
 import * as Dorly from "./Dorly";
+import * as Kevin from "./Kevin";
 import * as Knock from "./Knock";
 import * as Linger from "./Linger";
 import * as Lull from "./Lull";
@@ -17,7 +18,7 @@ import * as Still from "./Still";
 import * as Trailer from "./Trailer";
 
 type Film = { default: React.FC; size: { durationInFrames: number; fps: number; width: number; height: number } };
-const films: Record<string, Film> = { Again, Board, Can, Dorly, Knock, Linger, Lull, Oomph, Parcel, Pawn, Short, Still, Trailer };
+const films: Record<string, Film> = { Again, Board, Can, Dorly, Kevin, Knock, Linger, Lull, Oomph, Parcel, Pawn, Short, Still, Trailer };
 // Films of your own: `framotion new my-film nudge` puts a copy of a film here as my-film.film.tsx.
 const own = (require as unknown as { context: (dir: string, deep: boolean, name: RegExp) => ((k: string) => Film) & { keys: () => string[] } }).context("./", false, /\.film\.tsx$/);
 own.keys().forEach((k) => { films[k.slice(2, -".film.tsx".length)] = own(k); });

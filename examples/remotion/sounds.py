@@ -576,6 +576,49 @@ def dorly():
     hit(LAST, .8, .9); f.put(LAST, high(rng.normal(size=int(.3 * R)), 900) * decay(T(.3), 20), q * .7); chime(LAST, (466, 587, 698, 932, 1175, 1397), .66, 2, 2.2)
     f.save("dorly.m4a", -14, .6, 1.3)
 
-films = [trailer, can, tiles, lull, linger, knock, short, board, again, oomph, still, talk, showreel, parcel, pawn, dorly]
+def kevin():
+    """An ad for a sensor that speaks up for plants. Clay, earth, water, and a small voice made of bells. The frames are those of Kevin.tsx."""
+    said = json.loads((pathlib.Path(__file__).parent / "project/src/kevin.json").read_text()); end = round([t for w, t in said if w.startswith("third")][0] * 30) + 39
+    f = Film(end); h = spoken(f, "kevin", 1.0); q = .36
+    SAG, LANDED, STONE, WHIP, STONE2, TOPPLE, SO, SET, SHOW, PUSH, LISTEN, DRY, GLOW, PHONE, CARD, CAN, POUR, HAPPY, MON, FERN, WED, BIG, AWAY, GONE, SISTER, MSG, LOOK, LEAF, WIDE, KILL, MEET, THIRD = h("plants"), h("purpose") + 4, h("kevin") + 3, h("and") + 2, h("kevin", 1) + 1, h("kevin", 1) + 6, h("so") + 1, h("now") + 1, h("pot") + 2, h("in") + 1, h("listens"), h("when") - 2, h("glows") + 1, h("phone") + 1, h("me") + 2, h("a", 1) - 2, h("little") + 5, h("happy") + 1, h("monday") - 3, h("fern") + 1, h("wednesday") + 3, h("one", 1) + 1, h("and", 4), h("away") + 2, h("sister") + 2, h("message") + 2, h("look") - 1, h("new") + 3, h("i", 1) - 1, h("kill", 1), h("meet") - 1, h("third") + 1
+    clay = lambda p=1.0: thock(p, .9) + .35 * np.pad(bell(760 * p, 24, .2), (0, max(0, len(thock()) - int(.2 * R))))[: len(thock())]
+    hit = lambda at, deep=.6, v=1.0: (f.put(at, clay(deep), q * 2.0 * v), f.put(at, boom(50, 6), q * 1.7 * v))
+    chime = lambda at, notes, v=.6, gap=3, k=4: [f.put(at + i * gap, bell(n, k, 1.6), q * v, -.4 + .8 * i / max(1, len(notes) - 1)) for i, n in enumerate(notes)]
+    dirt = lambda sec: high(low(rng.normal(size=int(sec * R)), 3800), 500) * decay(T(sec), 9)
+    rustle = lambda sec: high(low(whoosh(sec, 1500, 8000, .4), 9000), 1200)
+    race = lambda at, v=1.0: (f.put(at - 8, whoosh(.58, 200, 7000, .56), q * 1.9 * v), f.put(at + 6, boom(48, 7), q * .7 * v))
+    f.put(0, room(end), .55); groove(f, SET, LOOK - 4, 14, [65.4, 65.4, 87.3, 73.4], q * .6); groove(f, LEAF, end - 14, 14, [87.3, 73.4, 65.4, 65.4], q * .64)
+    # a slow sad piano without a piano
+    for i, n in enumerate((392, 311, 262, 294, 233, 196)): f.put(3 + i * 15, bell(n, 2.2, 2.2), q * .5, -.3 + .12 * i)
+    f.put(0, pad([65.4, 98, 130.8, 155.6], SO / 30, .05)); f.put(2, rustle(1.0), q * .5); f.put(SAG, rustle(.4), q * 1.0); f.put(SAG + 4, thock(.9, .3), q * .8); f.put(LANDED - 2, rustle(.3), q * .9, .3)
+    for at in (STONE, STONE2): f.put(at - 8, whoosh(.26, 300, 4200, .96), q * 1.1); hit(at, .5, 1.1); f.put(at, dirt(.5), q * 1.1)
+    race(WHIP); [f.put(WHIP + d, rustle(.25), q * .9) for d in (9, 21, 31)]
+    f.put(TOPPLE + 3, low(whoosh(.5, 200, 2400, .9), 2400), q * 1.1); hit(TOPPLE + 15, .7, 1.1); f.put(TOPPLE + 15, dirt(.9), q * 1.6, .3); f.put(TOPPLE + 21, clay(.9), q * .9, .3)
+    race(SO, 1.1); hit(SET, .9, 1.0); f.put(SET + 1, rustle(.35), q); chime(SET, (392, 523, 659), .5, 2); f.put(SET, pad([130.8, 196, 261.6, 329.6], (PUSH - SET) / 30, .05))
+    f.put(SHOW - 2, whoosh(.45, 500, 6000, .6), q); chime(SHOW + 4, (784, 988, 1175, 1568), .55, 2, 3.4); f.put(SHOW + 24, pop(520), q * .9)
+    f.put(PUSH - 19, whoosh(.45, 300, 3600, .6), q * 1.0); hit(PUSH, .75, .9); f.put(PUSH - 3, dirt(.4), q * 1.3); chime(PUSH + 2, (659, 988), .6, 3, 5)
+    for i in range(4): f.put(LISTEN + i * 9, bell(523, 3, 1.3), q * .42, (-.4, .4)[i % 2]); f.put(LISTEN + i * 9, low(whoosh(.5, 120, 900, .4), 900), q * .9)
+    for i in range(5): f.put(DRY + 4 + i * 6, bell(880 - 70 * i, 9, .5), q * .3)
+    f.put(GLOW - 9, whoosh(.45, 200, 3000, .85), q * .9)
+    for i in range(3): f.put(GLOW + i * 7, bell(740, 7, .7), q * .7); f.put(GLOW + 3 + i * 7, bell(587, 7, .7), q * .6)
+    f.put(PHONE - 3, whoosh(.4, 300, 4600, .7), q * 1.3); f.put(PHONE + 6, thock(1.3, .6), q * 1.1); chime(CARD, (880, 1175), .75, 4, 5)
+    for at in (CARD + 1, CARD + 19, MSG + 1): t = T(.3); f.put(at, np.tanh(3 * np.sin(2 * np.pi * 155 * t)) * (np.sin(2 * np.pi * 13 * t) > -.2) * decay(t, 7), q * .3)
+    f.put(CAN - 9, whoosh(.35, 300, 3600, .6), q); f.put(CAN + 2, whoosh(.4, 300, 2600, .7), q * .9, .4); f.put(CAN + 9, bell(1240, 14, .4), q * .4, .4)
+    n = (HAPPY + 12 - POUR) / 30; t = T(n); f.put(POUR, high(low(rng.normal(size=len(t)), 5200), 900) * np.minimum(1, t * 8) * np.minimum(1, (n - t) * 4) * (1 + .5 * np.sin(t * 60)), q * .42)
+    for i in range(34): f.put(POUR + 6 + i * (HAPPY + 4 - POUR) / 34, pop(700 + rng.uniform(-250, 800)), q * rng.uniform(.15, .42), rng.uniform(-.4, .4))
+    chime(HAPPY, (523, 659, 784, 1047, 1319), .7, 2, 3); f.put(HAPPY + 1, rustle(.5), q * 1.1); f.put(HAPPY, pad([130.8, 196, 261.6, 329.6, 392], (MON - HAPPY) / 30 + .2, .07))
+    race(MON, 1.0); hit(MON + 8, 1.1, .7)
+    f.put(FERN - 13, whoosh(.45, 300, 3000, .8), q * .9, .4); hit(FERN, .85, 1.0); chime(FERN + 9, (784, 1047), .6, 2)
+    f.put(WED - 5, whoosh(.2, 900, 5200, .7), q * .8, -.3); f.put(WED + 2, thock(1.3, 1.5), q * 1.5, -.3); f.put(BIG - 15, low(whoosh(.55, 200, 2600, .92), 2600), q * 1.4, .4); hit(BIG, .42, 1.6); f.put(BIG, dirt(.6), q * 1.1); f.put(BIG + 12, clay(.9), q * 1.1, .1); f.put(BIG + 12, thock(1.3, .8), q * .8, -.4); chime(BIG + 9, (659, 988), .6, 2)
+    race(AWAY, 1.0); f.put(GONE - 9, whoosh(.6, 400, 5200, .6), q * 1.4, .5); f.put(SISTER - 3, whoosh(.4, 300, 4600, .7), q * 1.2); f.put(SISTER + 7, thock(1.4, .6), q)
+    f.put(MSG - 16, whoosh(.55, 700, 6500, .8), q * .9); f.put(MSG - 15, pop(380), q * .9, -.4); chime(MSG, (880, 1175), .75, 4, 5); f.put(MSG + 8, pop(600), q * 1.1, .2)
+    race(LOOK, 1.1); t = T(1.05); f.put(LEAF - 24, np.sin(2 * np.pi * np.cumsum(196 * 4 ** (t / 1.05)) / R) * t ** 1.4 * np.minimum(1, (1.05 - t) * 16), q * .3); f.put(LEAF - 20, rustle(.8), q * .9)
+    for at, v in ((LEAF + 1, 1.0), (THIRD, 1.05)): f.put(at, high(rng.normal(size=int(.3 * R)), 900) * decay(T(.3), 20), q * .8 * v); f.put(at, boom(56, 5), q * 1.5 * v); chime(at, (523, 659, 784, 1047, 1319, 1568), .66 * v, 1.6, 2.6)
+    f.put(LEAF, pad([130.8, 196, 261.6, 329.6, 392], 1.2, .07)); race(WIDE + 2, .9)
+    for i in range(5): at = KILL + 14 + (i * 4 + 2 if i else 0); f.put(at, clay(1.0 + .12 * i), q * 1.3, (0, .5, -.5, .6, -.3)[i]); f.put(at, pop(330 + 60 * i), q * .6)
+    f.put(MEET, whoosh(.6, 250, 3400, .6), q); f.put(THIRD - 8, whoosh(.26, 300, 4200, .96), q * 1.2); hit(THIRD, .5, 1.2); f.put(THIRD, dirt(.4), q * .8); f.put(THIRD + 1, pad([130.8, 196, 261.6, 329.6, 392], (end - THIRD) / 30 + .4, .09))
+    f.save("kevin.m4a", -14, .6, 1.3)
+
+films = [trailer, can, tiles, lull, linger, knock, short, board, again, oomph, still, talk, showreel, parcel, pawn, dorly, kevin]
 # `python3 sounds.py parcel` makes only that one.
 for one in [x for x in films if not sys.argv[1:] or x.__name__ in sys.argv[1:]]: one()
