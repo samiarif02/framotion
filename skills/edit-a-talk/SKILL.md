@@ -36,6 +36,21 @@ The talk is in several clips? Name the first one and add the others in their ord
 
 A name is spelled wrong? Correct it in `films/src/talks/my-talk.json`.
 
+### Then ask, once
+
+"Edit this" is enough. Never hand the person a form or ask them for a prompt: you have heard the talk, so you can suggest. Send one short message with what you understood and at most four questions, each with your own suggestion, so that "yes" is a full answer:
+
+1. **Who is speaking?** Name, title and company, exactly as they shall stand on the name tag. Never guess a title.
+2. **How is the company spelled, and what is its website, colour and logo?** When you can find the website, look at it first and only ask: "Is it this one?" Otherwise write the name as you heard it and ask for the address.
+3. **Where will it be posted?** Upright for reels, wide for YouTube and websites.
+4. **Which look?** Suggest one and say why in a few words.
+
+Leave out what you know already. Everything else is your work and not a question: where it starts, what goes, which objects, which palette, where the colour turns, how it ends. They answer only a part, or say "you decide"? Take your suggestions and go on. Without an answer about the title, the tag shows the name alone. Without a name there is no tag.
+
+Several files are one talk, in the order the person gave them, unless each one is complete in itself. Say how you understood it.
+
+> I listened to it: you ask why AI can't say "I don't know", and then show your product. I would start with that question, leave out the greeting, and end on the same words. I suggest the clay look, upright, in your amber. Is "Ada Lovelace, Founder, Crumb" right for the name tag?
+
 ## 3. Write the plan
 
 Open `films/src/my-talk.film.tsx`. Every word of the voice stands there once, in its order, cut into beats. Never write a time: a beat starts when its first word is said. `*stars*` make a key word. Change where the beats begin and end, and what each one becomes (`as`):

@@ -29,11 +29,12 @@ npx skills add samiarif02/framotion#skills
 ## 3. Tell your agent
 
 ```
-Edit talk.mov into a reel. Use the clay look.
-My name is Ada, founder of Crumb. The website is crumb.com.
+Edit talk.mov
 ```
 
-There are three looks:
+That is all. Your agent listens to the video first. Then it tells you what it would do and asks for what it can't know, such as your title for the name tag. You can just say yes.
+
+It suggests one of three looks, and you can choose another:
 
 - **clay:** you in colour, walking through 3D scenes. For products and numbers.
 - **print:** you in black and white, large words around your face, one strong colour. For stories and opinions.
