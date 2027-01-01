@@ -1,6 +1,6 @@
 {
   "name": "framotion",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "description": "Your AI agent makes the video: eleven finished films with 3D and sound, ready for your words. Framotion renders them, checks the file and waits for your yes. It checks any other video too.",
   "keywords": ["video", "video-generation", "motion-graphics", "remotion", "threejs", "ffmpeg", "video-qa", "ai-agents", "claude-code", "mcp", "mcp-server", "agent-skills"],
   "homepage": "https://framotion.vercel.app",
