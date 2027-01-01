@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The whole film measured −15.9 LUFS. One clip in it was 9 dB quieter.</title>
+<meta name="description" content="How to check and level the voice of clips filmed in different places with ffmpeg, and why a measurement of the whole film missed a quiet part.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/loudness-of-each-clip">
+<meta property="og:title" content="The whole film measured −15.9 LUFS. One clip in it was 9 dB quieter.">
+<meta property="og:description" content="How to check and level the voice of clips filmed in different places with ffmpeg, and why a measurement of the whole film missed a quiet part.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/loudness-of-each-clip">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/loudness-of-each-clip.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>The whole film measured −15.9 LUFS. One clip in it was 9 dB quieter.</h1><p>How to check and level the voice of clips filmed in different places with ffmpeg, and why a measurement of the whole film missed a quiet part.</p><p class="date">1 January 2027</p></header>
+<article>
+<p>One talk, three phone clips, filmed in one office: far away, at a desk, close to the camera. We joined them into one 37-second film. The voice measured −15.9 LUFS over the whole film, close to our target of −15. Every check passed.</p>
+<p>Then a person watched it and said: the second part is quiet. It took them a few seconds. No number had noticed.</p>
+<h2>Measure each part</h2>
+<p>ffmpeg measures any stretch of a film with <code>-ss</code> and <code>-t</code>:</p>
+<pre tabindex="0"><code>ffmpeg -ss 4.6 -t 3.5 -i film.mp4 -af ebur128 -f null - 2&gt;&amp;1 | grep &quot; I:&quot; | tail -1</code></pre>
+<p>For each clip, on the finished film:</p>
+<p><img src="talk-loudness.jpg" alt="Bars for the three clips. Before: −16.1, −24.7 and −15.5 LUFS. After: −15.1 each" loading="lazy"></p>
+<div class="table" tabindex="0"><table><tr><th>Clip</th><th>Before</th><th>After</th></tr><tr><td>1, far away</td><td>−16.1 LUFS</td><td>−15.1 LUFS</td></tr><tr><td>2, at a desk</td><td>−24.7 LUFS</td><td>−15.1 LUFS</td></tr><tr><td>3, close</td><td>−15.5 LUFS</td><td>−15.1 LUFS</td></tr><tr><td>Whole film</td><td>−15.9 LUFS</td><td>−15.1 LUFS</td></tr></table></div>
+<p>The second clip was about 9 dB below the others. It is only 3.5 seconds of 37, and integrated loudness is an average over the whole time, so the total hardly moved.</p>
+<h2>Why it happened</h2>
+<p>Each clip had been levelled on its own before joining, with <code>loudnorm</code> over the whole clip. The second one begins with three and a half seconds of the phone being picked up and set down before the first word. That part was louder than the talk itself: −30.8 against −32.2 LUFS in the original file.</p>
+<p>We did not find out how much of the 9 dB came from that alone. We changed the method so that it no longer matters: measure only what stays in the film.</p>
+<h2>Measure what stays</h2>
+<p>Now the clips are cut first and joined, and only then each stretch is measured and set:</p>
+<pre tabindex="0"><code>[0:a]atrim=4.17:8.17,asetpts=PTS-STARTPTS,
+     acompressor=threshold=-26dB:ratio=2.6:attack=6:release=140:knee=6,
+     volume=GAINdB[a1]</code></pre>
+<ul><li><code>atrim</code> takes the part of the finished cut that belongs to one clip.</li><li>A gentle compressor first, so that one loud word doesn't decide for a whole clip.</li><li><code>GAIN</code> is −15 minus what ebur128 measures for that part. A part at −24 gets 9 dB.</li><li>After joining, one <code>alimiter</code> catches the peaks.</li></ul>
+<p>The numbers after the fix are in the table above. Each clip lands at −15.1.</p>
+<h2>What to take from it</h2>
+<p><b>A number for the whole film can hide a hole.</b> When a film is made of clips, measure each one. Our own check measures the whole film too, so it would have passed this one as well; until it measures parts, the command above does.</p>
+<p>And listen once, from start to end, before anybody else does.</p>
+<p>In Framotion 0.14.1 this happens by itself when you give several clips in their order:</p>
+<pre tabindex="0"><code>python3 films/talk/prepare.py first.mov my-talk --then second.mov --then third.mov</code></pre>
+<p>The code is in <a href="https://github.com/samiarif02/framotion/blob/main/examples/remotion/project/talk/prepare.py">prepare.py</a>, look for <code>even</code>. Framotion is free and open source.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>

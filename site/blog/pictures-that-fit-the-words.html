@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An iron glove for &quot;bots&quot; looks great. Nobody guesses the word.</title>
+<meta name="description" content="How we choose pictures for a video of someone talking: the sound-off test, things that act when their word is said, and a colour that turns with the story.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/pictures-that-fit-the-words">
+<meta property="og:title" content="An iron glove for &quot;bots&quot; looks great. Nobody guesses the word.">
+<meta property="og:description" content="How we choose pictures for a video of someone talking: the sound-off test, things that act when their word is said, and a colour that turns with the story.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/pictures-that-fit-the-words">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/pictures-that-fit-the-words.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>An iron glove for "bots" looks great. Nobody guesses the word.</h1><p>How we choose pictures for a video of someone talking: the sound-off test, things that act when their word is said, and a colour that turns with the story.</p><p class="date">1 January 2027</p></header>
+<article>
+<p>Our first edit of a founder's video looked good in every still. It was black and white with one light blue, and it used beautiful old things from a museum's open collection: an old coin for "budget", an iron glove for "bots", an empty purse frame for "where the money goes", a knight's helmet for the company.</p>
+<p>The person we made it for watched it and said two things. The objects had nothing to do with what was said. And it was the same light purple as the last one.</p>
+<p>Both were true.</p>
+<p><img src="talk-bots.jpg" alt="The word "bots" twice. Left: an old iron glove on a pale ground. Right: five small robots on dark red" loading="lazy"></p>
+<h2>The sound-off test</h2>
+<p>Most people watch a reel without sound at first. So for every picture we now ask one question: <b>would a stranger with the sound off guess the word?</b></p>
+<p>The glove fails. You need to know that a glove is armour, that armour is a kind of protection, and that bots are what you protect against. Nobody does that in the second they give a reel. Five robots pass: you see them and think "bots".</p>
+<p>A picture that doesn't fit the word is worse than none. The face alone at least doesn't confuse.</p>
+<h2>Things that act on their word</h2>
+<p>So we built things of today, in 3D, each about as high as a word and each with a job: a pointer that clicks an ad, a swarm of pointers that keep clicking, a cart that stays empty, money that flies away, a shield that false clicks bounce off, a magnifying glass that finds the odd one out. Twenty of those, and eight more since: a robot that shrugs, one that reads, one that gets a cap, dice for a guess, a price tag that can't make up its mind.</p>
+<p>They move when their word is said, not before. A robot that claims to know says something new every few frames and settles on the most confident answer:</p>
+<p><img src="talk-says.jpg" alt="A robot says 42%, then Yes!, then 1987, then Trust me, while the words "makes one up" appear" loading="lazy"></p>
+<p>In a plan it is one line:</p>
+<pre tabindex="0"><code>{ say: &quot;It just *makes one up.*&quot;, as: &quot;object&quot;, show: &quot;robot-says&quot;, label: &quot;42%|Yes!|1987|Trust me&quot; }</code></pre>
+<p>When a thing is missing, Poly Haven has more than 500 real models, all CC0. Our editor looks through them and brings one in:</p>
+<pre tabindex="0"><code>python3 films/talk/thing.py find trap mouse
+python3 films/talk/thing.py get mousetrap my-talk</code></pre>
+<p>Old sculptures still have a place: when the word is about them.</p>
+<h2>A colour with a meaning</h2>
+<p>We now have nine palettes, each with two colours, and the agent picks one that fits the topic and that the last video didn't use. The second colour waits for the turn of the story:</p>
+<pre tabindex="0"><code>{ say: &quot;That is why we built *Crumb.*&quot;, as: &quot;object&quot;, show: &quot;shield&quot;, turn: true }</code></pre>
+<p>Red while someone talks about the problem, green from the moment the answer comes. People feel the turn before they read it.</p>
+<p>It went wrong once. On a green ground, an object takes the other colour of the palette, so our shield came out red, exactly where it should have said "safe". We put it on a dark ground instead. A colour that means something has to mean it everywhere.</p>
+<h2>What we check now</h2>
+<ul><li>Every picture passes the sound-off test.</li><li>One palette for the whole video, a new one for the next.</li><li>The second colour comes only at the turn.</li><li>We look at the first frames of every object that moves. That is where mistakes hide.</li></ul>
+<p>All of it is in Framotion's skill <a href="https://github.com/samiarif02/framotion/blob/main/skills/edit-a-talk/SKILL.md">edit-a-talk</a>, free and open source. How to use it: <a href="https://framotion.vercel.app/talk">framotion.vercel.app/talk</a>.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Say &quot;edit this&quot;. Your agent turns a phone video into a reel.</title>
+<meta name="description" content="How to turn a plain video of someone talking into a finished reel with an AI agent and Framotion: what it does, what you say, and what it cannot do yet.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/edit-a-phone-video-with-your-agent">
+<meta property="og:title" content="Say &quot;edit this&quot;. Your agent turns a phone video into a reel.">
+<meta property="og:description" content="How to turn a plain video of someone talking into a finished reel with an AI agent and Framotion: what it does, what you say, and what it cannot do yet.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/edit-a-phone-video-with-your-agent">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/edit-a-phone-video-with-your-agent.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>Say "edit this". Your agent turns a phone video into a reel.</h1><p>How to turn a plain video of someone talking into a finished reel with an AI agent and Framotion: what it does, what you say, and what it cannot do yet.</p><p class="date">1 January 2027</p></header>
+<article>
+<p>You talk to your phone for half a minute. The video is fine, and nobody stops scrolling for it. An editor would add captions, cut the pauses, put pictures on the words that matter and make the sound even. That takes hours, and most people never find them.</p>
+<p>Framotion now does this with the AI agent you already use, such as Claude Code, Codex or Cursor. You say "edit this", and you get back an edit in which every picture shows the word you are saying. Your voice and your face stay real.</p>
+<p><img src="/talk-palettes.jpg" alt="Eight scenes from the editor: a chart for profit, an envelope for inbox, a lock for safe, speech bubbles for talked, a target for goal, a calendar for appointment, a mousetrap for trap, gears for run" loading="lazy"></p>
+<h2>What you say</h2>
+<pre tabindex="0"><code>npx skills add samiarif02/framotion#skills</code></pre>
+<p>Then give your agent the video:</p>
+<pre tabindex="0"><code>Edit talk.mov</code></pre>
+<p>That is all. You don't write a long prompt. The agent listens to the video first, then tells you what it understood and asks only what it can't know. We tested this with a fresh agent that got two short clips and nothing else. Its first answer:</p>
+<blockquote>I listened to both: you lost three hours every month writing invoices, and now the app does it in ten seconds. I'd start on "every month" and leave out "hi everyone, um, so". Is that spelling of the name right? Upright, for reels? The clay look?</blockquote>
+<p>You can answer "yes". Everything else is its work: where to start, what goes, which pictures, which colours, where the colour changes.</p>
+<h2>What happens in between</h2>
+<ol><li>It listens. whisper.cpp finds the time of every word, on your computer.</li><li>It cuts. Long pauses get shorter, and slips go. Several clips filmed in different places become one talk, every voice equally loud.</li><li>It cuts you out of the picture, so that large words can stand behind you.</li><li>It writes a plan. The plan holds only your words, never seconds:</li></ol>
+<pre tabindex="0"><code>{ say: &quot;I lost *three hours* every single day&quot;, as: &quot;around&quot; },
+{ say: &quot;to *email,* *meetings* and *paperwork.*&quot;, as: &quot;object&quot;, show: &quot;mail&quot; },</code></pre>
+<p>5. Framotion finds the time of each word in your voice, draws the film and checks the finished file.</p>
+<p>A plan that can't work stops with its reason. This one came from our own test:</p>
+<pre tabindex="0"><code>beat 1 (&quot;For more than *two years,*&quot;): &quot;two years,&quot; stands for 0.4 s only,
+nobody can read that. Take the next words into this beat, or make it &quot;low&quot;</code></pre>
+<h2>Three looks</h2>
+<ul><li><b>clay:</b> you in colour, walking through 3D scenes. For products and numbers.</li><li><b>print:</b> you in black and white, large words around your face, one strong colour. For stories and opinions.</li><li><b>film:</b> warm colours in your real room, white letters. For tutorials.</li></ul>
+<h2>What it can't do yet</h2>
+<ul><li>The full result needs a Mac. On Windows and Linux it can't cut you out by itself, so the words behind you and some scenes are missing.</li><li>The part that understands speech is a file of 1.6 GB. Your agent should ask before it loads it.</li><li>Names of companies come out wrong now and then. In one of our tests a product name came out three different ways. Read the words once before you say yes.</li><li>A very busy background can flicker around the hair.</li><li>It is new. We have tested it on a few phones and rooms, not on many.</li></ul>
+<p>It never makes you say something new. It only cuts and decorates. Nothing is posted anywhere; that stays with you.</p>
+<h2>Try it</h2>
+<p>The four steps, for people: <a href="https://framotion.vercel.app/talk">framotion.vercel.app/talk</a>. The whole way, for agents: <a href="https://github.com/samiarif02/framotion/blob/main/skills/edit-a-talk/SKILL.md">skills/edit-a-talk</a>. It is free and open source under Apache-2.0. The scenes run on Remotion, which is free for individuals and companies of up to 3 people; <a href="https://www.remotion.dev/license">larger ones need a licence</a>.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>

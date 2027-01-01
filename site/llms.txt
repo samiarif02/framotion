@@ -26,6 +26,10 @@ There is no model inside and no key: the agent that calls it is the model. `fram
 
 ## Articles
 
+- [Turn a phone video into a reel with your agent](https://framotion.vercel.app/blog/edit-a-phone-video-with-your-agent.md): what it does, what you say, and the limits
+- [Pictures that fit the words](https://framotion.vercel.app/blog/pictures-that-fit-the-words.md): the sound-off test, things that act on their word, a colour that turns with the story
+- [Level the voice of each clip with ffmpeg](https://framotion.vercel.app/blog/loudness-of-each-clip.md): why a measurement of the whole film missed a 9 dB quieter clip
+
 - [Why a three.js InstancedMesh can be slow without a graphics card](https://framotion.vercel.app/blog/instanced-mesh-slow-without-gpu.md): measurements of one frame, what did not help, and one shape instead of 56,000
 - [Test your own tool like a stranger](https://framotion.vercel.app/blog/used-our-own-tool-like-strangers.md): nine problems that green tests did not show, from an empty folder and a film with another name in it
 - [What a plugin for Claude needs to be accepted](https://framotion.vercel.app/blog/claude-directory-refused-twice.md): two refusals, what we changed, and a check for finished videos that needs only ffmpeg
