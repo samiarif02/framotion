@@ -4,6 +4,7 @@ pub mod commands;
 pub mod connect;
 pub mod gate;
 pub mod mcp;
+pub mod moves;
 pub mod pack;
 pub mod qc;
 pub mod render;

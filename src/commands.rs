@@ -1,5 +1,5 @@
 //! Every command as words in, text out. The terminal and the MCP server both use this.
-use crate::{ask, check, connect, gate, mcp, pack, qc, render, setup, spec::{Renderer, Spec}, store::*, words, Res};
+use crate::{ask, check, connect, gate, mcp, moves, pack, qc, render, setup, spec::{Renderer, Spec}, store::*, words, Res};
 use std::path::PathBuf;
 
 pub const GUIDE: &str = include_str!("../GUIDE.md");
@@ -22,6 +22,7 @@ Start
   new      <dir> [video|carousel|remotion]  a small project that renders and passes
   films    [folder]                         get our films ready to change: needs Node.js, once
   templates                                 11 films by Framotion: product, launch, director, film and reel style, portrait and landscape
+  moves    [name or what it looks like]     29 transitions and motions with a name, each with its line of code: moves flip
   new      <dir> <film>                     a project from one of them
   new      <dir> <film.mp4>                 bring a film made with any other tool, to check and approve it
   new      <dir> <1.png> [2.png ...]        the same for a picture, or a carousel of up to 10
@@ -70,6 +71,7 @@ pub fn run(a: &[&str]) -> Res<String> {
         ["films"] => setup::films("films"),
         ["films", d] => setup::films(d),
         ["templates"] => Ok(setup::list_templates()),
+        ["moves", asked @ ..] => moves::moves(asked),
         ["new", d] => setup::new(d, "video"),
         ["new", d, first, more @ ..] if check::is_picture(first) => setup::bring_pictures(d, first, more),
         ["new", d, kind] => setup::new(d, kind),

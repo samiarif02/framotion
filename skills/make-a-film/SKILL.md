@@ -33,7 +33,7 @@ The object in the film stays what it is: a lamp in `linger`, a camera in `still`
 
 Tell the person in one sentence which film you chose and why, with the link where they can see it: https://framotion.vercel.app/#films
 
-No film fits, or the person names a transition ("whip", "flip it", "let it slam in")? There are 29 moves with a name, and a film of your own can be made of them: [references/moves.md](references/moves.md). That is more work than changing words, so look at the eleven films first.
+No film fits, or the person names a transition ("whip", "flip it", "let it slam in")? `npx -y framotion moves "their words"` finds the one they mean among 29 moves with a name, and a film of your own can be made of them: [references/moves.md](references/moves.md). That is more work than changing words, so look at the eleven films first.
 
 ## 3. Get ready, once
 

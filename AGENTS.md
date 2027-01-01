@@ -37,6 +37,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |
 | `examples/remotion/project/src/moves.tsx`, `tools/moves.py` | the transitions and motions with a name. Singles.tsx shows each one alone. A new move goes into all three, then run the script: it writes the page and the agents' guide. Mind that macOS takes `Moves.tsx` and `moves.tsx` for the same file |
+| `src/moves.rs`, `src/moves.json` | `framotion moves`: finds a move by its name or by what people say. The list comes from `tools/moves.py` |
 | `templates/index.json`, `tools/templates.sh` | the list of our films and how they are packed for a release |
 | `skills/`, `.claude-plugin/` | how agents find and learn `check` |
 | `mcpb/`, `server.json`, `.github/workflows/registry.yml` | the MCP bundle. Publishing a release also lists it in the MCP registry |

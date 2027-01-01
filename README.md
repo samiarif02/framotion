@@ -45,7 +45,7 @@ Use them for anything, under Apache-2.0. If you like, write *Made with Framotion
 
 ## 29 moves it knows by name
 
-"Whip to the next scene." "Flip it, and it's a phone." "Let the price slam in." Your agent knows what you mean: [29 transitions and motions](https://framotion.vercel.app/moves), each with its picture, its meaning and one line of code. Two films show them at work, one flat and one in 3D.
+"Whip to the next scene." "Flip it, and it's a phone." "Let the price slam in." Your agent knows what you mean: [29 transitions and motions](https://framotion.vercel.app/moves), each with its picture, its meaning and one line of code. Without the name it works too: `framotion moves "page turn"` finds `peel`. Two films show them at work, one flat and one in 3D.
 
 ## Give it a plain video of you talking
 

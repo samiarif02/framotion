@@ -60,6 +60,27 @@ fn the_guide_shows_a_spec_that_loads() {
 }
 
 #[test]
+fn a_move_is_found_by_its_name_and_by_what_people_say() {
+    let d = folder("moves");
+    let ask = |w: &[&str]| run(&d, &[&["moves"], w].concat());
+    assert!(ask(&[]).0 && framotion::moves::all().iter().all(|m| ask(&[]).1.contains(&m.name)));
+    for m in framotion::moves::all() {
+        for said in std::iter::once(&m.name).chain(&m.also) {
+            let (ok, text) = ask(&[said]);
+            assert!(ok && text.contains(&format!("{}: ", m.name)) && text.contains(&m.code), "{said}: {text}");
+        }
+    }
+    for (said, name) in [("put a page turn effect here", "peel"), ("the card flips over", "flip"), ("CONFETTI!", "burst"), ("zooming in", "dive")] {
+        assert!(ask(&[said]).1.starts_with(&format!("{name}: ")), "{said}: {}", ask(&[said]).1);
+    }
+    let two = ask(&["flip", "it,", "then", "slam"]).1;
+    assert!(two.contains("flip: ") && two.contains("slam: "), "{two}");
+    assert!(ask(&["something", "with", "customers"]).1.contains("The nearest"));
+    let (ok, text) = ask(&["xyzzy"]);
+    assert!(!ok && text.contains("whip, flip"), "{text}");
+}
+
+#[test]
 fn mcp_answers_each_request_and_cannot_approve() {
     use std::io::Write;
     let d = folder("mcp");

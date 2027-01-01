@@ -10,7 +10,7 @@ const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 type Tool = (&'static str, &'static str, &'static [(&'static str, &'static str)], usize, bool);
 
 const DIR: (&str, &str) = ("dir", "The project folder that holds spec.json");
-const TOOLS: [Tool; 13] = [
+const TOOLS: [Tool; 14] = [
     ("check", "Check any finished video or picture file, whoever made it: frozen, black or empty picture, flashing, weak opening, loudness, peaks, gaps in the sound. Says what fails, where, and the usual cure, and returns one picture with 12 moments of the film for you to look at. Needs only ffmpeg.", &[("file", "The full path of the video or picture"),
         ("silent", "yes if the film has no sound on purpose"), ("size", "The size it should have, like 1080x1920"), ("fps", "The pictures per second it should have, like 30"),
         ("seconds", "The length it should have"), ("for", "Where it goes: tiktok, reels, shorts, stories or youtube, with commas between them. Checks the shape and darkens what the buttons of the app cover"), ("limit", "Other limits, with commas between them, like max_freeze_s=3,max_silence_s=2"), ("picture", "no to leave the picture out")], 1, true),
@@ -19,6 +19,7 @@ const TOOLS: [Tool; 13] = [
     ("guide", "How to make a video, image or carousel that passes. Read this first.", &[], 0, true),
     ("doctor", "What is installed on this computer, what is missing and how to get it.", &[], 0, true),
     ("templates", "Eleven films by Framotion to start from, 3D and sound included: product, launch, director, film and reel style, in portrait and landscape. Pass a name to new. `framotion films` in a terminal gets them ready once.", &[], 0, true),
+    ("moves", "29 transitions and motions with a name, like whip, flip, unveil or slam. When a person names one, or describes how something should move (\"like a page that turns\"), pass their words: you get the move they mean, what it is good for and its line of code. Without words: the whole list.", &[("asked", "A name, or the person's own words")], 0, true),
     ("new", "Start a project folder that already renders and passes, to be changed.", &[("dir", "The new folder. Its name becomes the id"), ("kind", "video, carousel or remotion, a name from templates, or the path of a finished .mp4 made with any other tool. Without it: video")], 1, false),
     ("validate", "Check spec.json and list every problem at once.", &[DIR], 1, true),
     ("render", "Make the video or the slides. Clears an earlier approval. Can take minutes.", &[DIR], 1, false),
