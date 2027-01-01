@@ -1,6 +1,6 @@
 [package]
 name = "framotion"
-version = "0.14.1"
+version = "0.14.2"
 edition = "2021"
 license = "Apache-2.0"
 description = "Your agent makes the video. Framotion renders it, checks the file and waits for your yes."

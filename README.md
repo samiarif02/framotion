@@ -200,7 +200,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.14.1
+- uses: samiarif02/framotion@v0.14.2
   with:
     files: out/*.mp4
     options: --for reels
