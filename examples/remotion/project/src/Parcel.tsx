@@ -14,7 +14,7 @@ const UNVEIL = hit("unveil") + 5, SLAM = hit("slam") + 5, FLIP = hit("flip") + 6
 
 // ---------------------------------------------------------------- things that are drawn
 /** The box. `open` lifts its lid, `label` is how the label lies on it. */
-export const Box: React.FC<{ s?: number; open?: number; label?: Pose | null; style?: React.CSSProperties; children?: React.ReactNode }> = ({ s = 1, open = 0, label = still, style, children }) => {
+export const Box: React.FC<{ s?: number; open?: number; label?: Pose | null; text?: [string, string, string]; mark?: string; style?: React.CSSProperties; children?: React.ReactNode }> = ({ s = 1, open = 0, label = still, text = ["LOOK TWICE", "To: everybody", "9 Any Street"], mark = RED, style, children }) => {
   const lid = (k: number) => 84 - 176 * k;
   return <div style={{ position: "absolute", width: 0, height: 0, ...style }}><div style={{ position: "absolute", left: -250 * s, top: -250 * s, width: 500 * s, height: 500 * s }}>
     <svg viewBox="0 0 500 500" width={500 * s} height={500 * s} style={{ position: "absolute", overflow: "visible" }}>
@@ -31,9 +31,9 @@ export const Box: React.FC<{ s?: number; open?: number; label?: Pose | null; sty
       <g stroke="#7a4a1e" strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.75}><path d="M62 434 V398 M50 409 L62 396 L74 409 M100 434 V398 M88 409 L100 396 L112 409 M48 444 H114" /></g>
     </svg>
     {label ? <div style={{ position: "absolute", left: 218 * s, top: 226 * s, width: 224 * s, height: 190 * s, ...css(label) }}><svg viewBox="0 0 224 190" width={224 * s} height={190 * s} style={{ overflow: "visible", filter: "drop-shadow(0 3px 4px rgba(60,25,0,.35))" }}>
-      <rect width={224} height={190} rx={5} fill="#fff" /><rect width={224} height={42} rx={5} fill={RED} /><rect y={30} width={224} height={12} fill={RED} />
-      <text x={16} y={31} fontFamily={FONT} fontWeight={800} fontSize={26} letterSpacing="-0.6" fill="#fff">LOOK TWICE</text>
-      <text x={16} y={74} fontFamily={FONT} fontWeight={700} fontSize={23} letterSpacing="-0.5" fill={INK}>To: everybody</text><text x={16} y={99} fontFamily={FONT} fontWeight={500} fontSize={18} fill="#6b6877">9 Any Street</text>
+      <rect width={224} height={190} rx={5} fill="#fff" /><rect width={224} height={42} rx={5} fill={mark} /><rect y={30} width={224} height={12} fill={mark} />
+      <text x={16} y={31} fontFamily={FONT} fontWeight={800} fontSize={26} letterSpacing="-0.6" fill="#fff">{text[0]}</text>
+      <text x={16} y={74} fontFamily={FONT} fontWeight={700} fontSize={23} letterSpacing="-0.5" fill={INK}>{text[1]}</text><text x={16} y={99} fontFamily={FONT} fontWeight={500} fontSize={18} fill="#6b6877">{text[2]}</text>
       {Array.from({ length: 34 }, (_, i) => <rect key={i} x={16 + i * 5.7} y={116} width={[2, 4, 1.5, 3][(i * 7) % 4]} height={56} fill={INK} />)}
     </svg></div> : null}
   </div></div>;
@@ -47,11 +47,10 @@ const PEOPLE: Who[] = [
   { skin: "#f0bd96", hair: "#7a4a2a", shirt: "#6a35c9", ground: "#ffd0e0", cut: "bald" }, { skin: "#d99a6c", hair: "#0f0d14", shirt: "#14101f", ground: "#bfe8ff", cut: "bob" },
   { skin: "#c98a5e", hair: "#16756b", shirt: "#0f5a53", ground: "#ffe6c0", cut: "scarf" }, { skin: "#f6c9a8", hair: "#d9a036", shirt: "#e23a6e", ground: "#cfd4ff", cut: "cap" },
 ];
-/** A person in a circle. `mood`: 1 smiles, -1 is sad. */
-export const Face: React.FC<{ n: number; r: number; mood?: number; look?: number; style?: React.CSSProperties; rim?: string }> = ({ n, r, mood = 0.6, look = 0, style, rim = "#fff" }) => {
-  const p = PEOPLE[n % PEOPLE.length], f = useCurrentFrame(), blink = (f + n * 37) % 92 < 4 ? 0.12 : 1, id = `f${n}${Math.round(r)}`, dark = "#1b1118";
-  return <svg viewBox="-100 -100 200 200" width={2 * r} height={2 * r} style={{ position: "absolute", left: -r, top: -r, overflow: "visible", filter: "drop-shadow(0 12px 18px rgba(8,4,24,.34))", ...style }}>
-    <clipPath id={id}><circle r={96} /></clipPath><circle r={100} fill={rim} /><g clipPath={`url(#${id})`}><circle r={96} fill={p.ground} />
+/** Head and shoulders, 200 wide, the middle of the face at 0, 0. For a window, a door, a car. */
+export const Bust: React.FC<{ n: number; mood?: number; look?: number }> = ({ n, mood = 0.6, look = 0 }) => {
+  const p = PEOPLE[n % PEOPLE.length], f = useCurrentFrame(), blink = (f + n * 37) % 92 < 4 ? 0.12 : 1, dark = "#1b1118";
+  return <>
       {p.cut === "long" ? <path d="M-54 -14 C-60 -82 60 -82 54 -14 L64 84 H-64Z" fill={p.hair} /> : p.cut === "curls" ? [[-44, -34], [-54, -6], [44, -34], [54, -6], [0, -62], [-26, -54], [26, -54], [-48, 18], [48, 18]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={25} fill={p.hair} />) : p.cut === "bob" ? <path d="M-56 34 C-68 -84 68 -84 56 34Z" fill={p.hair} /> : p.cut === "bun" ? <circle cy={-70} r={22} fill={p.hair} /> : p.cut === "scarf" ? <path d="M-58 60 C-76 -92 76 -92 58 60Z" fill={p.hair} /> : null}
       <path d="M-74 112 C-70 52 -34 50 0 50 C34 50 70 52 74 112Z" fill={p.shirt} /><path d="M-17 22 H17 V52 C10 66 -10 66 -17 52Z" fill={p.skin} /><path d="M-17 38 C-6 48 8 48 17 36 V44 C6 56 -8 56 -17 46Z" fill="#000" opacity={0.14} />
       <circle cx={-42} cy={-2} r={9} fill={p.skin} /><circle cx={42} cy={-2} r={9} fill={p.skin} /><path d="M-41 -14 C-41 -62 41 -62 41 -14 C41 22 22 41 0 41 C-22 41 -41 22 -41 -14Z" fill={p.skin} />
@@ -59,6 +58,14 @@ export const Face: React.FC<{ n: number; r: number; mood?: number; look?: number
       <g fill={dark} transform={`translate(${look * 9} 0)`}><ellipse cx={-16} cy={-7} rx={4.6} ry={5.8 * blink} /><ellipse cx={16} cy={-7} rx={4.6} ry={5.8 * blink} /></g>
       <g transform={`translate(${look * 7} 0)`} stroke={dark} strokeWidth={3.4} strokeLinecap="round" fill="none"><path d={`M-24 ${-20 - mood * 1.5} Q-16 ${-24 - mood * 2} -9 ${-20 - (1 - mood) * 2.6}`} /><path d={`M24 ${-20 - mood * 1.5} Q16 ${-24 - mood * 2} 9 ${-20 - (1 - mood) * 2.6}`} />{mood > 0.8 ? null : <path d={`M-12 ${18 - mood * 3} Q0 ${18 + mood * 11} 12 ${18 - mood * 3}`} />}</g>
       {mood > 0.8 ? <path d="M-15 12 H15 C13 31 -13 31 -15 12Z" fill={dark} /> : null}{mood > 0.8 ? <path d="M-12 12 H12 V17 H-12Z" fill="#fff" /> : null}
+  </>;
+};
+/** A person in a circle. `mood`: 1 smiles, -1 is sad. */
+export const Face: React.FC<{ n: number; r: number; mood?: number; look?: number; style?: React.CSSProperties; rim?: string }> = ({ n, r, mood = 0.6, look = 0, style, rim = "#fff" }) => {
+  const p = PEOPLE[n % PEOPLE.length], id = `f${n}${Math.round(r)}`;
+  return <svg viewBox="-100 -100 200 200" width={2 * r} height={2 * r} style={{ position: "absolute", left: -r, top: -r, overflow: "visible", filter: "drop-shadow(0 12px 18px rgba(8,4,24,.34))", ...style }}>
+    <clipPath id={id}><circle r={96} /></clipPath><circle r={100} fill={rim} /><g clipPath={`url(#${id})`}><circle r={96} fill={p.ground} />
+      <Bust n={n} mood={mood} look={look} />
     </g></svg>;
 };
 

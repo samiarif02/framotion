@@ -524,6 +524,58 @@ def pawn():
     race(LOOP + 5, 1.0); f.put(LOOP + 14, wood(1.0), q * 1.2); f.put(LOOP + 14, pad([73.4, 110, 146.8, 220], (end - LOOP - 14) / 30 + .5, .05))
     f.save("pawn.m4a", -14, .6, 1.3)
 
-films = [trailer, can, tiles, lull, linger, knock, short, board, again, oomph, still, talk, showreel, parcel, pawn]
+def dorly():
+    """An ad for an app that looks after parcels. Doorbells, rain, a van, a street. The frames are those of Dorly.tsx."""
+    said = json.loads((pathlib.Path(__file__).parent / "project/src/dorly.json").read_text()); end = round([t for w, t in said if w.startswith("home")][2] * 30) + 42
+    f = Film(end); h = spoken(f, "dorly", 1.0); q = .36
+    SLAM, TWO, RUN, SIX, FOUR, ALONE, RAIN, FLASH, GRAB, GONE, SO, HOME, OPEN, PICK, ROSAS, TRUST, ONE, TAP, VAN, KNOWS, WINDOW, NOTE, DOOR, GIVE, SAFE, TABLE, THANK, CAKE, NEXT, HER, STREET, ALL, SORRY, OFF, DEPOT, CUT, NAME, LAST = 9, h("two"), h("come"), h("six") + 2, h("four"), h("alone"), h("in") - 2, h("rain") + 2, h("then") + 8, h("its") + 4, h("so") - 3, h("home", 1) + 2, h("open") + 5, h("pick"), h("neighbour") + 4, h("trust") + 2, h("one"), h("tap") - 1, h("driver") - 6, h("knows") - 2, h("gets") - 3, h("message") + 1, h("opens") + 6, h("parcel", 1) + 4, h("safe") + 2, h("you", 2) - 5, h("thank"), h("cake") + 3, h("next") + 2, h("her") + 1, h("then", 1) - 4, h("joins"), h("more"), h("no", 1) - 3, h("trips"), h("depot") + 7, h("dorly", 1) + 1, h("home", 2)
+    hit = lambda at, deep=.6, v=1.0: (f.put(at, thock(deep, 1.4), q * 2.0 * v), f.put(at, boom(50, 6), q * 1.6 * v))
+    chime = lambda at, notes, v=.6, gap=3, k=4: [f.put(at + i * gap, bell(n, k, 1.6), q * v, -.4 + .8 * i / max(1, len(notes) - 1)) for i, n in enumerate(notes)]
+    paper = lambda sec: high(low(whoosh(sec, 900, 7000, .5), 8500), 500)
+    f.put(0, room(end), .5); groove(f, HOME, WINDOW - 2, 15, [58.3, 58.3, 77.8, 65.4], q * .6); groove(f, CAKE, SORRY - 4, 15, [77.8, 65.4, 58.3, 65.4], q * .62); groove(f, NAME, end - 12, 15, [58.3, 77.8], q * .6)
+    f.put(0, whoosh(.3, 300, 3600, .96), q * 1.2); hit(SLAM); chime(TWO, (698, 932), .5, 2)
+    for i in range(14): f.put(RUN + (SIX - RUN) * (i / 14), tick(), q * .9, .15 * (-1) ** i)
+    f.put(RUN, whoosh(.8, 200, 3400, .8), q * 1.1)
+    for i in range(3): f.put(SIX + i * 5, bell(466, 2.4, 1.8), q * .55); 
+    hit(SIX, 1.1, .5); f.put(FOUR - 8, low(whoosh(.7, 200, 1900, .7), 1900), q * .9); f.put(FOUR + 10, pop(300), q * 1.1); f.put(FOUR + 12, thock(.9, .7), q)
+    f.put(ALONE - 9, whoosh(.7, 200, 3000, .3), q * 1.3); f.put(ALONE, pad([58.3, 87.3, 116.5, 138.6], (SO - ALONE) / 30 + .2, .075))
+    n = (SO + 6 - RAIN) / 30; t = T(n); wet = high(low(rng.normal(size=len(t)), 6500), 700) * np.minimum(1, t * 7) * np.minimum(1, (n - t) * 5); f.put(RAIN, wet, q * .2, -.25); f.put(RAIN, wet[::-1], q * .2, .25)
+    for i in range(46): f.put(RAIN + 2 + i * 1.55, pop(900 + rng.uniform(-300, 700)), q * rng.uniform(.06, .2), rng.uniform(-.7, .7))
+    for at, v in ((FLASH, 1.0), (GONE + 1, .8)): tt = T(1.5); f.put(at, low(rng.normal(size=len(tt)), 260) * decay(tt, 2.6) * (1 + .6 * np.sin(tt * 31)), q * 4.2 * v); f.put(at, high(rng.normal(size=int(.2 * R)), 1500) * decay(T(.2), 26), q * .7 * v)
+    f.put(GRAB, paper(.3), q * 1.2, .4); f.put(GRAB + 4, thock(.7, .5), q * 1.2, .2); f.put(GONE - 7, whoosh(.34, 300, 6000, .8), q * 1.9, .3); f.put(GONE + 2, pop(240), q * 1.1)
+    f.put(SO - 2, whoosh(.5, 250, 3600, .45), q * 1.1)
+    for i, at in enumerate((SO + 4, SO + 13, SO + 22, SO + 31)): f.put(at, thock(1.1 + .12 * i, .8), q * 1.3, [-.5, 0, .5, 0][i]); f.put(at + 2, pop(210 - 14 * i), q * .8, [-.5, 0, .5, 0][i])
+    hit(HOME, 1.0, .8); chime(HOME, (466, 587, 698, 932), .62, 2, 3); f.put(HOME, pad([116.5, 174.6, 233, 293.7], 1.2, .06))
+    f.put(OPEN - 8, whoosh(.42, 300, 5200, .6), q * 1.4); hit(OPEN + 3, 1.2, .5); f.put(OPEN + 6, thock(1.6, .5), q); chime(OPEN + 7, (587, 880), .5)
+    f.put(PICK - 14, whoosh(.66, 180, 6000, .72), q * 1.7); f.put(PICK - 1, boom(44, 5), q)
+    for i in range(6): f.put(PICK - 7 + i * 2, pop(350 + 45 * i), q * .7, np.sin(i) * .6)
+    for at in (ROSAS, TAP): f.put(at, tick(), q * 1.5); f.put(at, thock(2.1, .6), q * 1.3); f.put(at + 2, bell(932, 7, .7), q * .55)
+    f.put(TRUST - 6, whoosh(.22, 400, 5000, .95), q); hit(TRUST, 1.0, .8); f.put(ONE - 5, low(whoosh(.35, 300, 2600, .6), 2600), q); chime(TAP + 3, (698, 932, 1175), .5, 2)
+    f.put(VAN - 7, whoosh(.55, 300, 7000, .5), q * 1.9); n = (WINDOW + 4 - VAN) / 30; t = T(n); hum = np.tanh(1.6 * np.sin(2 * np.pi * (62 * t + .7 * np.sin(t * 9))) + .7 * np.sin(2 * np.pi * 124 * t)) * np.minimum(1, t * 9) * np.minimum(1, (n - t) * 8); f.put(VAN, low(hum, 420), q * .5); f.put(VAN, low(rng.normal(size=len(t)), 700) * np.minimum(1, t * 9) * np.minimum(1, (n - t) * 8), q * .35)
+    chime(KNOWS, (880, 1175), .7, 3, 5); f.put(KNOWS, pop(420), q); f.put(KNOWS + 9, thock(.6, .7), q * 1.3)
+    f.put(WINDOW - 5, whoosh(.3, 500, 6000, .7), q * 1.2); f.put(WINDOW + 1, thock(1.5, .8), q); f.put(WINDOW, pad([87.3, 130.8, 174.6, 220], (DOOR - WINDOW) / 30 + .3, .05))
+    f.put(NOTE - 7, whoosh(.3, 400, 4200, .85), q); f.put(NOTE, thock(1.0, .8), q * 1.2); chime(NOTE + 1, (932, 1245), .75, 4, 5)
+    for i in range(4): f.put(NOTE + 14 + i * 5, thock(.95 + .1 * (i % 2), .3), q * .8, .5 - i * .25)
+    f.put(DOOR - 3, tick(), q * 1.4); f.put(DOOR - 2, thock(1.3, .9), q * 1.2); t = T(.5); f.put(DOOR, np.sin(2 * np.pi * np.cumsum(190 + 90 * t / .5 + 14 * np.sin(t * 90)) / R) * np.sin(np.pi * t / .5) ** 2, q * .16); f.put(DOOR, pad([116.5, 174.6, 233, 293.7, 349], (TABLE - DOOR) / 30 + .3, .07))
+    f.put(GIVE - 15, whoosh(.55, 300, 4600, .8), q * 1.3); hit(GIVE, .8, .9); f.put(GIVE + 1, low(whoosh(.5, 300, 2400, .8), 2400), q * .7); hit(SAFE, 1.2, .5); chime(SAFE, (587, 698, 932, 1175), .7, 2, 3)
+    f.put(TABLE - 2, whoosh(.5, 250, 3600, .45), q * 1.2)
+    for at, n in ((TABLE + 8, 300), (TABLE + 12, 360), (THANK, 440)): f.put(at, pop(n), q * 1.1)
+    f.put(CAKE - 9, whoosh(.32, 300, 4200, .95), q * 1.3); hit(CAKE, .55, 1.2); f.put(CAKE, high(rng.normal(size=int(.3 * R)), 900) * decay(T(.3), 20), q * .7); chime(CAKE + 2, (466, 587, 698, 932, 1175), .62, 1.6, 3)
+    for i in range(9): f.put(CAKE + 4 + i * 2, pop(520 + 40 * (i % 5)), q * .35, rng.uniform(-.6, .6))
+    f.put(NEXT - 8, whoosh(.42, 300, 5200, .6), q * 1.3); f.put(NEXT + 4, paper(.35), q * 1.5); f.put(NEXT + 11, thock(1.6, 1), q * .8)
+    f.put(HER - 15, whoosh(.5, 300, 3000, .6), q * .9); hit(HER, .7, .9); chime(HER + 1, (698, 932, 1175), .6, 2, 3)
+    f.put(STREET - 6, whoosh(.58, 300, 7000, .5), q * 1.8)
+    for i in range(9): f.put(STREET + 6 + i * 3, tick(), q * .8, np.sin(i * 1.7) * .6); f.put(STREET + 6 + i * 3, bell((466, 523, 587, 698, 784, 932, 1047, 1175, 1397)[i], 4, 1.2), q * .42, np.sin(i * 1.7) * .6); f.put(ALL - 4 + i * 2, pop(330 + 40 * i), q * .6, np.sin(i) * .6)
+    f.put(ALL + 12, pad([116.5, 174.6, 233, 293.7, 349], .9, .07)); hit(ALL + 12, .9, .6)
+    for i, d in enumerate((0, 8, 15, 22, 29, 41)): f.put(SORRY + d - 5, paper(.22), q * 1.1, [-.4, .4, -.4, .4, 0, 0][i]); hit(SORRY + d, .85 - .06 * i, .55 + .11 * i)
+    f.put(OFF - 6, paper(.65), q * 2.2); n = (CUT - OFF) / 30; t = T(n); f.put(OFF + 4, np.sign(np.sin(2 * np.pi * 120 * t)) * .5 * np.minimum(1, t * 12), q * .045)
+    f.put(OFF + 12, thock(1.2, .8), q * 1.1); f.put(DEPOT + 2, bell(622, 5, .9), q * .8); f.put(DEPOT + 7, bell(494, 5, 1), q * .8)
+    for i in range(7): f.put(CUT + i * .7, whoosh(.3, 600, 6500, .6), q * .55, .7 if i % 2 else -.7)
+    hit(NAME, .6, 1.2); chime(NAME + 1, (466, 698, 932), .7, 2, 2.4); f.put(NAME + 5, thock(1.3, .9), q); f.put(NAME, pad([58.3, 116.5, 174.6, 233, 293.7], (end - NAME) / 30 + .4, .085))
+    for i in range(14): f.put(NAME + 6 + i * 3.6, tick(), q * .7, np.sin(i * 2.1) * .7); f.put(NAME + 6 + i * 3.6, pop(360 + 22 * i), q * .35, np.sin(i * 2.1) * .7)
+    hit(LAST, .8, .9); f.put(LAST, high(rng.normal(size=int(.3 * R)), 900) * decay(T(.3), 20), q * .7); chime(LAST, (466, 587, 698, 932, 1175, 1397), .66, 2, 2.2)
+    f.save("dorly.m4a", -14, .6, 1.3)
+
+films = [trailer, can, tiles, lull, linger, knock, short, board, again, oomph, still, talk, showreel, parcel, pawn, dorly]
 # `python3 sounds.py parcel` makes only that one.
 for one in [x for x in films if not sys.argv[1:] or x.__name__ in sys.argv[1:]]: one()
