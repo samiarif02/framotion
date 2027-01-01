@@ -9,7 +9,7 @@ It listens to every word, takes out long pauses, cuts the person out, follows th
   public/talks/ada/       the picture and the voice
   ada/spec.json           in the folder where you are: so `framotion render ada` and `framotion qc ada` work
 Needs ffmpeg and whisper-cli (whisper.cpp). The person is cut out with what macOS has built in; elsewhere bring your own black and white film with --matte."""
-import argparse, json, math, os, pathlib, platform, re, shutil, subprocess as sp, sys, tempfile, time
+import argparse, array, json, math, os, pathlib, platform, re, shutil, subprocess as sp, sys, tempfile, time
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("video"); p.add_argument("name", help="small letters, numbers and -")
 p.add_argument("--model", default=os.environ.get("WHISPER_MODEL"), help="a whisper.cpp model, large-v3-turbo is best")
@@ -27,6 +27,19 @@ def run(*c):
     r = sp.run([str(x) for x in c], capture_output=True, text=True, errors="replace")
     if r.returncode: fail(f"{c[0]} stopped: {(r.stderr.strip() or r.stdout.strip())[-600:]}")
     return r.stdout
+def begins(wav):
+    """The moments when a voice begins after a pause, heard in the sound itself."""
+    raw = sp.run(["ffmpeg", "-v", "error", "-i", str(wav), "-af", "highpass=f=120", "-f", "s16le", "-ac", "1", "-ar", "8000", "-"], capture_output=True).stdout; a = array.array("h"); a.frombytes(raw[:len(raw) // 2 * 2]); n = 80
+    db = [10 * math.log10(max(1, sum(x * x for x in a[i:i + n]) / n) / 32768 ** 2) for i in range(0, len(a) - n, n)]; s = sorted(db)
+    if len(db) < 60: return []
+    low, high = s[len(s) // 10], s[len(s) * 9 // 10]; line = low + (high - low) * .42
+    return [] if high - low < 14 else [i / 100 for i in range(20, len(db) - 12) if db[i] >= line and max(db[i - 20:i]) < line and sum(x > line for x in db[i:i + 12]) >= 8]
+def on_time(words, starts):
+    """whisper.cpp gives the first word after a pause about 0.2 s too late. There the sound knows it better."""
+    for o in starts:
+        k = next((k for k, w in enumerate(words) if w[1] > o - .12), None)
+        if k is not None and words[k][1] - o < .5 and (k == 0 or words[k - 1][1] < o - .2): words[k][1] = max(0, o - .03)
+    return words
 def even(film, marks, out):
     """The voice of every clip at the same level. Measured on what stays in the film: a knock on the phone before the first word would count otherwise."""
     end = float(run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", film)); marks = [0, *marks, end]; parts = []
@@ -82,7 +95,7 @@ with tempfile.TemporaryDirectory() as d:
             at = t["t_dtw"] / 100 - .05 if t.get("t_dtw", -1) >= 0 else t["offsets"]["from"] / 1000
             if w.startswith(" ") or not words: words.append([w.strip(), max(0, at)])
             else: words[-1][0] += w
-    words = [w for w in words if any(c.isalnum() for c in w[0])]
+    words = on_time([w for w in words if any(c.isalnum() for c in w[0])], begins(d / "a.wav"))
     if not words: fail("there are no words in this video")
     if o.words:
         for i in range(0, len(words), 8): print("  ".join(f"{t:.1f} {w}" for w, t in words[i:i + 8]))
