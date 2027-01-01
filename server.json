@@ -3,13 +3,13 @@
   "name": "io.github.samiarif02/framotion",
   "title": "Framotion",
   "description": "Your agent makes a video from eleven films with sound, checks it, and waits for your yes.",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "websiteUrl": "https://framotion.vercel.app",
   "repository": { "url": "https://github.com/samiarif02/framotion", "source": "github" },
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/samiarif02/framotion/releases/download/v0.14.0/framotion.mcpb",
+      "identifier": "https://github.com/samiarif02/framotion/releases/download/v0.14.1/framotion.mcpb",
       "fileSha256": "filled in by .github/workflows/registry.yml",
       "transport": { "type": "stdio" }
     }

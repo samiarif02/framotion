@@ -1,6 +1,6 @@
 {
   "name": "framotion",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Your agent makes the film: a launch video, product film, trailer or reel with 3D and sound, in your own words. And it checks any finished video before it goes out.",
   "author": { "name": "samiarif02", "url": "https://github.com/samiarif02" },
   "homepage": "https://framotion.vercel.app",

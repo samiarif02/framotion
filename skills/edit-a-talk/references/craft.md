@@ -17,6 +17,13 @@ Learned from edits that we made, looked at picture by picture, and made again. R
 - **A dark face gets more light** by itself. Poor light or a small file? The print look hides both.
 - **People who pass by far behind** are taken out of the cut-out by themselves. Look at the edges all the same.
 
+## A talk in several places
+
+- **Every place its own size.** Someone far away on a sofa wants `near: 0.4`, at a table with a laptop `0.75`, close to the camera `1.1`. Far, then close, is a joke that works by itself.
+- **Begin a beat where a clip begins,** and give it `cut: "hard"` or `"grid"`. The clip is the change, it needs no walk.
+- **Say the last line like the first.** When the talk ends with the words it began with, let the picture come back too, larger.
+- **The mascot or logo comes when the name is said,** and not before: `picture` with `fly: true`.
+
 ## Rhythm
 
 - **The first word at once,** and a key word as early as the sentence allows. `prepare.py` cuts what comes before the first word.
