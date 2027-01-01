@@ -26,7 +26,11 @@ Real places as 360 degree pictures from [Poly Haven](https://polyhaven.com), all
 
 `public/chess` is [Chess Set](https://polyhaven.com/a/chess_set) by Riley Queen, also CC0. We made the pictures smaller and painted one pawn and one queen red. Fetched on 1 January 2027.
 
-## The voices in Parcel and Pawn
+## The plants in Kevin
+
+`public/plants` is [Potted Plant 02](https://polyhaven.com/a/potted_plant_02) by Rico Cilliers and [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01) by Charles Nderitu, both CC0. Its light, `loft.hdr`, is [Photo Studio Loft Hall](https://polyhaven.com/a/photo_studio_loft_hall) by Sergej Majboroda, also CC0. All other plants, the pots, the sensor and the phones are made in Kevin.tsx. Fetched on 1 January 2027.
+
+## The voices in Parcel, Pawn, Dorly and Kevin
 
 Made on our computer with Qwen3-TTS VoiceDesign (Apache-2.0) from a written description. They are nobody's voice.
 
