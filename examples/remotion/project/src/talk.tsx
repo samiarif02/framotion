@@ -7,14 +7,18 @@ import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Img, Of
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Field, Pile, Swarm, Thing, type PileName, type Spot, type ThingName } from "./clay";
+import { cleanEdge } from "./edge";
 import { Shoot } from "./fx";
 import { isOwn, Obj, type ObjectName, wideness } from "./objects";
 import { go, inOut } from "./kit";
+import { Change, LONG, type ChangeName } from "./moves";
 
 /** In `say`, `*word*` is a key word. Two key words side by side need their own stars: `*rocks* and *drills*`. `near` is how close the camera is: 1 far, 1.5 close. */
 /** `name`: a name tag on this beat, "Ada Lovelace | Founder, Engine Co". */
 /** How a beat begins. `walk`: the person walks out through the new scene (clay, print). `grid`: tile by tile, with flashes. `blur`: out of focus and back. `hard`: at once (film). */
-export type Cut = "walk" | "grid" | "blur" | "hard";
+export type Cut = "walk" | "grid" | "blur" | "hard" | Exclude<ChangeName, "unveil">;
+/** The changes from moves.tsx: both pictures move, so nobody walks. */
+const isMove = (c?: Cut): c is Exclude<ChangeName, "unveil"> => !!c && c in LONG;
 /** `reveal`: a line runs over the picture, right of it is the plain video, left of it the finished look. */
 /** `turn`: from this beat on the second colour of the palette leads, for example where the problem ends and the answer begins. */
 export type Beat = { say: string; near?: number; name?: string; turn?: boolean; cut?: Cut; reveal?: boolean } & (
@@ -54,7 +58,7 @@ export const PALETTES = {
   mint: ["#5fe3c0", "#ff9d7a"], // care, medicine, a fresh start
   steel: ["#c9d2da", "#ff5a3d"], // news, law, hard facts
 } as const;
-export type Plan = { clip: string; shape: "landscape" | "portrait"; accent?: string; colors?: keyof typeof PALETTES; second?: string; paper?: string; look?: "clay" | "print" | "film"; beats: Beat[] }; // `print`: the person in black and white, one accent colour, grain. `film`: warm colours, the real room, white letters
+export type Plan = { clip: string; shape: "landscape" | "portrait"; accent?: string; colors?: keyof typeof PALETTES; second?: string; paper?: string; look?: "clay" | "print" | "film"; keys?: "serif" | "box"; beats: Beat[] }; // `print`: the person in black and white, one accent colour, grain. `film`: warm colours, the real room, white letters
 type Heard = { width: number; height: number; fps: number; frames: number; words: (string | number)[][]; cut: boolean; light?: number; joins?: number[]; face: { x: number[]; y: number[]; h: number[] } };
 
 /** How much brighter the person has to be: `light` is how bright their face is in the video, from 0 to 1. */
@@ -140,6 +144,7 @@ const hits = (beats: Ready[]) => beats.flatMap((b, i): [string, number, number][
     : b.as === "card" ? [["thump", at[0], 0.4], ...[0, 3, 6, 9, 12].map((n): [string, number, number] => ["tick", at[0] + n, 0.35])] : b.as === "knot" ? [["whoosh", at[0] - 5, 0.5], ["thump", at[0] + 6, 0.45]] : at.slice(0, 1).map((t) => ["tick", t, 0.3]);
   // A picture without words at the start is not silent.
   if (!i && b.words[0].at > 14) return [["whoosh", 1, 0.7], ["land", b.words[0].at - 8, 0.7], ...own];
+  if (i && isMove(b.cut)) return [["whoosh", b.from - 6, 0.6], ...(b.cut === "flip" || b.cut === "pinch" ? [["land", b.from + 1, 0.4] as [string, number, number]] : []), ...own];
   if (i && b.cut === "grid") return [["snap", b.from - 3, 0.75], ...own];
   return i && b.cut !== "hard" && light(b) !== light(beats[i - 1]) ? [["whoosh", b.from - 7, 0.45], ...own] : own;
 });
@@ -188,6 +193,14 @@ export const talk = (heard: Heard, plan: Plan) => {
       {words.map((w, i) => <React.Fragment key={i}><One w={w} style={w.key ? { fontFamily: SERIF, fontStyle: "italic", fontWeight: 460, fontSize: `${keyEm}em`, lineHeight: 0.95, letterSpacing: "-0.03em", color: keyColor } : undefined} />{w.key && keyEm > 2 ? "\u2002" : " "}</React.Fragment>)}
     </div>
   );
+  /** Key words in a line with four corners, as if somebody had just marked them. */
+  const Boxed: React.FC<{ words: Word[]; em: number; dark?: boolean }> = ({ words, em, dark }) => {
+    const f = useCurrentFrame(), parts: Word[][] = []; words.forEach((w) => { const l = parts[parts.length - 1]; if (l && w.key && l[0].key === w.key) l.push(w); else parts.push([w]); });
+    return <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: em, letterSpacing: "-0.022em", lineHeight: 1.34, textWrap: "balance" }}>{parts.map((p, i) => {
+      const t = p[p.length - 1].at, k = p[0].key ? go(f, [t + 2, t + 10], [0, 1]) : 0, edge = `${em * 0.04}px solid ${dark ? deep(accent) : accent}`, c = em * 0.17;
+      return <React.Fragment key={i}><span style={{ position: "relative", display: "inline-block", whiteSpace: "nowrap", margin: p[0].key ? "0 0.14em" : 0, fontWeight: p[0].key ? 780 : undefined }}>{p.map((w, j) => <One key={j} w={{ ...w, text: w.text + (j < p.length - 1 ? " " : "") }} />)}
+        {k > 0 ? <span style={{ position: "absolute", left: "-0.16em", top: "0.08em", width: `calc(${k * 100}% + ${0.32 * k}em)`, height: "1.2em", border: edge }}>{[[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => <span key={`${x}${y}`} style={{ position: "absolute", left: `${x * 100}%`, top: `${y * 100}%`, width: c, height: c, margin: -c / 2, background: "#fff", border: edge, boxSizing: "border-box" }} />)}</span> : null}</span>{" "}</React.Fragment>; })}</div>;
+  };
   /** Few words at a time. A new page after a comma, a pause or a word that stands somewhere else, and long ones are halved. */
   const pages = (words: Word[]) => {
     const most = TALL ? 4 : 6, parts: Word[][] = [];
@@ -199,7 +212,7 @@ export const talk = (heard: Heard, plan: Plan) => {
   const Low: React.FC<{ words: Word[]; dark?: boolean; top?: boolean }> = ({ words, dark, top }) => {
     const f = useCurrentFrame(), all = pages(words), now = all.filter((p) => f >= p[0].at - 4).pop() ?? all[0];
     if (!now) return null;
-    return <div style={{ position: "absolute", left: "8%", right: "8%", ...(top ? { top: H * (TALL ? 0.13 : 0.09) } : { bottom: H * (TALL ? 0.21 : 0.085) }), textAlign: "center", color: dark ? INK : "#fff", textShadow: dark ? undefined : glow }}><Text words={now} em={TALL ? 76 : 62} /></div>;
+    return <div style={{ position: "absolute", left: "8%", right: "8%", ...(top ? { top: H * (TALL ? 0.13 : 0.09) } : { bottom: H * (TALL ? 0.21 : 0.085) }), textAlign: "center", color: dark ? INK : "#fff", textShadow: dark ? undefined : glow }}>{plan.keys === "box" ? <Boxed words={now} em={TALL ? 76 : 62} dark={dark} /> : <Text words={now} em={TALL ? 76 : 62} />}</div>;
   };
   /** The words of a bright room: small, then the key words large. */
   const Title: React.FC<{ beat: Ready; em?: number; style?: React.CSSProperties }> = ({ beat, em = TALL ? 64 : 62, style }) => {
@@ -420,7 +433,7 @@ export const talk = (heard: Heard, plan: Plan) => {
   type View = { x: number; y: number; z: number; fx: number; fy: number; fh: number; end: number };
   const place = (f: number, b: Ready): View => {
     const i = Math.min(LAST - 1, Math.max(0, Math.round(f))), mid = Math.round((b.from + b.to) / 2), free = b.as === "map", near = b.near ?? (free ? 0.8 : 1.15), high = (TALL ? 0.19 : 0.25) * H, least = flat ? Math.max(W / SW, (H * 0.56) / SH) : cover * 1.02;
-    const come = b.from && !(heard.cut && b.prev && (lit(b.prev) !== lit(b))) && b.cut !== "grid" && b.cut !== "blur" ? go(f, [b.from, b.from + 9], [1.07, 1]) : 1, z = Math.min(cover * 2.4, Math.max(free ? 0 : least * Math.min(1.24, Math.max(1, near / 1.12)), (near * high) / (face.h[mid] * SH))) * come * (1 + 0.045 * ((f - b.from) / Math.max(60, b.to - b.from)));
+    const come = b.from && !(heard.cut && b.prev && (lit(b.prev) !== lit(b))) && b.cut !== "grid" && b.cut !== "blur" && !isMove(b.cut) ? go(f, [b.from, b.from + 9], [1.07, 1]) : 1, z = Math.min(cover * 2.4, Math.max(free ? 0 : least * Math.min(1.24, Math.max(1, near / 1.12)), (near * high) / (face.h[mid] * SH))) * come * (1 + 0.045 * ((f - b.from) / Math.max(60, b.to - b.from)));
     const wantX = TALL || free ? 0.5 : ["around", "band", "facts", "punch"].includes(b.as) ? 0.53 : face.x[mid] > 0.5 ? 0.67 : 0.33, wantY = free ? (TALL ? 0.5 : 0.45) : TALL ? (b.as === "side" ? 0.58 : b.as === "around" ? 0.56 : ["behind", "around", "band", "facts", "crowd", "card", "tags"].includes(b.as) ? 0.5 : 0.42) : 0.4;
     let x = wantX * W - face.x[i] * SW * z, y = wantY * H - face.y[i] * SH * z;
     // Someone who is cut out may stand beside the edge of their own picture: the dark room behind them goes on. Not where that edge cuts through a shoulder.
@@ -449,8 +462,10 @@ export const talk = (heard: Heard, plan: Plan) => {
       const low = light || over || clean ? 108 : 88; // on a bright room every smudge beside the person shows
       p.clearRect(0, 0, W, H); p.drawImage(img, 0, 0, SW, SH, v.x, v.y, SW * v.z, SH * v.z);
       part.fillStyle = "#000"; part.fillRect(0, 0, W, H); part.drawImage(img, 0, SH, SW, SH, v.x, v.y, SW * v.z, SH * v.z);
-      const m = part.getImageData(0, 0, W, H), c = p.getImageData(0, 0, W, H);
-      for (let i = 0; i < m.data.length; i += 4) { const a = Math.min(1, Math.max(0, (m.data[i] - low) / 140)); c.data[i + 3] = a * a * (3 - 2 * a) * 255; }
+      const m = part.getImageData(0, 0, W, H), c = p.getImageData(0, 0, W, H), who = new Float32Array(W * H), r = b?.getImageData(0, 0, W, H);
+      for (let i = 0; i < who.length; i++) { const a = Math.min(1, Math.max(0, (m.data[i * 4] - low) / 140)); who[i] = a * a * (3 - 2 * a); }
+      cleanEdge(c, who, r);
+      if (b && r) b.putImageData(r, 0, 0);
       p.putImageData(c, 0, 0);
     }, [v.x, v.y, v.z, part, light, !over, clean]);
     const fade = light || flat ? `linear-gradient(to top, transparent ${H - Math.min(H, v.end)}px, #000 ${H - Math.min(H, v.end) + H * 0.16}px)` : undefined;
@@ -715,7 +730,7 @@ export const talk = (heard: Heard, plan: Plan) => {
     if (inn && n && seen(n) && f >= b.to - IN) { const y = (t: number) => H * 0.85 * go(t, [b.to - IN - 1, b.to], [1, 0], slow); return <Speaker beat={n} light={lit(n)} over={{ x: 0, y: y(f), vy: y(f + 0.5) - y(f - 0.5) }} />; }
     return null;
   };
-  return { Part, Walk, Name, Grain, Raw };
+  return { Part, Walk, Name, Grain, Raw, still };
   };
   const worlds = [world(pair[0], pair[1]), world(pair[1], pair[0])];
   /** One beat with everything that belongs to it, also a little before it begins and after it ends. */
@@ -723,10 +738,12 @@ export const talk = (heard: Heard, plan: Plan) => {
   const Film: React.FC = () => {
     const f = useCurrentFrame(), b = beats.find((x) => f >= x.from && f < x.to) ?? beats[beats.length - 1], { Grain } = worlds[0];
     const grid = beats.find((x) => x.cut === "grid" && x.prev && f >= x.from - 3 && f < x.from - 3 + TILES), blur = beats.find((x) => x.cut === "blur" && x.prev && f >= x.from - 5 && f < x.from + 7);
+    const move = beats.find((x) => isMove(x.cut) && x.prev && f >= x.from - LONG[x.cut][0] && f < x.from + LONG[x.cut][1]), eye = move ? (seen(move) ? worlds[0].still(move) : seen(move.prev!) ? worlds[0].still(move.prev!) : null) : null;
     const soft = blur ? (f < blur.from ? go(f, [blur.from - 5, blur.from], [0, 1], (q) => q * q) : go(f, [blur.from, blur.from + 7], [1, 0], (q) => 1 - (1 - q) ** 2)) : 0;
     return (
       <AbsoluteFill style={{ background: "#0c0c0e" }}><Audio src={staticFile(plan.clip)} />{sounds.map(([s, at, v], i) => <Sequence key={i} from={Math.max(0, at)}><Audio src={staticFile(`talk/${s}.wav`)} volume={v} /></Sequence>)}
         {grid ? (() => { const c = tiles(f - grid.from + 3, `c${grid.from}`); return <><Scene b={grid} /><AbsoluteFill style={{ clipPath: `path("${c.filter((x) => x.s === 0).map((x) => `M${x.x} ${x.y}h${x.w}v${x.h}h${-x.w}Z`).join("") || "M0 0Z"}")` }}><Scene b={grid.prev!} /></AbsoluteFill><Flash c={c} color="#ffffff" /></>; })()
+          : move ? <Change by={move.cut as ChangeName} at={move.from} way={beats.indexOf(move) % 2 ? "up" : "left"} point={eye ? [Math.min(0.9, Math.max(0.1, eye.fx / W)), Math.min(0.9, Math.max(0.1, eye.fy / H))] : [0.5, 0.45]} color={pair[move.turned ? 1 : 0]} from={<Scene b={move.prev!} />} to={<Scene b={move} />} />
           : soft > 0.01 ? <AbsoluteFill style={{ filter: `blur(${soft * 34}px)`, transform: `scale(${1 + 0.09 * soft})` }}><Scene b={b} /></AbsoluteFill> : <Scene b={b} />}
         {(PRINT || FILM) && <Grain />}
       </AbsoluteFill>

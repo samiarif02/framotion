@@ -43,6 +43,10 @@ framotion ask my-film             # a link for you: watch it, say yes
 
 Use them for anything, under Apache-2.0. If you like, write *Made with Framotion* next to yours. Ten of them run on [Remotion](https://www.remotion.dev), which is free for individuals and companies of up to 3 people; larger ones need [a licence](https://www.remotion.dev/license). `open` is one HTML file, needs no Node.js and runs on [PostyFrames](https://github.com/xhusnain/postyframes): install that with `--films --postyframes`.
 
+## 29 moves it knows by name
+
+"Whip to the next scene." "Flip it, and it's a phone." "Let the price slam in." Your agent knows what you mean: [29 transitions and motions](https://framotion.vercel.app/moves), each with its picture, its meaning and one line of code. Without the name it works too: `framotion moves "page turn"` finds `peel`. Two films show them at work, one flat and one in 3D.
+
 ## Give it a plain video of you talking
 
 [![Left: a man sits on a green sofa, filmed with a phone. Right: the same moment in the finished edit, with the word hard standing large behind his head](.github/media/talk-before-after.jpg)](https://framotion.vercel.app/talk)
@@ -200,7 +204,7 @@ It listens on your computer with [whisper.cpp](https://github.com/ggml-org/whisp
 ## In GitHub Actions
 
 ```yaml
-- uses: samiarif02/framotion@v0.14.2
+- uses: samiarif02/framotion@v0.15.0
   with:
     files: out/*.mp4
     options: --for reels

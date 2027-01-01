@@ -71,6 +71,7 @@ nav .name { font-size: 23px; font-weight: 600; letter-spacing: -.035em; margin-r
 section { padding: clamp(80px, 9vw, 150px) var(--pad) }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 110px); align-items: start }
 .two > * { min-width: 0 }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); gap: clamp(20px, 5vw, 72px); margin: 44px 0 30px } .pair figure { margin: 0 } .pair video { display: block; width: 100%; height: auto; background: #14101f } .pair figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin-top: 12px }
 .pick { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 34px }
 .pick + .pick { margin-top: 6px }
 .pick button { all: unset; cursor: pointer; font-size: 19px; color: var(--soft); padding: 9px 0; border-bottom: 2px solid transparent }
@@ -146,7 +147,7 @@ footer .sign + .sign { margin-top: -.02em; transform: scaleY(-1); -webkit-mask-i
 </style>
 </head>
 <body>
-<nav><a class="name" href="/">Framotion</a><a href="#films">Films</a><a href="/talk">Talks</a><a class="wide" href="#check">Check</a><a href="/blog">Journal</a><a class="wide" href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<nav><a class="name" href="/">Framotion</a><a href="#films">Films</a><a href="/talk">Talks</a><a href="/moves">Moves</a><a class="wide" href="#check">Check</a><a href="/blog">Journal</a><a class="wide" href="guide.md">Guide</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
 
 <header id="walk">
   <div id="hall">
@@ -243,6 +244,16 @@ footer .sign + .sign { margin-top: -.02em; transform: scaleY(-1); -webkit-mask-i
   <figure data-style="director" data-shape="landscape" style="--r:1.7778"><button data-play="last-train" aria-label="Watch Last Train Out with sound"><img src="films/last-train.jpg" width="1440" height="810" loading="lazy" alt="A train crosses red dunes under a huge sun, seen in five shots, then the title Last Train Out"></button><figcaption><b>Last Train Out</b><span>Director, landscape</span></figcaption></figure>
   <figure data-style="film" data-shape="landscape" style="--r:1.7778"><button data-play="open" aria-label="Watch Open with sound"><img src="films/open.jpg" width="1440" height="810" loading="lazy" alt="Coloured tiles turn into patterns and then into the word open"></button><figcaption><b>Open</b><span>Film, landscape</span></figcaption></figure>
   </div>
+</section>
+
+<section id="moves">
+  <h2>Name a move, and your agent makes&nbsp;it</h2>
+  <p class="lead">"Flip it into a phone." "Whip to the next scene." 29 transitions and motions have a name, and in these two films the voice says each one while you see it.</p>
+  <div class="pair">
+    <figure><video controls playsinline preload="none" poster="/moves/parcel.jpg" width="720" height="1280" aria-label="Look twice, 26 seconds with sound: a cardboard box goes through sixteen moves, from a cloth that is pulled away to confetti"><source src="/moves/parcel.mp4" type="video/mp4"></video><figcaption><b>Look twice</b><span>Flat, portrait</span></figcaption></figure>
+    <figure><video controls playsinline preload="none" poster="/moves/pawn.jpg" width="720" height="1280" aria-label="The smallest piece, 29 seconds with sound: a red pawn hops over a chess board, hangs frozen in the air and becomes the queen"><source src="/moves/pawn.mp4" type="video/mp4"></video><figcaption><b>The smallest piece</b><span>3D, portrait</span></figcaption></figure>
+  </div>
+  <p class="lead"><a href="/moves">See all 29, with their names and their code</a></p>
 </section>
 
 <section id="talk">
@@ -378,7 +389,7 @@ framotion ask my-film</code></pre>
 <footer>
   <div class="two">
     <p class="lead" style="margin:0">All films, their sound and the tool are made by Framotion. Use them for anything. If you like, write <span style="color:var(--ink)">Made with Framotion</span> next to yours.</p>
-    <div class="links"><a href="#films">Films</a><a href="/talk">Talks</a><a href="/blog">Journal</a><a href="guide.md">Guide for agents</a><a href="https://github.com/samiarif02/framotion">GitHub</a><a href="https://github.com/samiarif02/framotion/issues">Report a problem</a></div>
+    <div class="links"><a href="#films">Films</a><a href="/talk">Talks</a><a href="/moves">Moves</a><a href="/blog">Journal</a><a href="guide.md">Guide for agents</a><a href="https://github.com/samiarif02/framotion">GitHub</a><a href="https://github.com/samiarif02/framotion/issues">Report a problem</a></div>
   </div>
   <div class="sign" aria-hidden="true">Framotion</div><div class="sign" aria-hidden="true">Framotion</div>
 </footer>

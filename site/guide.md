@@ -99,6 +99,8 @@ Any change after step 4 (one frame, one word of the caption, the report) blocks 
 - `renderer`: `{ "kind": "postyframes", "film": "film.html" }`, `{ "kind": "remotion", "composition": "Tea" }`, or `{ "kind": "file", "file": "film.mp4" }` for a video that is already finished.
 - Unknown fields are errors. Paths stay inside the project folder.
 
+The person names an effect, or describes one ("flip it", "like a page that turns")? `framotion moves "their words"` gives the move they mean and its line of code. `framotion moves` lists all 29. They are written for Remotion.
+
 Pictures from any other tool: `framotion new my-post 1.png 2.png` makes a carousel of them, `framotion check 1.png` checks one. The renderer is `{ "kind": "files", "files": ["01.png", "02.png"] }`, and `at_ms` is left out.
 
 An image or carousel has `slides` in place of `fps`, `scenes` and `audio`. Each slide is the film at one moment, in publishing order:
