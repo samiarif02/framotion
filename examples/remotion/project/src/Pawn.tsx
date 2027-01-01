@@ -16,7 +16,7 @@ import words from "./pawn.json";
 const heard = words as unknown as Heard, W = 1080, H = 1920, RED = "#f0301c";
 const say = ["The *smallest piece* on the board,", "it *hops,*", "and every square it touches *glows.*", "*Whip* over to the clock,", "one minute left,", "*flip,*", "now *none.*", "*Pull focus,*", "and there's the king.", "*Freeze,*", "walk all the way around it,", "then *slam,*", "last square,", "*rise.*", "The smallest piece is a *queen* now.", "*Topple* the rest,", "and *loop,*", "back to the smallest piece."];
 const hit = (w: string, n = 0) => Math.round(heard.filter(([x]) => x.toLowerCase().replace(/\W/g, "") === w)[n][1] * 30);
-const HOP = hit("hops") - 8, EVERY = 13, GLOW = hit("glows"), WHIP = hit("whip") + 2, FLIP = hit("flip") + 3, NONE = hit("none"), PULL = hit("pull") - 8, STEP = hit("king") - 12, FREEZE = hit("freeze") + 1, SLAM = hit("slam") + 4, LAST = hit("last") + 2, RISE = hit("rise") + 2, TOPPLE = hit("topple") + 4, LOOP = hit("loop") + 1, END = hit("piece", 2) + 26;
+const HOP = hit("hops") - 8, EVERY = 13, GLOW = hit("glows"), WHIP = hit("whip") + 2, FLIP = hit("flip") + 3, NONE = hit("none"), PULL = hit("pull") - 8, KING = hit("king"), STEP = KING + 1, QUICK = 11, FREEZE = hit("freeze") + 1, SLAM = hit("slam") + 4, LAST = hit("last") + 2, RISE = hit("rise") + 2, TOPPLE = hit("topple") + 4, LOOP = hit("loop") + 1, END = hit("piece", 2) + 26;
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const TOP = 0.1739, S = 0.5788, sq = (file: number, rank: number) => V((file - 3.5) * S, TOP, (rank - 4.5) * S); // files 0 to 7, ranks 1 to 8
@@ -31,7 +31,7 @@ const KEYS: Key[] = [
   { t: GLOW + 4, eye: V(1.55, 2.6, 2.95), look: V(X - 0.02, 0.3, 0.12), fov: 42, sharp: V(X, TOP, 0), wide: 0.012, by: inOut }, { t: WHIP - 3, eye: V(1.35, 2.65, 2.85), look: V(X - 0.02, 0.3, 0.1), fov: 42, sharp: V(X, TOP, 0), wide: 0.012, by: line },
   { t: WHIP + 8, eye: V(3.1, 1.25, 3.1), look: V(4.68, 0.84, -1.4), fov: 38, sharp: V(4.7, 0.6, -1.1), wide: 0.02, by: inOut }, { t: PULL - 6, eye: V(5.5, 0.62, 2.35), look: V(4.7, 0.8, -1.4), fov: 38, sharp: V(4.7, 0.6, -1.1), wide: 0.02, by: line },
   { t: PULL + 5, eye: V(-0.13, 0.5, -1.15), look: V(-0.05, 0.66, 2.0), fov: 36, sharp: "hero", wide: 0.045, by: inOut }, { t: PULL + 15, eye: V(-0.13, 0.5, -1.11), look: V(-0.05, 0.66, 2.0), fov: 36, sharp: "hero", wide: 0.045, by: line },
-  { t: PULL + 29, eye: V(-0.13, 0.52, -1.02), look: V(-0.02, 0.67, 2.0), fov: 35, sharp: V(0.289, 0.7, 2.03), wide: 0.045, by: inOut }, { t: FREEZE - 12, eye: V(-0.12, 0.56, -0.85), look: V(-0.05, 0.7, 2.0), fov: 36, sharp: V(0.289, 0.7, 2.03), wide: 0.03, by: line },
+  { t: PULL + 29, eye: V(-0.13, 0.52, -1.02), look: V(-0.02, 0.67, 2.0), fov: 35, sharp: V(0.289, 0.7, 2.03), wide: 0.045, by: inOut }, { t: FREEZE - 12, eye: V(-0.14, 0.56, -0.8), look: V(0.0, 0.7, 2.0), fov: 36, sharp: V(0.289, 0.7, 2.03), wide: 0.03, by: line },
 ];
 const MID = V(X, 1.02, 1.74), R0 = V(-0.15, 0.62, -0.25);
 /** What comes after the leap: once around, then the hit. */
@@ -87,11 +87,11 @@ const ranks = [2, 3, 4, 5, 6];
 const heroAt = (t: number) => {
   if (t >= RESET) return { p: sq(LANE, 2), flat: 0, lean: 0 };
   if (t < STEP - 2) { const q = clamp((t - HOP) / EVERY, 0, 4), i = Math.min(3, Math.floor(q)), k = q - i, p = sq(LANE, ranks[i]).lerp(sq(LANE, ranks[i + 1]), k); p.y += 4 * k * (1 - k) * 0.4; const since = (t - HOP) - Math.round(q) * EVERY; return { p, flat: t > HOP - 5 && t < HOP + 4 * EVERY + 9 ? Math.exp(-(since ** 2) / 5) : 0, lean: q > 0 && q < 4 ? Math.sin(k * Math.PI * 2) * 0.16 : 0 }; }
-  if (t < FREEZE - 12) { const k = clamp((t - STEP) / EVERY), p = sq(LANE, 6).lerp(sq(LANE, 7), k); p.y += 4 * k * (1 - k) * 0.42; return { p, flat: Math.exp(-((t - STEP - EVERY) ** 2) / 5), lean: Math.sin(k * Math.PI * 2) * 0.14 }; }
+  if (t < FREEZE - 12) { const k = clamp((t - STEP) / QUICK), p = sq(LANE, 6).lerp(sq(LANE, 7), k); p.y += 4 * k * (1 - k) * 0.42; return { p, flat: Math.exp(-((t - STEP - QUICK) ** 2) / 5), lean: Math.sin(k * Math.PI * 2) * 0.14 }; }
   const up = out(clamp((t - FREEZE + 11) / 13)), down = into(clamp((t - SLAM + 8) / 8)), p = sq(LANE, 7).lerp(GOAL, 0.5 * up + 0.5 * down); p.y += (0.62 + 0.03 * Math.sin(t * 0.06)) * up * (1 - down);
   return { p, flat: t >= SLAM ? Math.exp(-(t - SLAM) / 3) : Math.exp(-((t - FREEZE + 12) ** 2) / 5), lean: 0.34 * up * (1 - down) };
 };
-const MARKS = [3, 4, 5, 6].map((r, i) => ({ p: sq(LANE, r), at: HOP + (i + 1) * EVERY, big: false })).concat([{ p: sq(LANE, 7), at: STEP + EVERY, big: false }, { p: GOAL, at: SLAM, big: true }]);
+const MARKS = [3, 4, 5, 6].map((r, i) => ({ p: sq(LANE, r), at: HOP + (i + 1) * EVERY, big: false })).concat([{ p: sq(LANE, 7), at: STEP + QUICK, big: false }, { p: GOAL, at: SLAM, big: true }]);
 
 /** The clock: its right half turns over, as in an old station. */
 const face = (text: string, dim: boolean) => { const c = document.createElement("canvas"); c.width = 1024; c.height = 640; const x = c.getContext("2d")!; x.fillStyle = "#141318"; x.fillRect(0, 0, 1024, 640); x.fillStyle = dim ? "#77737e" : "#f6f3ea"; x.font = "800 430px Archivo"; x.textAlign = "center"; x.textBaseline = "middle"; x.letterSpacing = "-18px"; x.fillText(text, 505, 345); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -128,16 +128,17 @@ export const Pawn: React.FC = () => {
   if (!got) return <AbsoluteFill style={{ background: "#000" }} />;
   const { set, light } = got, m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler();
   const pose = (t: number, c: THREE.PerspectiveCamera) => {
-    const fresh = t >= RESET, h = heroAt(t), up = fresh ? 0 : go(t, [RISE - 2, RISE + 24], [0, 1]), sunk = fresh ? 0 : go(t, [RISE - 16, RISE - 2], [0, 1], into);
+    const king = set.pieces.find((p) => p.dark && p.home.distanceTo(sq(4, 8)) < 0.01), fresh = t >= RESET, h = heroAt(t), up = fresh ? 0 : go(t, [RISE - 7, RISE + 20], [0, 1]), sunk = fresh ? 0 : go(t, [RISE - 15, RISE - 4], [0, 1], into);
     set.hero.position.copy(h.p); set.hero.rotation.set(h.lean, 0, 0);
-    set.pawn.visible = fresh || t < RISE; set.pawn.position.y = -0.62 * sunk; set.pawn.scale.set(1 + 0.16 * h.flat, 1 - 0.2 * h.flat, 1 + 0.16 * h.flat);
-    set.queen.visible = !fresh && t >= RISE - 2; set.queen.position.y = -1.0 * (1 - up); set.queen.rotation.y = (1 - up) * 7 + (t - RISE) * 0.006;
+    set.pawn.visible = fresh || t < RISE - 4; set.pawn.position.y = -0.62 * sunk; set.pawn.scale.set(1 + 0.16 * h.flat, 1 - 0.2 * h.flat, 1 + 0.16 * h.flat);
+    set.queen.visible = !fresh && t >= RISE - 7; set.queen.position.y = -1.0 * (1 - up); set.queen.rotation.y = (1 - up) * 7 + (t - RISE) * 0.006;
     set.pieces.forEach((p) => {
       const o = p.o; o.position.copy(p.home); o.rotation.set(0, p.turn, 0); o.quaternion.setFromEuler(o.rotation);
       if (fresh) return;
       const r = (s: string) => random(`${s}${p.n}`);
+      if (p === king) { const q = (t - KING + 9) / 13; if (q > 0 && q < 1) { o.position.y += 4 * q * (1 - q) * 0.24; eu.set(0, p.turn + inOut(q) * Math.PI * 2, 0); o.quaternion.setFromEuler(eu); } } // here he is
       if (p.dark) { // it all jumps when the red one does, hangs, and comes down together
-        const rise = out(clamp((t - FREEZE + 9 - p.far) / 12)), down = into(clamp((t - SLAM + 8) / 8)), k = rise * (1 - down);
+        const rise = out(clamp((t - FREEZE + 9 - p.far) / 12)), down = into(clamp((t - SLAM + 8) / 8)), k = rise * (1 - down) * clamp((p.far - 0.35) / 1.1, 0.12);
         o.position.y += (0.1 + 0.5 * r("h") * Math.exp(-p.far * 0.28) + 0.02 * Math.sin(t * 0.07 + p.n)) * k; eu.set((r("a") - 0.5) * 0.9 * k, p.turn + (r("b") - 0.5) * 1.2 * k, (r("c") - 0.5) * 0.9 * k); o.quaternion.setFromEuler(eu);
       }
       const j = (t - SLAM - p.far * 1.3) / 9; if (j > 0 && j < 1) { o.position.y += 4 * j * (1 - j) * 0.3 * Math.exp(-p.far * 0.55); }
@@ -173,7 +174,7 @@ export const Pawn: React.FC = () => {
         <group position={sun.clone().multiplyScalar(0.62)} onUpdate={(g) => g.lookAt(0, 0, 0)}>{[-2.1, -0.7, 0.7, 2.1].map((x) => <mesh key={x} castShadow position={[x, 0, 0]}><boxGeometry args={[0.16, 9, 0.05]} /><meshBasicMaterial colorWrite={false} depthWrite={false} /></mesh>)}{[-2.6, -0.9, 0.8, 2.5].map((y) => <mesh key={`y${y}`} castShadow position={[0, y, 0]}><boxGeometry args={[9, 0.16, 0.05]} /><meshBasicMaterial colorWrite={false} depthWrite={false} /></mesh>)}</group>
         <primitive object={set.all} /><primitive object={clock.g} />
         {more.marks.map((o, i) => <primitive key={i} object={o} />)}{more.glows.map((o, i) => <primitive key={i} object={o} />)}<primitive object={more.bits} /><primitive object={more.ring} />
-        <Shoot frame={f} pose={pose} hero={set.hero} open={race ? 1.0 : 0.5} times={race ? 44 : wide > 0.028 ? 72 : 40} blur={wide} look={{ curve: 0.7 }} />
+        <Shoot frame={f} pose={pose} hero={set.hero} open={race ? 1.0 : 0.5} times={race ? 44 : wide > 0.028 ? 72 : f > FREEZE - 12 && f < SLAM ? 64 : 40} blur={wide} look={{ curve: 0.7 }} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(8,5,4,.82), rgba(8,5,4,.5) 18%, rgba(8,5,4,0) 34%)" }} />
       <Say texts={say} heard={heard} line={RED} size={88} style={{ top: 210 }} />

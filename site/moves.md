@@ -1,0 +1,83 @@
+# 29 moves with a name
+
+They are in `films/src/moves.tsx`, which `npx -y framotion films` brings. Each one only depends on the frame: `at` is the frame in which it happens, so a word or a sound can sit exactly on it. `f` is `useCurrentFrame()`.
+
+```tsx
+import { Change, Move, css, slam, Say } from "./moves";
+```
+
+Two whole films made of them, to read: `films/src/Parcel.tsx` (flat) and `films/src/Pawn.tsx` (3D, with a camera that whips, pulls focus and walks around a frozen moment). The shortest example of each move: `films/src/Singles.tsx`. What they look like: https://framotion.vercel.app/moves
+
+## Changes
+
+From one picture to the next. `at` is the frame in which the new one takes over.
+
+| Move | What one sees | Good for | Code |
+|---|---|---|---|
+| `whip` | The eye races to the next picture | The next thing in a row, speed, "meanwhile" | `<Change by="whip" at={60} from={<A />} to={<B />} />` |
+| `flip` | It turns, and its back is something else | One thing becomes another: a card is a phone | `<Change by="flip" at={60} way="left" from={<A />} to={<B />} />` |
+| `dive` | Into one point, and there is a new place | Going deeper: into a screen, a person, a detail | `<Change by="dive" at={60} point={[0.5, 0.4]} from={<A />} to={<B />} />` |
+| `iris` | A circle opens, with a ring ahead of it | Good news, a new chapter, a new colour | `<Change by="iris" at={60} color="#fff" from={<A />} to={<B />} />` |
+| `unveil` | A cloth is pulled away | The first look at a product | `<Change by="unveil" at={60} color="#2440f0" to={<B />} />` |
+| `peel` | The page turns over its corner | Before and after, the next page of a story | `<Change by="peel" at={60} from={<A />} to={<B />} />` |
+| `slice` | Strips fly off to both sides | A hard turn, energy, many at once | `<Change by="slice" at={60} from={<A />} to={<B />} />` |
+| `pinch` | It snaps to a line and opens again | Off and on, a punch line | `<Change by="pinch" at={60} from={<A />} to={<B />} />` |
+
+## Things
+
+For whatever you put in them. Most are functions that give a pose: `style={css(pop(f, 30))}`.
+
+| Move | What one sees | Good for | Code |
+|---|---|---|---|
+| `pop` | Comes out of nothing and settles | Anything that appears | `<Move by="pop" at={30}><Card /></Move>` |
+| `slam` | Falls onto the picture | A stamp, a price, a promise. Put `shake` under it | `style={css(slam(f, 30))}` |
+| `hop` | Jumps from place to place | Steps, progress, something small and brave | `style={css(hop(f, 30, [[0, 0], [200, 0], [400, 0]]))}` |
+| `dock` | Flies in a bow into its place | Saved, added, sent | `style={css(dock(f, 40, { x: 0, y: 300 }, { x: 300, y: 0, scale: 0.3 }))}` |
+| `deal` | One after the other, like cards | Everybody gets one | `style={css(deal(f, i, 30, [0, 0], places[i]))}` |
+| `pick` | One grows, the others step back | The one that counts | `style={css(pick(f, 30, i === 2))}` |
+| `colour` | Grey becomes colourful | Strangers become customers, off becomes on | `style={colour(f, 30 + i * 3)}` |
+| `drop` | Falls in from above and swings | A message, a sign, a name tag | `<Move by="drop" at={30}><Message /></Move>` |
+| `orbit` | A ring that turns around something | Customers, tools, everything that belongs to it | `style={css(orbit(f, i, 8, 30, 400))}` |
+| `rise` | Columns grow one after the other | Numbers, growth, piles | `height: 600 * rise(f, i, 30)` |
+
+## Extras
+
+On top of a picture.
+
+| Move | What one sees | Good for | Code |
+|---|---|---|---|
+| `tap` | A soft ball is the finger | Showing an app | `<Tap at={30} x={540} y={800} />` |
+| `ring` | A ring that closes | Waiting, filling up, done | `<Ring at={30} x={540} y={800} r={400} />` |
+| `ripple` | Rings run away from a point | A hit, a signal, a tap | `<Ripple at={30} x={540} y={800} n={2} />` |
+| `burst` | Paper flies, slows down and sinks | Once in a film, on the best moment | `<Burst at={30} x={540} y={800} colors={["#fff", "#ff4f2e"]} />` |
+| `sweep` | Light runs over it once | Glass, cards, something new | `<Sweep at={30} />` |
+| `link` | A dotted bow, and what travels on it | From one person to the next | `<Link at={30} from={[100, 500]} to={[900, 500]}><Parcel /></Link>` |
+| `heat` | What was touched is hot, and cools | Where something has just happened | `const { color, glow } = heat(f, 30)` |
+| `shake` | The picture trembles after a hit | Under `slam`, and nowhere else | `const { x, y } = shake(f, 30)` |
+
+## Words
+
+They follow the voice.
+
+| Move | What one sees | Good for | Code |
+|---|---|---|---|
+| `say` | Word by word, and a line around what counts | Every film with a voice | `<Say texts={["Every word *on time.*"]} heard={words} />` |
+| `count` | A number that runs and then hits | The one number of the film | `<Count at={30} to={1240} />` |
+| `typed` | Letter by letter, with a cursor | A search, a prompt, a comment | `<Typed at={30} text="Make me a film" />` |
+
+## How to choose
+
+- **A move says something.** Take the one whose meaning is the word that is being said. Two changes that mean the same are one too many.
+- **One large move at a time.** While something slams, nothing else pops.
+- **Three or four kinds of changes in half a minute.** `whip` for the next thing, and one rare one (`unveil`, `peel`, `iris`) for the turn.
+- **`burst` once.** The second one is worth nothing.
+- **Let it stand.** What arrived stays readable for at least half a second before the next move.
+- **Sound on the same frame.** A move without its sound looks like a mistake.
+
+## A film of your own
+
+No finished film fits? Make the frame with one of them: `npx -y framotion new my-film pow` (upright) or `still` (wide). Then write `films/src/my-film.film.tsx` anew: a component as `export default`, and `export const size = { durationInFrames, fps: 30, width, height }`. In `my-film/spec.json` set `duration_ms` to `durationInFrames / 30 * 1000`, rounded, and change `hook`. Then `render`, `qc`, look, `ask`, as always.
+
+## In the edit of a talk
+
+`cut: "whip"`, `"flip"`, `"dive"`, `"iris"`, `"peel"`, `"slice"` and `"pinch"` work for every beat, see the skill `edit-a-talk`.

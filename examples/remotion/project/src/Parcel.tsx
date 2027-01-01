@@ -101,7 +101,7 @@ const InPhone: React.FC = () => { const f = useCurrentFrame(), q = land(f, FLIP,
   {[[150, 420, SUN], [930, 520, SKY], [140, 1040, MINT], [945, 1090, "#fff"]].map(([x, y, c], i) => <At key={i} x={x as number} y={y as number} p={pop(f, FLIP + 7 + i * 4)}><At x={0} y={0} p={sway(f, i * 3, 9)}><div style={{ position: "absolute", left: -70, top: -70, width: 140, height: 140, borderRadius: 38, background: c as string, boxShadow: "0 18px 34px rgba(0,0,0,.35)" }}><svg viewBox="0 0 140 140" fill="none" stroke={INK} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round">{[<path key="a" d="M70 108 C40 76 42 36 70 34 C98 36 100 76 70 108Z M70 62 v.1" />, <path key="b" d="M42 92 C50 84 46 72 48 60 C50 44 60 38 70 38 C80 38 90 44 92 60 C94 72 90 84 98 92Z M62 106 Q70 112 78 106" />, <path key="c" d="M40 72 L62 94 L102 50" />, <path key="d" d="M70 40 V72 L90 84 M70 30 A40 40 0 1 1 69.9 30" />][i]}</svg></div></At></At>)}
 </AbsoluteFill>; };
 /** The thing in front of the disc turns, the disc stays. */
-const Turned: React.FC = () => { const f = useCurrentFrame(), b = sway(f, 2, 7); return <><div style={{ position: "absolute", left: 0, top: 0 }}><At x={CX} y={CY} p={{ ...b, scale: 1 + 0.03 * go(f, [FLIP, DIVE], [0, 1], (t) => t) }}><div style={{ transform: "perspective(1800px) rotateY(-9deg) rotateX(4deg)" }}><Phone w={500}><App /></Phone></div></At></div></>; };
+const Turned: React.FC = () => { const f = useCurrentFrame(), b = sway(f, 2, 7); return <><div style={{ position: "absolute", left: 0, top: 0 }}><At x={CX} y={CY} p={{ ...b, scale: 1 + 0.03 * go(f, [FLIP, DIVE], [0, 1], (t) => t) }}><div style={{ transform: `perspective(1800px) rotateY(${go(f, [FLIP, DIVE - 4], [-20, 13], inOut)}deg) rotateX(${go(f, [FLIP, DIVE - 4], [7, 1], inOut)}deg)` }}><Phone w={500}><App /></Phone></div></At></div></>; };
 const TwoSides: React.FC = () => <><InPhone /><Change by="flip" at={FLIP} way="left" point={[0.5, CY / H]} from={<At x={CX} y={CY + 30}><Box s={1.27} /></At>} to={<Turned />} /></>;
 
 const List: React.FC = () => {
@@ -133,7 +133,7 @@ const People: React.FC = () => {
     {SPOT.map(([x, y], i) => i === LATE ? null : <Ripple key={i} at={COL + (i > LATE ? i - 1 : i) * 3} x={x} y={y} r={230} color={SUN} />)}
     {f >= PICK + 10 && f < BURST ? <At x={CX} y={946} p={pop(f, PICK + 12, 0)}><div style={{ position: "absolute", left: -190, top: -44, width: 380, height: 88, borderRadius: 44, background: "#fff", display: "grid", placeItems: "center", fontFamily: FONT, fontWeight: 750, fontSize: 46, letterSpacing: "-0.035em", color: INK }}>No box yet</div></At> : null}
     <At x={CX} y={1130} p={q}><Smear y={q.blur?.[1]} style={{ inset: "auto" }}><div style={{ position: "absolute", left: -455, top: -115, width: 910, height: 230, borderRadius: 58, background: "#fff", boxShadow: "0 40px 70px rgba(0,0,0,.45)", overflow: "hidden" }}><div style={{ position: "absolute", left: 34, top: 35, width: 160, height: 160, borderRadius: 42, background: SUN }} /><div style={{ position: "absolute", left: 114, top: 117 }}><Box s={0.25} /></div><T x={228} y={42} s={40} w={550} c="#7a7d90">Round 12</T><T x={228} y={94} s={58} w={780}>Yours is at the door</T><T x={228} y={160} s={42} w={500} c="#54576b">Go on, have a look.</T><T x={800} y={44} s={34} w={500} c="#7a7d90">now</T><Sweep at={DROP + 9} strong={0.9} /></div></Smear></At>
-    <Tap at={BURST - 5} x={720} y={1150} />
+    <Tap at={BURST - 5} x={915} y={1192} r={50} from={[60, 380]} />
   </AbsoluteFill>;
 };
 const Stack: React.FC = () => {
@@ -181,7 +181,7 @@ export const Parcel: React.FC = () => {
   return <AbsoluteFill style={{ background: INK, overflow: "hidden" }}>
     <Audio src={staticFile("parcel.m4a")} />
     {scenes}
-    <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(14,10,24,.94) 14%, rgba(14,10,24,.86) 23%, rgba(14,10,24,0) 34%)" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(14,10,24,.98) 20%, rgba(14,10,24,.95) 27%, rgba(14,10,24,0) 35%)" }} />
     <Say texts={say} heard={heard} line={RED} size={80} style={{ top: 1420 }} />
     <Name />
   </AbsoluteFill>;

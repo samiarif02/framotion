@@ -493,7 +493,7 @@ def pawn():
     """The chess film. Wood on stone, a clock, and a room with a high ceiling. The frames are those of Pawn.tsx."""
     said = json.loads((pathlib.Path(__file__).parent / "project/src/pawn.json").read_text()); end = round([t for w, t in said if w.startswith("piece")][2] * 30) + 26
     f = Film(end); h = spoken(f, "pawn", 1.0); q = .38
-    HOP, GLOW, WHIP, FLIP, PULL, STEP, FREEZE, SLAM, LAST, RISE, TOPPLE, LOOP = h("hops") - 8, h("glows"), h("whip") + 2, h("flip") + 3, h("pull") - 8, h("king") - 12, h("freeze") + 1, h("slam") + 4, h("last") + 2, h("rise") + 2, h("topple") + 4, h("loop") + 1
+    HOP, GLOW, WHIP, FLIP, PULL, STEP, FREEZE, SLAM, LAST, RISE, TOPPLE, LOOP = h("hops") - 8, h("glows"), h("whip") + 2, h("flip") + 3, h("pull") - 8, h("king") - 1, h("freeze") + 1, h("slam") + 4, h("last") + 2, h("rise") + 2, h("topple") + 4, h("loop") + 1
     def hall(x, v=.35, sec=1.3):  # the room answers
         t = T(sec); k = high(low(rng.normal(size=len(t)), 4200), 200) * decay(t, 5.5) * .02; n = len(x) + len(k); y = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(k, n), n) * v * 6; y[: len(x)] += x; return y
     def wood(p=1.0): return hall(thock(p, 1.2) + .5 * np.pad(thock(p * 1.9, .8), (0, 0)))
@@ -506,7 +506,7 @@ def pawn():
     race(WHIP); at = WHIP + 10
     while at < FLIP - 10: f.put(at, tock(1 if int((at - WHIP) / 15) % 2 else .88), q * .95, .15); at += 15
     f.put(FLIP - 8, thock(1.4, 1), q * 1.6, .2); f.put(FLIP - 5, whoosh(.2, 900, 5200, .7), q * .7); f.put(FLIP + 1, thock(1.15, 1.7), q * 2.1); f.put(FLIP + 1, tick(), q * 1.6); f.put(h("none"), hall(bell(1568, 5, 1)), q * .8); f.put(h("none") + 7, hall(bell(1568, 5, 1)), q * .5)
-    race(PULL - 1, .9); f.put(PULL + 12, pad([65.4, 98, 130.8, 155.6], (FREEZE - PULL) / 30, .06)); f.put(PULL + 20, low(whoosh(.5, 200, 1500, .6), 1500), q * .9); f.put(h("king"), boom(41, 3), q * 1.5)
+    race(PULL - 1, .9); f.put(PULL + 12, pad([65.4, 98, 130.8, 155.6], (FREEZE - PULL) / 30, .06)); f.put(PULL + 20, low(whoosh(.5, 200, 1500, .6), 1500), q * .9); f.put(h("king") + 4, boom(41, 3), q * 1.5); f.put(h("king") + 4, wood(.7), q * 1.9, -.25); f.put(h("king") - 8, whoosh(.34, 300, 2600, .6), q * .6)
     f.put(STEP + 13, wood(.85), q * 1.9); f.put(STEP + 14, bell(440, 3, 1.5), q * .6)
     # Everything flies up, and the time stops: the air is sucked away, and only a thin tone stays.
     f.put(FREEZE - 12, whoosh(.44, 260, 6500, .9), q * 1.9)

@@ -9,7 +9,7 @@ git clone https://github.com/samiarif02/framotion && cd framotion
 cargo test
 ```
 
-You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no renderer. The words of the board film have a test of their own: `node --test tests/films.test.ts`.
+You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no renderer. The words of the board film have a test of their own: `node --test tests/films.test.ts tests/edge.test.ts`.
 
 ## Where things are
 
@@ -36,6 +36,7 @@ You need a stable Rust and `ffmpeg`. The build takes seconds. The tests need no 
 | `examples/` | what `framotion new` writes, and our own film |
 | `site/` | the website, plain HTML. `llms.txt` is its short form for agents |
 | `site/blog/*.md`, `tools/blog.py` | the blog. Write Markdown, then run the script, which makes the pages and the sitemap |
+| `examples/remotion/project/src/moves.tsx`, `tools/moves.py` | the transitions and motions with a name. Singles.tsx shows each one alone. A new move goes into all three, then run the script: it writes the page and the agents' guide. Mind that macOS takes `Moves.tsx` and `moves.tsx` for the same file |
 | `templates/index.json`, `tools/templates.sh` | the list of our films and how they are packed for a release |
 | `skills/`, `.claude-plugin/` | how agents find and learn `check` |
 | `mcpb/`, `server.json`, `.github/workflows/registry.yml` | the MCP bundle. Publishing a release also lists it in the MCP registry |

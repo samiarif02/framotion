@@ -20,6 +20,15 @@ Real places as 360 degree pictures from [Poly Haven](https://polyhaven.com), all
 | dawn | [Citrus Orchard Road (Pure Sky)](https://polyhaven.com/a/citrus_orchard_road_puresky) | Dimitrios Savva, Jarod Guest |
 | pan | [Aarfontein Pan](https://polyhaven.com/a/aarfontein_pan) | Dario Barresi |
 | cobble | [Cobblestone Street Night](https://polyhaven.com/a/cobblestone_street_night) | Greg Zaal, Jenelle van Heerden |
+| library | [Reading Room](https://polyhaven.com/a/reading_room), only its light and a soft background | Greg Zaal |
+
+## The chess set in Pawn
+
+`public/chess` is [Chess Set](https://polyhaven.com/a/chess_set) by Riley Queen, also CC0. We made the pictures smaller and painted one pawn and one queen red. Fetched on 1 January 2027.
+
+## The voices in Parcel and Pawn
+
+Made on our computer with Qwen3-TTS VoiceDesign (Apache-2.0) from a written description. They are nobody's voice.
 
 ## The camera in Still
 

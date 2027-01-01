@@ -27,7 +27,7 @@ export type ChangeName = "whip" | "flip" | "dive" | "iris" | "unveil" | "peel" |
 /** How many frames a change takes before and after `at`. */
 export const LONG: Record<ChangeName, [number, number]> = { whip: [5, 9], flip: [7, 10], dive: [12, 9], iris: [0, 15], unveil: [6, 15], peel: [0, 18], slice: [0, 15], pinch: [6, 11] };
 type ChangeProps = {
-  by: ChangeName; at: number; from: React.ReactNode; to: React.ReactNode;
+  by: ChangeName; at: number; from?: React.ReactNode; to: React.ReactNode;
   way?: "up" | "down" | "left" | "right"; // whip, slice, flip
   point?: [number, number]; // dive, iris: where, 0 to 1
   color?: string; // iris: the ring, peel: the back of the page, unveil: the cloth
@@ -38,13 +38,14 @@ const full: React.CSSProperties = { position: "absolute", inset: 0 };
 /** One picture becomes the next. Before it only `from` is drawn, after it only `to`. */
 export const Change: React.FC<ChangeProps> = ({ by, at, from, to, way = "up", point = [0.5, 0.5], color = "#2b4bff", depth = 2200 }) => {
   const f = useCurrentFrame(), { width: W, height: H } = useVideoConfig(), [a, b] = LONG[by], t = f - at;
+  if (by === "unveil") return <div style={full}>{to}<Cloth at={at} color={color} style={{ left: "-6%", top: "-3%", width: "112%", height: "108%" }} /></div>; // the cloth is the first picture
   if (t < -a) return <div style={full}>{from}</div>;
   if (t >= b) return <div style={full}>{to}</div>;
   const [px, py] = point, side = way === "left" || way === "right", sign = way === "up" || way === "left" ? -1 : 1, L = side ? W : H;
   const origin = `${px * 100}% ${py * 100}%`;
   if (by === "whip") {
     // Both pictures hang together like two floors, and the eye races from one to the other.
-    const where = (q: number) => (q < 0 ? into(clamp((q + a) / a)) * 0.5 : 1 - (1 - out(clamp(q / b))) * 0.5 + 0.012 * Math.sin(clamp(q / b) * Math.PI)), p = where(t), v = (where(t + 0.5) - where(t - 0.5)) * L;
+    const where = (q: number) => (q < 0 ? into(clamp((q + a) / a)) * 0.5 : 1 - (1 - out(clamp(q / b))) * 0.5), p = where(t), v = (where(t + 0.5) - where(t - 0.5)) * L;
     const one = (node: React.ReactNode, k: number) => <Smear x={side ? v : 0} y={side ? 0 : v} style={{ transform: `translate${side ? "X" : "Y"}(${sign * k * L}px)` }}>{node}</Smear>;
     return <div style={{ ...full, overflow: "hidden" }}>{one(from, p)}{p > 0.02 ? one(to, p - 1) : null}</div>;
   }
@@ -56,14 +57,13 @@ export const Change: React.FC<ChangeProps> = ({ by, at, from, to, way = "up", po
     const k = into(clamp((t + a) / (a + 2))), n = out(clamp((t + 3) / (b + 2)));
     return <div style={{ ...full, overflow: "hidden" }}>
       {t < 2 ? <div style={{ ...full, transformOrigin: origin, transform: `scale(${1 + 8 * k})`, filter: k > 0.04 ? `blur(${k * 5}px)` : undefined }}>{from}</div> : null}
-      {t > -3 ? <div style={{ ...full, opacity: clamp((t + 3) / 4), transformOrigin: origin, transform: `scale(${0.42 + 0.58 * n})`, filter: n < 0.97 ? `blur(${(1 - n) * 22}px)` : undefined, clipPath: `circle(${n * 125}% at ${origin})` }}>{to}</div> : null}
+      {t > -3 ? <div style={{ ...full, opacity: clamp((t + 3) / 4), transformOrigin: origin, transform: `scale(${0.74 + 0.26 * n})`, filter: n < 0.97 ? `blur(${(1 - n) * 18}px)` : undefined, maskImage: n < 0.99 ? `radial-gradient(circle at ${origin}, #000 ${n * 90 - 10}%, transparent ${n * 115 + 6}%)` : undefined }}>{to}</div> : null}
     </div>;
   }
   if (by === "iris") {
     const r = inOut(clamp(t / b)) * 118, lead = inOut(clamp((t + 1.7) / b)) * 118;
     return <div style={full}>{from}<div style={{ ...full, background: color, clipPath: `circle(${lead}% at ${origin})` }} /><div style={{ ...full, clipPath: `circle(${r}% at ${origin})` }}><div style={{ ...full, transformOrigin: origin, transform: `scale(${1.14 - 0.14 * out(clamp(t / b))})` }}>{to}</div></div></div>;
   }
-  if (by === "unveil") return <div style={full}>{to}<Cloth at={at} color={color} style={{ left: "-6%", top: "-3%", width: "112%", height: "108%" }} /></div>;
   if (by === "peel") {
     // The corner comes up and the page turns over the diagonal.
     const k = inOut(clamp(t / b)), D = (W + H) * k * 1.12, c = W + H - D, curl = Math.min(D * 0.5, W * 0.42), pct = (x: number) => `${(x / (W + H)) * 100}%`;

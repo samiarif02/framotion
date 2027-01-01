@@ -38,7 +38,7 @@ Learned from edits that we made, looked at picture by picture, and made again. R
 
 ## Changes from one picture to the next
 
-- **A change has a reason.** A new thought: `grid`. The same thought from closer: `hard` or `punch`. Time passes, or a softer part begins: `blur`. When every change is a big one, none is.
+- **A change has a reason.** A new thought: `grid`. The same thought from closer: `hard` or `punch`. Time passes, or a softer part begins: `blur`. When every change is a big one, none is. `whip` leads on, `flip` shows the other side, `dive` goes deeper, `peel` turns the page: take the one that says what the sentence does.
 - **Loud, quiet, loud.** After two or three full pictures comes `quiet` or the plain face. The next big word then hits twice as hard.
 - **The colour keeps its meaning.** When green is the answer, the shield is green. On a ground of the leading colour an object takes the other colour of the palette, so put it on `ink` or `paper` when that would say the wrong thing.
 - **The first second can show the work:** `reveal: true` with `band` goes from the plain video to the finished look and then to the strip, before anybody can scroll on.
