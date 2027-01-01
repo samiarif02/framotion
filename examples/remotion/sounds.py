@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the sound of the Remotion films from nothing: python3 sounds.py (needs numpy and ffmpeg).
 Every sound sits on a frame of its film. No recordings, no music from anyone else: these files are Apache-2.0 like the rest."""
-import pathlib, subprocess
+import json, pathlib, re, subprocess, sys
 import numpy as np
 R, FPS = 48000, 30
 rng = np.random.default_rng(7)
@@ -17,9 +17,9 @@ class Film:
     def put(s, frame, x, vol=1.0, pan=0.0):
         i = max(0, int(frame / FPS * R)); x = x[: len(s.a) - i]
         s.a[i:i + len(x), 0] += x * vol * min(1, 1 - pan); s.a[i:i + len(x), 1] += x * vol * min(1, 1 + pan)
-    def save(s, name, lufs=-14, limit=0.66):
+    def save(s, name, lufs=-14, limit=0.66, drive=3.4):  # a voice wants little drive, else it gets rough
         a = s.a[: s.n].copy(); f = int(.25 * R); a[-f:] *= np.linspace(1, .12, f)[:, None]
-        a = np.tanh(a / np.abs(a).max() * 3.4)
+        a = np.tanh(a / np.abs(a).max() * drive)
         p = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(R), "-ac", "2", "-i", "-", "-af",
             f"loudnorm=I={lufs}:TP=-2:LRA=9,aresample=192000,alimiter=limit={limit}:level=0,aresample={R},lowpass=f=15000", "-c:a", "aac", "-b:a", "160k", str(pub / name)], input=a.astype("<f8").tobytes())
         assert p.returncode == 0
@@ -427,4 +427,103 @@ def talk():
     one("grow", mix(1.5, (.27, boom(48, 5), .9), *[(.27 + .9 * (i / 34) ** .8, pop(360 + 9 * i + rng.uniform(-40, 40)), .34 * (1 - i / 42)) for i in range(34)]))
     one("snap", mix(.42, *[(i * .052, shutter(1.0 - .14 * i), v) for i, v in enumerate((1, .8, .62))], (.0, tick(), .5)), .45)
 
-trailer(); can(); tiles(); lull(); linger(); knock(); short(); board(); again(); oomph(); still(); talk(); showreel()
+def spoken(f, name, loud=1.0):
+    """Lays the voice of a film under its sounds. Gives back `hit`: the frame in which a word is said, as the film asks for it."""
+    here = pathlib.Path(__file__).parent
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(here / f"voices/{name}.mp3"), "-af", "highpass=f=75,acompressor=threshold=-20dB:ratio=3:attack=5:release=90", "-ar", str(R), "-ac", "1", "-f", "f64le", "-"], capture_output=True, check=True).stdout, dtype="<f8")
+    f.put(0, x / np.abs(x).max(), loud); said = json.loads((here / f"project/src/{name}.json").read_text())
+    return lambda w, n=0: round([t for x, t in said if re.sub(r"\W", "", x.lower()) == w][n] * 30)
+def groove(f, a, b, beat, notes, vol):
+    """A quiet bass and a brush, so that the voice has something to walk on."""
+    for i in range(int((b - a) / beat)):
+        at = a + i * beat; h = notes[(i // 4) % len(notes)]
+        if i % 2 == 0: f.put(at, kick(), vol * .9)
+        else: f.put(at, hat(38), vol * .34, .2); f.put(at, thock(1.5, .5), vol * .3, -.15)
+        f.put(at + beat / 2, hat(80), vol * .16, -.3)
+        if i % 4 != 3: f.put(at, bass(h, .2), vol * .5)
+        if i % 4 == 2: f.put(at + beat / 2, bass(h * 1.5, .15), vol * .36)
+
+def parcel():
+    """The box and its moves. Every sound sits on the frame that Parcel.tsx takes from the voice."""
+    f = Film(1); said = json.loads((pathlib.Path(__file__).parent / "project/src/parcel.json").read_text()); end = round([t for w, t in said if w.startswith("twice")][1] * 30) + 59
+    f = Film(end); h = spoken(f, "parcel", 1.0); q = .36
+    UNVEIL, SLAM, FLIP, DIVE, TAP, WHIP, DEAL, COL, PICK, DROP, BURST, STACK, LINK, ORBIT, SAME, TWICE = h("unveil") + 5, h("slam") + 5, h("flip") + 6, h("dive") + 6, h("tap") + 4, h("whip") + 6, h("deal") + 5, h("colour") + 3, h("pick") + 5, h("drop") + 7, h("burst") + 4, h("stack") + 2, h("link") + 2, h("together") + 13, h("same") - 1, h("twice", 1) + 3
+    f.put(0, room(end), .5); groove(f, UNVEIL, PICK - 4, 15, [55, 55, 65.4, 49], q * .55); groove(f, BURST, SAME, 15, [65.4, 73.4, 55, 49], q * .6)
+    f.put(0, pad([82.4, 123.5, 164.8], UNVEIL / 30 + .5, .035))
+    cloth = lambda sec: high(low(whoosh(sec, 900, 7000, .5), 8500), 500)
+    for at in (15, 26, UNVEIL - 23): f.put(at, thock(.5, .5), q * .9); f.put(at, boom(60, 11), q * .6); f.put(at - 7, cloth(.35), q * .3)
+    for i, d in enumerate((1, -1, 1)):
+        for j in range(4): f.put(38 + i * 20 + j * 10, thock(1.3 + .1 * i, .7), q * .3, d * (-.6 + j * .4))
+    f.put(UNVEIL - 5, cloth(.75), q * 1.7); f.put(UNVEIL + 2, boom(48, 4), q * 1.3)
+    for i, n in enumerate((392, 494, 587, 784)): f.put(UNVEIL + 5 + i * 2, bell(n, 4, 1), q * .34, -.4 + i * .26)
+    f.put(SLAM - 7, whoosh(.24, 400, 5000, .95), q); f.put(SLAM, thock(.55, 1.6), q * 2.2); f.put(SLAM, boom(50, 6), q * 1.8)
+    f.put(FLIP - 8, whoosh(.42, 300, 5200, .6), q * 1.3); f.put(FLIP + 3, tick(), q); f.put(FLIP + 3, thock(1.7, .8), q)
+    for i in range(4): f.put(FLIP + 8 + i * 4, pop(430 + i * 90), q * .9, [-.5, .5, -.5, .5][i])
+    f.put(DIVE - 13, whoosh(.66, 180, 6000, .72), q * 1.8); f.put(DIVE, boom(44, 5), q * 1.2)
+    f.put(TAP, tick(), q * 1.5); f.put(TAP, thock(2.1, .6), q * 1.3); f.put(TAP + 2, bell(988, 9, .5), q * .5)
+    f.put(WHIP - 3, whoosh(.58, 400, 6500, .4), q * 1.6)
+    for i in range(13): f.put(WHIP - 2 + 17 * (i / 13) ** 1.5, tick(), q * .7, .2)
+    f.put(WHIP + 17, thock(1.1, .6), q * .9)
+    f.put(DEAL - 18, whoosh(.4, 300, 5600, .5), q * 1.4)
+    for i in range(6): f.put(DEAL - 12 + i * 2, pop(330 + i * 40), q * .55, -.5 + i * .2)
+    for i in range(5): f.put(DEAL + i * 4 - 8, whoosh(.2, 900, 7000, .5), q * .5, -.5 + i * .25); f.put(DEAL + 2 + i * 4, thock(1.4 + .1 * i, 1.1), q * 1.1, -.5 + i * .25)
+    for i, n in enumerate((523, 587, 659, 784, 1047)): f.put(COL + 1 + i * 3, bell(n, 6, .9), q * .7, -.5 + i * .25); f.put(COL + 1 + i * 3, pop(n * .7), q * .4)
+    f.put(PICK - 3, low(whoosh(.6, 200, 1800, .6), 1800), q * 1.4); f.put(PICK + 10, boom(41, 3), q * 1.3); f.put(PICK + 13, pop(300), q * .9); f.put(PICK + 8, pad([82.4, 98, 123.5], (BURST - PICK) / 30, .05))
+    f.put(DROP - 7, whoosh(.3, 400, 4200, .85), q); f.put(DROP, thock(1.0, .8), q * 1.3)
+    for i, n in enumerate((880, 1175)): f.put(DROP + 1 + i * 4, bell(n, 6, 1), q * .8, .15)
+    f.put(BURST - 5, tick(), q * 1.4); f.put(BURST - 5, thock(2.1, .6), q * 1.1)
+    crack = high(rng.normal(size=int(.3 * R)), 900) * decay(T(.3), 20)
+    for at, v in ((BURST, 1), (TWICE, 1.1)):
+        f.put(at, crack, q * 1.1 * v); f.put(at, boom(56, 5), q * 1.9 * v)
+        for i in range(16): f.put(at + 3 + i * 1.3, tick(), q * .3, rng.uniform(-.8, .8))
+        for i, n in enumerate((523, 659, 784, 1047, 1319)): f.put(at + 2 + i * 1.5, bell(n, 3.4, 1.5), q * .42 * v, -.5 + i * .25)
+    for i in range(7): f.put(STACK - 5 + i * .7, whoosh(.3, 600, 6500, .6), q * .5, .7 if i % 2 else -.7)
+    for i in range(14): f.put(STACK + 1 + i * 1.2, thock(.8 + .05 * i, .8), q * .9, -.6 + i * .09)
+    f.put(STACK + 20, bell(1047, 5, 1), q * .7)
+    f.put(LINK - 9, whoosh(.5, 250, 3600, .45), q * 1.2)
+    for i in range(5): f.put(LINK + 2 + i * 4, pop(400 + 60 * i), q * .8, [-.5, 0, .5, .3, -.4][i]); f.put(LINK + 17 + i * 4, thock(1.5, .7), q * .7, [0, .5, .3, -.4, -.5][i])
+    f.put(ORBIT - 1, cloth(.6), q * 1.8)
+    for i in range(8): f.put(ORBIT + 8 + i * 2, pop(350 + 45 * i), q * .7, np.sin(i * .8) * .6)
+    f.put(SAME - 2, whoosh(.52, 300, 5000, .9), q * 1.4); f.put(SAME + 12, thock(.55, .8), q * 1.5); f.put(SAME + 12, boom(46, 4), q * 1.4)
+    for i in range(4): f.put(SAME + 26 + i * 5, pop(300 + 50 * i), q * .7, [-.5, -.5, .5, .5][i])
+    f.put(TWICE - 12, whoosh(.42, 300, 6000, .95), q * .9); f.put(TWICE + 1, pad([130.8, 196, 261.6, 329.6], 2, .07))
+    f.save("parcel.m4a", -14, .6, 1.3)
+
+def pawn():
+    """The chess film. Wood on stone, a clock, and a room with a high ceiling. The frames are those of Pawn.tsx."""
+    said = json.loads((pathlib.Path(__file__).parent / "project/src/pawn.json").read_text()); end = round([t for w, t in said if w.startswith("piece")][2] * 30) + 26
+    f = Film(end); h = spoken(f, "pawn", 1.0); q = .38
+    HOP, GLOW, WHIP, FLIP, PULL, STEP, FREEZE, SLAM, LAST, RISE, TOPPLE, LOOP = h("hops") - 8, h("glows"), h("whip") + 2, h("flip") + 3, h("pull") - 8, h("king") - 12, h("freeze") + 1, h("slam") + 4, h("last") + 2, h("rise") + 2, h("topple") + 4, h("loop") + 1
+    def hall(x, v=.35, sec=1.3):  # the room answers
+        t = T(sec); k = high(low(rng.normal(size=len(t)), 4200), 200) * decay(t, 5.5) * .02; n = len(x) + len(k); y = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(k, n), n) * v * 6; y[: len(x)] += x; return y
+    def wood(p=1.0): return hall(thock(p, 1.2) + .5 * np.pad(thock(p * 1.9, .8), (0, 0)))
+    def tock(p=1.0): return thock(2.2 * p, .5) + .5 * tick_pad(len(thock()))
+    f.put(0, room(end), .7); f.put(0, pad([73.4, 110, 146.8, 220], GLOW / 30 + 1, .045))
+    for i, n in enumerate((294, 349, 440, 587)):
+        at = HOP + (i + 1) * 13; f.put(at - 10, whoosh(.3, 300, 2600, .6), q * .4); f.put(at, wood(.9 + .06 * i), q * 2.0, -.3 + i * .2); f.put(at, boom(66, 10), q * .9); f.put(at + 1, bell(n, 2.6, 1.9), q * .8, -.3 + i * .2)
+    for i, n in enumerate((587, 698, 880)): f.put(GLOW + i * 2, bell(n, 2.2, 2), q * .45, -.3 + i * .3)
+    def race(at, v=1.0): f.put(at - 9, whoosh(.62, 200, 7000, .58), q * 2.0 * v); f.put(at + 6, boom(48, 7), q * .8 * v)
+    race(WHIP); at = WHIP + 10
+    while at < FLIP - 10: f.put(at, tock(1 if int((at - WHIP) / 15) % 2 else .88), q * .95, .15); at += 15
+    f.put(FLIP - 8, thock(1.4, 1), q * 1.6, .2); f.put(FLIP - 5, whoosh(.2, 900, 5200, .7), q * .7); f.put(FLIP + 1, thock(1.15, 1.7), q * 2.1); f.put(FLIP + 1, tick(), q * 1.6); f.put(h("none"), hall(bell(1568, 5, 1)), q * .8); f.put(h("none") + 7, hall(bell(1568, 5, 1)), q * .5)
+    race(PULL - 1, .9); f.put(PULL + 12, pad([65.4, 98, 130.8, 155.6], (FREEZE - PULL) / 30, .06)); f.put(PULL + 20, low(whoosh(.5, 200, 1500, .6), 1500), q * .9); f.put(h("king"), boom(41, 3), q * 1.5)
+    f.put(STEP + 13, wood(.85), q * 1.9); f.put(STEP + 14, bell(440, 3, 1.5), q * .6)
+    # Everything flies up, and the time stops: the air is sucked away, and only a thin tone stays.
+    f.put(FREEZE - 12, whoosh(.44, 260, 6500, .9), q * 1.9)
+    for i in range(9): f.put(FREEZE - 9 + i * .7, thock(.8 + .09 * i, 1), q * .8, -.7 + i * .17)
+    f.put(FREEZE + 1, hall(high(rng.normal(size=int(.1 * R)), 3000) * decay(T(.1), 60)), q * 1.0); n = (SLAM - 8 - FREEZE) / 30; t = T(n); f.put(FREEZE, pad([220, 329.6, 493.9], n, .035)); f.put(FREEZE, np.sin(2 * np.pi * (1760 * t + 2 * np.sin(t * 3))) * .03 * np.minimum(1, t * 4) * np.minimum(1, (n - t) * 6), 1)
+    for i in range(12): f.put(FREEZE + 8 + i * 8.3, bell([1319, 1760, 1976, 2637][i % 4], 5, .9), q * .16, np.sin(i * .9) * .8)
+    f.put(SLAM - 9, whoosh(.32, 300, 7000, .97), q * 1.9); f.put(SLAM, hall(thock(.45, 2)), q * 2.6); f.put(SLAM, boom(40, 3.2), q * 3.0); f.put(SLAM, boom(62, 7), q * 1.4)
+    for i in range(14): f.put(SLAM + 1 + i * .9 + rng.uniform(0, 1), thock(.75 + .07 * i, 1.1), q * (1.0 - .05 * i), rng.uniform(-.7, .7))
+    for i in range(7): f.put(SLAM + 11 + i * 1.5, wood(.9 + .05 * i), q * .5, rng.uniform(-.6, .6))
+    f.put(LAST, boom(52, 4), q * .9); f.put(RISE - 16, low(whoosh(.6, 150, 1600, .9), 1600), q * 1.1); t = T(1.0); hz = 110 * 4 ** (t / 1.0); f.put(RISE - 6, np.sin(2 * np.pi * np.cumsum(hz) / R) * t ** 1.5 * np.minimum(1, (1 - t) * 20), q * .35)
+    for i, n in enumerate((294, 440, 587, 740, 880, 1175)): f.put(RISE + 4 + i * 2.6, hall(bell(n, 1.8, 2.6)), q * .62, -.5 + i * .2)
+    f.put(RISE + 4, pad([146.8, 220, 293.7, 370], (TOPPLE - RISE) / 30 + .4, .075)); f.put(RISE + 22, wood(.7), q * 1.3)
+    f.put(TOPPLE - 10, whoosh(.5, 250, 5200, .7), q * 1.2)
+    for i, d in enumerate((.58, .58, .82, .82, 1.16, 1.3, 1.3, 1.74, 1.83, 2.2, 2.3, 2.9)): at = TOPPLE + d * 5 + 13; f.put(at, wood(.72 + .06 * (i % 5)), q * 1.25, (-.6, .6)[i % 2] * min(1, d / 2)); f.put(at + 7, thock(1.3 + .05 * i, .8), q * .4, (-.6, .6)[i % 2])
+    race(LOOP + 5, 1.0); f.put(LOOP + 14, wood(1.0), q * 1.2); f.put(LOOP + 14, pad([73.4, 110, 146.8, 220], (end - LOOP - 14) / 30 + .5, .05))
+    f.save("pawn.m4a", -14, .6, 1.3)
+
+films = [trailer, can, tiles, lull, linger, knock, short, board, again, oomph, still, talk, showreel, parcel, pawn]
+# `python3 sounds.py parcel` makes only that one.
+for one in [x for x in films if not sys.argv[1:] or x.__name__ in sys.argv[1:]]: one()
