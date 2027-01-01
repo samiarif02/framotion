@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn a phone video of you talking into a finished reel | Framotion</title>
+<meta name="description" content="Record 30 seconds on your phone, tell your AI agent &quot;Edit talk.mov&quot;, and get captions, 3D objects, colours and sound that follow your words. Free, and on your own computer.">
+<link rel="canonical" href="https://framotion.vercel.app/talk">
+<meta property="og:title" content="Turn a phone video of you talking into a finished reel">
+<meta property="og:description" content="Record 30 seconds on your phone, tell your AI agent &quot;Edit talk.mov&quot;, and get captions, 3D objects, colours and sound that follow your words. Free, and on your own computer.">
+<meta property="og:url" content="https://framotion.vercel.app/talk">
+<meta property="og:image" content="https://framotion.vercel.app/talk-palettes.jpg">
+<meta property="og:type" content="article">
+<link rel="alternate" type="text/markdown" href="/talk.md">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/talk">Talks</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>Turn a phone video of you talking into a finished reel</h1><p>Record 30 seconds on your phone, tell your AI agent "Edit talk.mov", and get captions, 3D objects, colours and sound that follow your words. Free, and on your own computer.</p></header>
+<article>
+<p>You talk to your phone for half a minute. Your AI agent turns that into an edit in which every picture shows the word you are saying. Your voice and your face stay real. Framotion works on your computer and sends nothing anywhere. Your agent may look at single pictures and at the words, as with everything you ask it to do.</p>
+<p><img src="/talk-palettes.jpg" alt="Eight scenes from the editor: a chart for profit, an envelope for inbox, a lock for safe, two speech bubbles for talked, a target for goal, a calendar for appointment, a mousetrap for trap, and gears for run" width="900" height="1012"></p>
+<h2>What you need</h2>
+<ul><li><strong>An AI agent that can use your computer</strong>, for example Claude Code, Codex or Cursor.</li><li><strong>A Mac</strong>, for the full result. On Windows and Linux the editor can't cut you out of the picture by itself, so words behind you and some scenes are missing.</li><li><strong>Node.js 18, Python 3, ffmpeg and whisper.cpp.</strong> Your agent can install them with you. The part that understands speech is a file of 1.6 GB, loaded once.</li></ul>
+<h2>1. Install the skill</h2>
+<pre tabindex="0"><code>npx skills add samiarif02/framotion#skills</code></pre>
+<h2>2. Record yourself</h2>
+<ul><li>30 to 60 seconds, one message.</li><li>Light on your face, and some space above your head.</li><li>Start with your strongest sentence. Your name can come later, on a name tag.</li><li>Filmed in several places? That works too, just say the order.</li><li>Move the original file to your computer. Messenger apps make it small and blurry.</li></ul>
+<h2>3. Tell your agent</h2>
+<pre tabindex="0"><code>Edit talk.mov into a reel. Use the clay look.
+My name is Ada, founder of Crumb. The website is crumb.com.</code></pre>
+<p>There are three looks:</p>
+<ul><li><strong>clay:</strong> you in colour, walking through 3D scenes. For products and numbers.</li><li><strong>print:</strong> you in black and white, large words around your face, one strong colour. For stories and opinions.</li><li><strong>film:</strong> warm colours in your real room, white letters. For tutorials.</li></ul>
+<h2>4. Watch it and say yes</h2>
+<p>Say what you want to change in normal words: "make the start faster", "another colour", "take out the part about the price". Nothing is posted anywhere. That stays with you.</p>
+<h2>What it can't do yet</h2>
+<ul><li>It is new, and still being tested with more phones and rooms. A very busy background can flicker around your hair.</li><li>It hears names of companies wrong now and then. Read the words once before you say yes.</li><li>It never makes you say something new. It can only cut and decorate.</li></ul>
+<h2>Free, and open source</h2>
+<p>Framotion is free under Apache-2.0. The scenes run on Remotion, which is free for individuals and companies of up to 3 people; <a href="https://www.remotion.dev/license">larger ones need a licence</a>. Did something go wrong? <a href="https://github.com/samiarif02/framotion/issues">Tell us</a>, we read everything.</p>
+</article>
+</body>
+</html>

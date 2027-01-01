@@ -56,7 +56,7 @@ New, and still being tested with more phones and rooms. Your agent turns a plain
 - **Your real voice and face.** It cuts and decorates, it never makes you say anything new.
 - **Words, not seconds.** The plan holds only what you say. A word that would stand too short to be read stops the plan, with the reason.
 
-It needs `whisper-cli` and a speech model of 1.6 GB. Cutting you out works on a Mac; elsewhere bring your own black and white film of the person, or leave those moments out. The whole way: [skills/edit-a-talk](skills/edit-a-talk/SKILL.md), or let your agent install it: `npx skills add samiarif02/framotion#skills`.
+It needs `whisper-cli` and a speech model of 1.6 GB. Cutting you out works on a Mac; elsewhere bring your own black and white film of the person, or leave those moments out. [Four steps for people](https://framotion.vercel.app/talk), or the whole way: [skills/edit-a-talk](skills/edit-a-talk/SKILL.md), or let your agent install it: `npx skills add samiarif02/framotion#skills`.
 
 ## It also checks videos you already have
 

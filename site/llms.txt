@@ -20,6 +20,7 @@ There is no model inside and no key: the agent that calls it is the model. `fram
 
 - [Guide for agents](https://framotion.vercel.app/guide.md): every command, spec.json, the checks and the approval gate
 - [Skill](https://raw.githubusercontent.com/samiarif02/framotion/main/skills/video-quality-check/SKILL.md): how to check a video step by step
+- [Edit a talking video, for people](https://framotion.vercel.app/talk.md): what one needs, four steps, and the limits
 - [Edit a talking video](https://raw.githubusercontent.com/samiarif02/framotion/main/skills/edit-a-talk/SKILL.md): from a plain video to a finished reel, step by step
 - [Source and issues](https://github.com/samiarif02/framotion)
 
