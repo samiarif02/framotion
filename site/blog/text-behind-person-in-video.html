@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put text behind a person in a video, with free tools on a Mac</title>
+<meta name="description" content="How to place a word behind a person in a video without an editing app: Apple&#x27;s Vision cuts the person out, ffmpeg puts the layers together. Every command is tested.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/text-behind-person-in-video">
+<meta property="og:title" content="Put text behind a person in a video, with free tools on a Mac">
+<meta property="og:description" content="How to place a word behind a person in a video without an editing app: Apple&#x27;s Vision cuts the person out, ffmpeg puts the layers together. Every command is tested.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/text-behind-person-in-video">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/text-behind-person-in-video.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>Put text behind a person in a video, with free tools on a Mac</h1><p>How to place a word behind a person in a video without an editing app: Apple's Vision cuts the person out, ffmpeg puts the layers together. Every command is tested.</p><p class="date">1 January 2027</p></header>
+<article>
+<p>A large word that stands behind somebody makes a flat video look deep. In an app like CapCut you do it by hand, and for a single video that is the quickest way. If you have many videos, or a program or an AI agent makes them, you want commands.</p>
+<p>You need a Mac with Apple's command line tools (<code>xcode-select --install</code>) and ffmpeg. Nothing is uploaded.</p>
+<p><img src="talk-text-behind.jpg" alt="Left: a woman in a blue dress, a painting. Middle: the same as a white shape on black. Right: the word "muse" stands behind her head" loading="lazy"></p>
+<p>Our example is a short film of a painting, William Merritt Chase's portrait of Dora Wheeler, from the open collection of the Cleveland Museum of Art. Apple's Vision was made for real people, and it finds her anyway.</p>
+<h2>1. Cut the person out</h2>
+<p>macOS can already do this. This small program asks it for every picture of the film and writes a second film: white where the person is, black everywhere else.</p>
+<pre tabindex="0"><code>curl -O https://raw.githubusercontent.com/samiarif02/framotion/main/examples/remotion/project/talk/matte.swift
+swiftc -O matte.swift -o matte
+./matte in.mp4 matte.mov</code></pre>
+<p>Our 3 seconds took 9 seconds. It also prints where the face is, which helps to place the word.</p>
+<h2>2. Make the word</h2>
+<p>Make a picture of exactly the size of your film, here 1280 x 960, with a transparent background and your word on it. Save it as <code>word.png</code>. Any design tool can do that.</p>
+<p>Why not let ffmpeg write the word? Because the ffmpeg from Homebrew can't: in version 9.0.2 we got <code>No such filter: &#x27;drawtext&#x27;</code>. The package <code>ffmpeg-full</code> is the larger one. A picture also lets you use any typeface.</p>
+<h2>3. Put the layers together</h2>
+<p>Back to front: the film, the word, the person.</p>
+<pre tabindex="0"><code>ffmpeg -i in.mp4 -i matte.mov -loop 1 -i word.png -filter_complex &quot;
+  [0:v]split[back][front];
+  [1:v]scale=1280:960,format=gray[mask];
+  [front][mask]alphamerge[person];
+  [back][2:v]overlay=0:0:shortest=1[text];
+  [text][person]overlay=0:0[v]&quot; \
+  -map &quot;[v]&quot; -map &quot;0:a?&quot; -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a copy out.mp4</code></pre>
+<ul><li><code>split</code> gives you the film twice, once for the back and once for the person.</li><li><code>alphamerge</code> uses the white shape as transparency.</li><li><code>shortest=1</code> ends the looped picture together with the film.</li></ul>
+<h2>When it doesn't work</h2>
+<p>**<code>Input frame sizes do not match</code>.** The mask and the film need the same size to the pixel. Ours once came out 2 pixels narrower. That is what <code>scale</code> is for: write your own size there.</p>
+<p><b>The edge flickers.</b> Sometimes the mask is wrong for a single picture, often beside a fast hand. Take the middle one of three pictures. This drops the first and the last, so repeat both before it:</p>
+<pre tabindex="0"><code>[1:v]scale=1280:960,format=gray,
+     tpad=start=1:stop=1:start_mode=clone:stop_mode=clone,
+     tmedian=radius=1,setpts=PTS-STARTPTS[mask];</code></pre>
+<p><b>Somebody in the background is cut out too.</b> The program drops people who are much smaller than the main person. Two people of the same size both stay.</p>
+<p><b>No person, but a dog or a product?</b> This one only knows people.</p>
+<h2>Where the word should stand</h2>
+<ul><li>Cover one letter, not three. "muse" can still be read. Three letters hidden and it is a riddle.</li><li>Behind the head is strongest, since everybody looks at the face.</li><li>Take a short word. The shorter it is, the larger it can be.</li><li>A calm, darker background helps white letters.</li></ul>
+<h2>Or let an agent do it</h2>
+<p>We built this into a free skill for AI agents. There it is one line, and the word appears exactly when it is said:</p>
+<pre tabindex="0"><code>{ say: &quot;I lost *three hours* every day&quot;, as: &quot;behind&quot; }</code></pre>
+<p><a href="https://framotion.vercel.app/blog/edit-a-phone-video-with-your-agent">How that works</a>, and <a href="https://framotion.vercel.app/talk">the four steps for your own video</a>.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>

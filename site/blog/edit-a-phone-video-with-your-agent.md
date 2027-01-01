@@ -1,6 +1,6 @@
-# Say "edit this". Your agent turns a phone video into a reel.
+# Talking head video editing with a Claude skill: just say "edit this"
 
-*How to turn a plain video of someone talking into a finished reel with an AI agent and Framotion: what it does, what you say, and what it cannot do yet. 1 January 2027*
+*A free, open-source video editing skill for Claude Code, Codex and Cursor that turns a plain talking head video into a finished reel: what you say, what it does, and what it cannot do yet. 1 January 2027*
 
 You talk to your phone for half a minute. The video is fine, and nobody stops scrolling for it. An editor would add captions, cut the pauses, put pictures on the words that matter and make the sound even. That takes hours, and most people never find them.
 

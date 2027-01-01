@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whisper.cpp word-level timestamps: one option is silently switched off, and the exact one is late</title>
+<meta name="description" content="Three ways to get word-level timestamps from whisper.cpp, measured against 52 pauses: which one is closest, why -dtw may return -1, and how to correct the first word after a pause.">
+<link rel="canonical" href="https://framotion.vercel.app/blog/whisper-cpp-word-level-timestamps">
+<meta property="og:title" content="whisper.cpp word-level timestamps: one option is silently switched off, and the exact one is late">
+<meta property="og:description" content="Three ways to get word-level timestamps from whisper.cpp, measured against 52 pauses: which one is closest, why -dtw may return -1, and how to correct the first word after a pause.">
+<meta property="og:url" content="https://framotion.vercel.app/blog/whisper-cpp-word-level-timestamps">
+<meta property="og:image" content="https://framotion.vercel.app/hall.jpg">
+<link rel="alternate" type="text/markdown" href="/blog/whisper-cpp-word-level-timestamps.md">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<nav><a class="name" href="/">Framotion</a><a href="/#films">Films</a><a href="/blog">Journal</a><a href="https://github.com/samiarif02/framotion">GitHub</a></nav>
+<header><h1>whisper.cpp word-level timestamps: one option is silently switched off, and the exact one is late</h1><p>Three ways to get word-level timestamps from whisper.cpp, measured against 52 pauses: which one is closest, why -dtw may return -1, and how to correct the first word after a pause.</p><p class="date">1 January 2027</p></header>
+<article>
+<p>For captions that light up word by word you need to know when each word begins. whisper.cpp can tell you in three ways. We measured them, and the result was not what we expected. Our own editor was using the worst one for the words that matter most.</p>
+<p>All of this is whisper.cpp 1.9.5 with the model large-v3-turbo.</p>
+<h2>The three ways</h2>
+<p>One word for each segment:</p>
+<pre tabindex="0"><code>whisper-cli -m ggml-large-v3-turbo.bin -f voice.wav -ml 1 -sow -oj -of out</code></pre>
+<p>Every token with its times, in <code>offsets</code>, in milliseconds:</p>
+<pre tabindex="0"><code>whisper-cli -m ggml-large-v3-turbo.bin -f voice.wav -ojf -of out</code></pre>
+<p>Every token with a time from dynamic time warping, in <code>t_dtw</code>, in hundredths of a second:</p>
+<pre tabindex="0"><code>whisper-cli -m ggml-large-v3-turbo.bin -f voice.wav -dtw large.v3.turbo -nfa -ojf -of out</code></pre>
+<h2>Why t_dtw is -1</h2>
+<p>Leave out <code>-nfa</code> and you get a file in which every <code>t_dtw</code> is -1. There is no error. The reason stands in the log:</p>
+<pre tabindex="0"><code>dtw_token_timestamps is not supported with flash_attn - disabling</code></pre>
+<p>Flash attention is on by default, and the two don't work together. If you also use <code>-np</code>, which prints only the results, you never see that line. <code>-nfa</code> switches flash attention off.</p>
+<h2>Which one is right?</h2>
+<p>We let two computer voices read 28 short sentences each, with a pause between them. ffmpeg's <code>silencedetect</code> says when the voice begins again, 52 times in total. Then we looked how far away the nearest word start was.</p>
+<div class="table" tabindex="0"><table><tr><th>Method</th><th>Typical distance</th><th>Direction</th><th>Within 0.1 s</th></tr><tr><td><code>-ojf</code>, offsets</td><td>0.04 s</td><td>0.02 s late</td><td>37 of 52</td></tr><tr><td><code>-ml 1 -sow</code></td><td>0.04 s</td><td>0.02 s late</td><td>37 of 52</td></tr><tr><td><code>-dtw</code>, t_dtw</td><td>0.22 s</td><td>0.22 s late</td><td>3 of 52</td></tr></table></div>
+<p>The first two give the same times. The third, which sounds like the exact one, is late after nearly every pause.</p>
+<p>Computer voices are very clean, so we did it again with two phone recordings of a real person, and 23 pauses. Offsets: 0.10 s away, 13 of 23 within 0.1 s. <code>t_dtw</code>: 0.17 s away, 4 of 23. The gap is smaller, and the order is the same.</p>
+<p><b>What we did not measure:</b> words in the middle of a sentence. There is no silence before them, so we have nothing to compare with. This is about the first word after a pause.</p>
+<h2>Let the sound decide</h2>
+<p>The first word after a pause is the one people notice, because the picture is still. And there you don't need the model at all: the voice begins where the sound gets loud.</p>
+<ol><li>Find every moment where at least 0.2 s of quiet ends and the voice stays.</li><li>Take the first word that whisper places near it, up to half a second later.</li><li>Move its start to that moment.</li></ol>
+<p>Leave all other words as they are. With this step, 51 of the 52 words start within 0.05 s of the voice. Before, with <code>t_dtw</code> minus a fixed 0.05 s, it was 3.</p>
+<p>To be fair: our step and the measurement both listen for the end of silence, with different thresholds. So this shows that the step works, not that it is perfect.</p>
+<p>The code is about 20 lines of Python without extra packages: look for <code>begins</code> and <code>on_time</code> in <a href="https://github.com/samiarif02/framotion/pull/26">this pull request</a>.</p>
+<h2>Tokens are not words</h2>
+<p>whisper.cpp gives you pieces of words. A piece that begins with a space begins a new word:</p>
+<pre tabindex="0"><code>words = []
+for s in result[&quot;transcription&quot;]:
+    for t in s[&quot;tokens&quot;]:
+        text = t[&quot;text&quot;]
+        if text.startswith((&quot;[_&quot;, &quot;&lt;|&quot;)) or not text.strip():
+            continue
+        if text.startswith(&quot; &quot;) or not words:
+            words.append([text.strip(), t[&quot;offsets&quot;][&quot;from&quot;] / 1000])
+        else:
+            words[-1][0] += text</code></pre>
+<p>This works for languages that put spaces between words.</p>
+<h2>In short</h2>
+<ul><li>Want it simple? <code>-ojf</code> and <code>offsets</code>.</li><li><code>t_dtw</code> is -1? Add <code>-nfa</code>.</li><li>Captions feel late after a pause? Correct the first word with the sound.</li></ul>
+<p>We found this while building a skill with which <a href="https://framotion.vercel.app/blog/edit-a-phone-video-with-your-agent">AI agents edit talking videos</a>. It is free and open source.</p>
+</article>
+<footer><span>Films and tool by Framotion. Free to use.</span><a href="/#films">See the films</a><a href="https://github.com/samiarif02/framotion">GitHub</a></footer>
+</body>
+</html>
