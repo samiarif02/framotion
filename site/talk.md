@@ -4,6 +4,8 @@ Record 30 seconds on your phone, tell your AI agent "Edit talk.mov", and get cap
 
 You talk to your phone for half a minute. Your AI agent turns that into an edit in which every picture shows the word you are saying. Your voice and your face stay real. Framotion works on your computer and sends nothing anywhere. Your agent may look at single pictures and at the words, as with everything you ask it to do.
 
+[Before and after, 37 seconds with sound](https://framotion.vercel.app/talk-before-after.mp4): left three clips from a phone, only cut and joined, right the finished edit. We made three versions in different looks, and this one was chosen.
+
 ![Eight scenes from the editor: a chart for profit, an envelope for inbox, a lock for safe, two speech bubbles for talked, a target for goal, a calendar for appointment, a mousetrap for trap, and gears for run](https://framotion.vercel.app/talk-palettes.jpg)
 
 ## What you need

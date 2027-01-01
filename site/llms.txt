@@ -26,7 +26,9 @@ There is no model inside and no key: the agent that calls it is the model. `fram
 
 ## Articles
 
-- [Turn a phone video into a reel with your agent](https://framotion.vercel.app/blog/edit-a-phone-video-with-your-agent.md): what it does, what you say, and the limits
+- [Talking head video editing with a Claude skill](https://framotion.vercel.app/blog/edit-a-phone-video-with-your-agent.md): what it does, what you say, and the limits
+- [Put text behind a person in a video](https://framotion.vercel.app/blog/text-behind-person-in-video.md): Apple Vision and ffmpeg, tested commands
+- [whisper.cpp word-level timestamps](https://framotion.vercel.app/blog/whisper-cpp-word-level-timestamps.md): three ways measured, why t_dtw is -1, and how to correct the first word after a pause
 - [Pictures that fit the words](https://framotion.vercel.app/blog/pictures-that-fit-the-words.md): the sound-off test, things that act on their word, a colour that turns with the story
 - [Level the voice of each clip with ffmpeg](https://framotion.vercel.app/blog/loudness-of-each-clip.md): why a measurement of the whole film missed a 9 dB quieter clip
 

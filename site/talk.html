@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Turn a phone video of you talking into a finished reel | Framotion</title>
+<title>Edit a talking head video with your AI agent, free | Framotion</title>
 <meta name="description" content="Record 30 seconds on your phone, tell your AI agent &quot;Edit talk.mov&quot;, and get captions, 3D objects, colours and sound that follow your words. Free, and on your own computer.">
 <link rel="canonical" href="https://framotion.vercel.app/talk">
 <meta property="og:title" content="Turn a phone video of you talking into a finished reel">
 <meta property="og:description" content="Record 30 seconds on your phone, tell your AI agent &quot;Edit talk.mov&quot;, and get captions, 3D objects, colours and sound that follow your words. Free, and on your own computer.">
 <meta property="og:url" content="https://framotion.vercel.app/talk">
-<meta property="og:image" content="https://framotion.vercel.app/talk-palettes.jpg">
+<meta property="og:image" content="https://framotion.vercel.app/talk-before-after.jpg">
+<meta property="og:video" content="https://framotion.vercel.app/talk-before-after.mp4">
 <meta property="og:type" content="article">
 <link rel="alternate" type="text/markdown" href="/talk.md">
 <link rel="stylesheet" href="/blog/blog.css">
@@ -19,6 +20,9 @@
 <header><h1>Turn a phone video of you talking into a finished reel</h1><p>Record 30 seconds on your phone, tell your AI agent "Edit talk.mov", and get captions, 3D objects, colours and sound that follow your words. Free, and on your own computer.</p></header>
 <article>
 <p>You talk to your phone for half a minute. Your AI agent turns that into an edit in which every picture shows the word you are saying. Your voice and your face stay real. Framotion works on your computer and sends nothing anywhere. Your agent may look at single pictures and at the words, as with everything you ask it to do.</p>
+<p><video controls playsinline preload="none" poster="/talk-before-after.jpg" width="1092" height="960" aria-label="Before and after: a phone video and the finished edit, side by side, 37 seconds with sound"><source src="/talk-before-after.mp4" type="video/mp4"></video></p>
+<p>Left: three clips from a phone, only cut and joined. Right: the finished edit. Hassan Abrar talks about Pedibee. We made three versions in different looks, and this one was chosen.</p>
+<p>More words, more topics:</p>
 <p><img src="/talk-palettes.jpg" alt="Eight scenes from the editor: a chart for profit, an envelope for inbox, a lock for safe, two speech bubbles for talked, a target for goal, a calendar for appointment, a mousetrap for trap, and gears for run" width="900" height="1012"></p>
 <h2>What you need</h2>
 <ul><li><strong>An AI agent that can use your computer</strong>, for example Claude Code, Codex or Cursor.</li><li><strong>A Mac</strong>, for the full result. On Windows and Linux the editor can't cut you out of the picture by itself, so words behind you and some scenes are missing.</li><li><strong>Node.js 18, Python 3, ffmpeg and whisper.cpp.</strong> Your agent can install them with you. The part that understands speech is a file of 1.6 GB, loaded once.</li></ul>

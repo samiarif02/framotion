@@ -5,7 +5,7 @@ import html, pathlib, re
 SITE = "https://framotion.vercel.app"
 HERE = pathlib.Path(__file__).resolve().parent.parent / "site"
 # Newest first.
-POSTS = ["edit-a-phone-video-with-your-agent", "pictures-that-fit-the-words", "loudness-of-each-clip", "instanced-mesh-slow-without-gpu", "used-our-own-tool-like-strangers", "claude-directory-refused-twice", "check-remotion-video", "ffmpeg-silence-freeze-loudness", "agents-cannot-watch-video"]
+POSTS = ["edit-a-phone-video-with-your-agent", "text-behind-person-in-video", "whisper-cpp-word-level-timestamps", "pictures-that-fit-the-words", "loudness-of-each-clip", "instanced-mesh-slow-without-gpu", "used-our-own-tool-like-strangers", "claude-directory-refused-twice", "check-remotion-video", "ffmpeg-silence-freeze-loudness", "agents-cannot-watch-video"]
 
 
 def inline(t):
