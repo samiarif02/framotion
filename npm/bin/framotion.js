@@ -33,7 +33,7 @@ const program = () => {
   }
 };
 
-/** Our films are 65 MB, so they come only when somebody wants them. The checksum is written in this package. */
+/** Our films are 80 MB, so they come only when somebody wants them. The checksum is written in this package. */
 const bringFilms = async () => {
   const folder = path.join(home, "templates"), mark = path.join(folder, ".version");
   if (process.env.FRAMOTION_TEMPLATES || (fs.existsSync(mark) && number(fs.readFileSync(mark, "utf8")) >= number(version))) return;
